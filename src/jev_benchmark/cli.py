@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 from collections import Counter
+from datetime import datetime
 from typing import Annotated
 
 import typer
@@ -184,6 +185,112 @@ def run(
             "decision_model": resolve_decision_model(decision_model),
         },
     )
+
+
+@app.command()
+def monitor(
+    run_id: Annotated[str, typer.Option(help="Results folder name under results/")] = "main",
+    decision_model: DecisionOpt = None,
+    refresh: Annotated[float, typer.Option(help="Seconds between updates")] = 2.0,
+) -> None:
+    """Live view of a running benchmark (read-only: it only reads the result files). Ctrl+C to exit."""
+    import time
+
+    from rich.console import Group
+    from rich.live import Live
+
+    from jev_benchmark import estimate as est
+
+    task_list = resolve_tasks("all")
+    plan = [
+        (name, task)
+        for name in parse_systems("all", decision_model)
+        for task in task_list
+        if est.parse_system(name).supports(task)
+    ]
+    cache: dict = {}  # path -> (mtime, size, ok ids, error ids, last records)
+
+    def read(path):
+        try:
+            stat = path.stat()
+        except FileNotFoundError:
+            return set(), set(), []
+        key = (stat.st_mtime, stat.st_size)
+        if path in cache and cache[path][0] == key:
+            return cache[path][1:]
+        ok, err, last = set(), set(), []
+        with path.open(encoding="utf-8") as fh:
+            for line in fh:
+                try:
+                    rec = json.loads(line)
+                except json.JSONDecodeError:
+                    continue  # line being written
+                (err if rec.get("error") else ok).add(rec["example_id"])
+                last.append(rec)
+        err -= ok  # retried successfully
+        cache[path] = (key, ok, err, last[-5:])
+        return ok, err, last[-5:]
+
+    def render():
+        table = Table(title=f"Benchmark · run '{run_id}' · {time.strftime('%H:%M:%S')}", expand=True)
+        for col in ("sistema", "scenario", "avanzamento", "fatte", "errori"):
+            table.add_column(col, justify="right" if col in ("fatte", "errori") else "left")
+        done_total = goal_total = 0
+        recent = []
+        for name, task in plan:
+            goal = len(task.load())
+            ok, err, last = read(results_path(run_id, task.name, name))
+            ok = {i for i in ok}  # noqa: C416
+            done_total += min(len(ok), goal)
+            goal_total += goal
+            recent += [(r, name) for r in last]
+            if len(ok) >= goal and not err:
+                continue  # completed rows are hidden to keep the view short
+            filled = int(30 * min(len(ok), goal) / goal)
+            table.add_row(
+                name,
+                task.name,
+                "█" * filled + "░" * (30 - filled),
+                f"{len(ok)}/{goal}",
+                f"[red]{len(err)}[/]" if err else "0",
+            )
+        pct = done_total / goal_total if goal_total else 0
+        header = (
+            f"[bold]Totale: {done_total:,}/{goal_total:,} ({pct:.1%})[/]  "
+            + "█" * int(50 * pct)
+            + "░" * (50 - int(50 * pct))
+        )
+        live = Table(title="Ultime richieste", expand=True)
+        for col in ("ora", "sistema", "scenario", "atteso → risposta", "p", "latenza"):
+            live.add_column(col)
+        for rec, name in sorted(recent, key=lambda x: x[0].get("timestamp", ""))[-8:]:
+            mark = (
+                "[red]errore[/]"
+                if rec.get("error")
+                else ("✅" if rec.get("pred") == rec.get("gold") else "❌")
+            )
+            p = rec.get("p_pred")
+            try:  # timestamps are stored in UTC: show local time
+                when = datetime.fromisoformat(rec["timestamp"]).astimezone().strftime("%H:%M:%S")
+            except (KeyError, ValueError):
+                when = "-"
+            live.add_row(
+                when,
+                name,
+                rec.get("task", ""),
+                f"{rec.get('gold')} → {rec.get('pred')} {mark}",
+                "-" if p is None else f"{p:.2f}",
+                "-" if rec.get("latency_ms") is None else f"{rec['latency_ms']:.0f} ms",
+            )
+        return Group(header, table, live)
+
+    with Live(render(), console=console, refresh_per_second=4) as view:
+        try:
+            while True:
+                time.sleep(refresh)
+                view.update(render())
+        except KeyboardInterrupt:
+            pass
 
 
 @app.command()
