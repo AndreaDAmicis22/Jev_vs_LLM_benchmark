@@ -166,6 +166,7 @@ La demo Streamlit permette di:
 - [02 · Integrazione con Microsoft Foundry](docs/02-integrazione-foundry.md): baseline GPT-5.4 e mini, architetture modello di decisione + Foundry, mitigazione del bias
 - [03 · Metodologia del benchmark](docs/03-metodologia.md): dataset, parità delle condizioni, metriche, bias di posizione, stima dei costi, limiti
 - [04 · Risultati e raccomandazioni](docs/04-risultati-e-raccomandazioni.md): quando usare il modello di decisione, l'LLM o entrambi
+- [05 · Architettura del codice](docs/05-architettura-codice.md): strati e moduli, flusso dei dati, ciclo di una richiesta, come estendere il benchmark
 
 ## Test
 
