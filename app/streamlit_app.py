@@ -1,4 +1,4 @@
-"""Live demo: Jev (TypeSafe AI) vs GPT-5.4 on Microsoft Foundry, side by side.
+"""Live demo: decision models (Microsoft-Decision-1, Jev) vs GPT-5.4 on Microsoft Foundry, side by side.
 
 Run with:  poetry run streamlit run app/streamlit_app.py
 """
@@ -11,16 +11,22 @@ import json
 import pandas as pd
 import streamlit as st
 
-from jev_benchmark.config import REPORTS_DIR, get_settings
-from jev_benchmark.systems import MAIN_SYSTEMS, build_system
+from jev_benchmark.config import (
+    DECISION_MODEL_LABELS,
+    DECISION_MODELS,
+    REPORTS_DIR,
+    get_settings,
+    resolve_decision_model,
+)
+from jev_benchmark.systems import LLM_SYSTEMS, build_system, main_systems
 from jev_benchmark.systems.base import Prediction
 from jev_benchmark.tasks import ORDERS, TASKS, Example, Task, TaskKind
 
-st.set_page_config(page_title="Jev vs GPT-5.4", page_icon="⚖️", layout="wide")
+st.set_page_config(page_title="Decision model vs GPT-5.4", page_icon="⚖️", layout="wide")
 
-SYSTEMS = MAIN_SYSTEMS  # jev, jev-perm, gpt-5.4-none, gpt-5.4-medium, gpt-5.4-mini-none
-LLMS = [s for s in SYSTEMS if not s.startswith("jev")]
 LABELS = {
+    "msdecision": "Microsoft-Decision-1",
+    "msdecision-perm": "Microsoft-Decision-1 · media su 3 ordini",
     "jev": "Jev",
     "jev-perm": "Jev · media su 3 ordini",
     "gpt-5.4-none": "GPT-5.4 · reasoning none",
@@ -29,8 +35,10 @@ LABELS = {
 }
 # same colours as the report (colour = model)
 COLORS = {
-    "jev": "#2a78d6",
-    "jev-perm": "#184f95",
+    "msdecision": "#2a78d6",
+    "msdecision-perm": "#184f95",
+    "jev": "#6250d6",
+    "jev-perm": "#3d2f9e",
     "gpt-5.4-none": "#eb6834",
     "gpt-5.4-medium": "#1baf7a",
     "gpt-5.4-mini-none": "#eda100",
@@ -38,12 +46,16 @@ COLORS = {
 ORDER_LABELS = {"canonical": "canonico", "reversed": "inverso", "shuffled": "casuale"}
 
 settings = get_settings()
-JEV_READY = bool(settings.typesafe_api_key.get_secret_value())
+READY = {
+    "msdecision": bool(settings.ms_decision_endpoint and settings.ms_decision_api_key.get_secret_value()),
+    "jev": bool(settings.typesafe_api_key.get_secret_value()),
+}
+MISSING = {"msdecision": "`MS_DECISION_ENDPOINT` / `MS_DECISION_API_KEY`", "jev": "`TYPESAFE_API_KEY`"}
 
 
 def with_order(name: str, order: str) -> str:
-    """System name for an option order (jev-perm already averages over orders)."""
-    return name if order == "canonical" or name == "jev-perm" else f"{name}@{order}"
+    """System name for an option order (the -perm variants already average over orders)."""
+    return name if order == "canonical" or name.endswith("-perm") else f"{name}@{order}"
 
 
 async def classify_all(names: list[str], task: Task, example: Example) -> dict[str, Prediction | str]:
@@ -71,11 +83,19 @@ def signal_of(task: Task, pred: Prediction) -> float | None:
 # --- sidebar --------------------------------------------------------------------------------------
 with st.sidebar:
     st.header("Configurazione")
+    dm = st.selectbox(
+        "Modello di decisione",
+        DECISION_MODELS,
+        index=DECISION_MODELS.index(resolve_decision_model()),
+        format_func=DECISION_MODEL_LABELS.get,
+        help="Default: DECISION_MODEL in .env (o la costante DEFAULT_DECISION_MODEL in config.py).",
+    )
     task_name = st.selectbox("Scenario", list(TASKS), format_func=lambda n: TASKS[n].title)
     task = TASKS[task_name]
     is_choice = task.kind is TaskKind.CHOICE
-    options = SYSTEMS if is_choice else [s for s in SYSTEMS if s != "jev-perm"]  # jev-perm: Choice only
-    default = ["jev", "gpt-5.4-mini-none"] if JEV_READY else ["gpt-5.4-mini-none", "gpt-5.4-none"]
+    systems = main_systems(dm)  # dm, dm-perm, gpt-5.4-none, gpt-5.4-medium, gpt-5.4-mini-none
+    options = systems if is_choice else [s for s in systems if not s.endswith("-perm")]  # perm: Choice only
+    default = [dm, "gpt-5.4-mini-none"] if READY[dm] else ["gpt-5.4-mini-none", "gpt-5.4-none"]
     chosen = st.multiselect("Sistemi da confrontare", options, default=default, format_func=LABELS.get)
     order = st.selectbox(
         "Ordine delle opzioni",
@@ -90,15 +110,18 @@ with st.sidebar:
         1.0,
         0.80,
         0.01,
-        help="Se la probabilità (scenari Choice) o la confidenza (S3) di Jev è sotto τ, la richiesta passa "
-        "all'LLM.",
+        help="Se la probabilità (scenari Choice) o la confidenza (S3) del modello di decisione è sotto τ, la "
+        "richiesta passa all'LLM.",
     )
-    fallback = st.selectbox("LLM di fallback", LLMS, format_func=LABELS.get)
-    if not JEV_READY:
-        st.warning("`TYPESAFE_API_KEY` non impostata in `.env`: Jev non è disponibile.")
-    st.caption(f"Jev: `{settings.jev_model}` · Foundry: `{settings.azure_openai_deployment}`")
+    fallback = st.selectbox("LLM di fallback", LLM_SYSTEMS, format_func=LABELS.get)
+    if not READY[dm]:
+        st.warning(f"{MISSING[dm]} non impostata in `.env`: {DECISION_MODEL_LABELS[dm]} non è disponibile.")
+    deployment = settings.ms_decision_deployment if dm == "msdecision" else settings.jev_model
+    st.caption(
+        f"{DECISION_MODEL_LABELS[dm]}: `{deployment}` · LLM: deployment Foundry `gpt-5.4`, `gpt-5.4-mini`"
+    )
 
-st.title("Jev vs GPT-5.4 su Microsoft Foundry")
+st.title(f"{DECISION_MODEL_LABELS[dm]} vs GPT-5.4 su Microsoft Foundry")
 st.caption(f"{task.title} · {len(task.labels)} opzioni · dataset: {task.dataset}")
 
 tab_live, tab_results = st.tabs(["Prova dal vivo", "Risultati del benchmark"])
@@ -131,7 +154,7 @@ with tab_live:
         )
 
     if st.button("Classifica", type="primary", disabled=not chosen or not all(example.state.values())):
-        wanted = chosen + (["jev", fallback] if JEV_READY else [])
+        wanted = chosen + ([dm, fallback] if READY[dm] else [])
         run_names = {name: with_order(name, order) for name in dict.fromkeys(wanted)}
         with st.spinner("Chiamata ai sistemi in parallelo…"):
             by_run = asyncio.run(classify_all(list(run_names.values()), task, example))
@@ -163,21 +186,22 @@ with tab_live:
                     + ("" if agree is None else f" · 3 ordini {'concordi' if agree else 'NON concordi'}")
                 )
 
-        jev, llm = results.get("jev"), results.get(fallback)
-        if isinstance(jev, Prediction):
+        first, llm = results.get(dm), results.get(fallback)
+        name_dm = DECISION_MODEL_LABELS[dm]
+        if isinstance(first, Prediction):
             st.divider()
-            st.subheader("Cascata Jev → LLM")
-            signal = signal_of(task, jev)
+            st.subheader(f"Cascata {name_dm} → LLM")
+            signal = signal_of(task, first)
             if signal is not None and signal >= tau:
                 st.success(
-                    f"Jev è sicuro ({signal:.2f} ≥ τ = {tau:.2f}): si usa **{jev.pred}** "
-                    f"in {jev.latency_ms:,.0f} ms, senza chiamare l'LLM."
+                    f"{name_dm} è sicuro ({signal:.2f} ≥ τ = {tau:.2f}): si usa **{first.pred}** "
+                    f"in {first.latency_ms:,.0f} ms, senza chiamare l'LLM."
                 )
             elif isinstance(llm, Prediction):
-                total_ms = jev.latency_ms + llm.latency_ms
+                total_ms = first.latency_ms + llm.latency_ms
                 st.info(
-                    f"Jev è incerto ({signal:.2f} < τ = {tau:.2f}): la richiesta passa a {LABELS[fallback]}, "
-                    f"che risponde **{llm.pred}**. Latenza totale ≈ {total_ms:,.0f} ms."
+                    f"{name_dm} è incerto ({signal:.2f} < τ = {tau:.2f}): la richiesta passa a "
+                    f"{LABELS[fallback]}, che risponde **{llm.pred}**. Latenza totale ≈ {total_ms:,.0f} ms."
                 )
 
 # --- results tab ----------------------------------------------------------------------------------
