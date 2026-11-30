@@ -72,8 +72,16 @@ Scelte specifiche:
 
 | Sistema (nome nella CLI) | Ruolo | Configurazione |
 |---|---|---|
-| **Jev** (`jev`) | sistema in valutazione | `jev-1.14.0` (versione pinnata), SDK `typesafe-sdk` 0.7.5, `AsyncTypeSafeClient`, retry dello SDK disattivati (gestiti dal runner) |
-| **Jev · media su 3 ordini** (`jev-perm`) | mitigazione del bias di posizione | stessa Choice ripetuta 3 volte **nella stessa richiesta** (ordine canonico, inverso, casuale) con media delle probabilità nel codice; il disaccordo tra i 3 ordini è un segnale di incertezza in più. Solo scenari Choice |
+| **Microsoft-Decision-1** (`msdecision`) | modello di decisione in valutazione (**default**) | deployment Foundry, rotta `/providers/microsoft/v1/systemone`, autenticazione `api-key`, client httpx dedicato ([`msdecision.py`](../src/jev_benchmark/systems/msdecision.py)) |
+| **Jev** (`jev`) | modello di decisione alternativo | `jev-1.14.0` (versione pinnata), SDK `typesafe-sdk` 0.7.5, retry dello SDK disattivati (gestiti dal runner) |
+| **Media su 3 ordini** (`msdecision-perm`, `jev-perm`) | mitigazione del bias di posizione | stessa Choice ripetuta 3 volte **nella stessa richiesta** (ordine canonico, inverso, casuale) con media delle probabilità nel codice; il disaccordo tra i 3 ordini è un segnale di incertezza in più. Solo scenari Choice |
+
+**Quale modello di decisione.** Il flag `DECISION_MODEL` (`.env`), la costante `DEFAULT_DECISION_MODEL`
+in [`config.py`](../src/jev_benchmark/config.py) o l'opzione `--decision-model` scelgono il modello
+usato dai preset `main` e `bias`, dalla demo e dalle stime. Il default è Microsoft-Decision-1.
+I due modelli condividono formato delle domande, varianti e metriche
+([`decision.py`](../src/jev_benchmark/systems/decision.py)); hanno nomi di sistema distinti, quindi i
+loro risultati non si mescolano e il report li confronta se sono presenti entrambi.
 | **GPT-5.4 mini · reasoning none** (`gpt-5.4-mini-none`) | **alternativa economica**, il vero termine di paragone sul costo | deployment Foundry `gpt-5.4-mini`, Responses API, `reasoning.effort="none"`; logprobs richiesti con fallback automatico se il deployment li rifiuta |
 | **GPT-5.4 · reasoning none** (`gpt-5.4-none`) | riferimento di qualità e latenza | deployment Foundry `gpt-5.4` → `gpt-5.4-2026-03-05`, East US, `reasoning.effort="none"`, logprobs attivi, `store=False` |
 | **GPT-5.4 · reasoning medium** (`gpt-5.4-medium`) | tetto di qualità | come sopra con `reasoning.effort="medium"` (senza logprobs, non disponibili con il ragionamento) |
@@ -130,18 +138,18 @@ lo stesso prompt caching, ed è abbastanza capace da essere un avversario credib
 - **Curve accuratezza/copertura**: accuratezza ottenuta accettando solo la quota di risposte più
   sicure. Sono *tie-aware*: risposte con la stessa probabilità non sono separabili da nessuna soglia.
 
-## Combinazione: la cascata Jev → LLM
+## Combinazione: la cascata modello di decisione → LLM
 
 ```
-risposta = Jev            se segnale_Jev ≥ τ
-           LLM            altrimenti (la richiesta paga Jev + LLM, in sequenza)
+risposta = modello di decisione   se segnale ≥ τ
+           LLM                    altrimenti (la richiesta paga entrambi, in sequenza)
 ```
 
-- **Segnale** come da guida TypeSafe: probabilità dell'opzione scelta per `Choice` (S1, S2, S4),
-  `confidence` per `Score` (S3). Per `jev-perm` anche il disaccordo tra i tre ordini fa inoltrare la
-  richiesta.
-- **Cascate calcolate**: `jev` e `jev-perm` come primo stadio, ciascuna verso GPT-5.4 mini, GPT-5.4
-  none e GPT-5.4 medium.
+- **Segnale** come da guida TypeSafe, valida per entrambi i modelli di decisione: probabilità
+  dell'opzione scelta per `Choice` (S1, S2, S4), `confidence` per `Score` (S3). Per le varianti `-perm`
+  anche il disaccordo tra i tre ordini fa inoltrare la richiesta.
+- **Cascate calcolate**: ogni modello di decisione presente nei risultati (base e `-perm`) come primo
+  stadio, ciascuno verso GPT-5.4 mini, GPT-5.4 none e GPT-5.4 medium.
 - **Simulazione offline**: entrambi i sistemi hanno risposto a tutti gli esempi, quindi per ogni soglia
   τ si combinano le risposte, le latenze e i costi **misurati sullo stesso esempio**. Non servono altre
   chiamate.
@@ -149,21 +157,29 @@ risposta = Jev            se segnale_Jev ≥ τ
   su metà degli esempi e si misura sull'altra metà, poi si invertono le metà). Si riportano due
   obiettivi: la **parità** con l'accuratezza dell'LLM da solo e una tolleranza di **-2 punti**.
 - **Varianti non simulate**: chiamata parallela (latenza minore, costo pieno dell'LLM) e cascata a tre
-  livelli (Jev → `none` → `medium`).
+  livelli (modello di decisione → `none` → `medium`).
 
 ## Bias di posizione: l'ordine delle opzioni cambia la decisione?
 
 TypeSafe documenta che Jev "tende a favorire la prima opzione" di una Choice
-([model jaggedness](https://docs.typesafe.ai/model-jaggedness.md), *Choice option order*) ma non
-quantifica l'effetto. Il fenomeno è noto anche negli LLM nei test a scelta multipla (Zheng et al.,
+([model jaggedness](https://docs.typesafe.ai/model-jaggedness.md), *Choice option order*). Microsoft
+scrive che i punteggi di Decision-1 "can change based on how you phrase or order questions and options"
+e che circa 2 verdetti su 100 cambiano ripetendo la stessa chiamata. Nessuno dei due quantifica
+l'effetto dell'ordine. Il fenomeno è noto anche negli LLM nei test a scelta multipla (Zheng et al.,
 ICLR 2024; Pezeshkpour e Hruschka, 2023).
 
-**Protocollo.** Negli scenari Choice (S1, S2, S4) **Jev** e **GPT-5.4 none** vengono rieseguiti sugli
-stessi 500 esempi con tre ordini delle opzioni:
+**Protocollo.** Negli scenari Choice (S1, S2, S4) il **modello di decisione** e **GPT-5.4 none** vengono
+rieseguiti sugli stessi 500 esempi con tre ordini delle opzioni:
 - **canonico**: il run principale;
 - **inverso** (`@reversed`);
 - **casuale** (`@shuffled`): una permutazione diversa per ogni esempio, generata da un seed fisso e
   dall'id dell'esempio, quindi riproducibile.
+
+In più, per il modello di decisione, c'è un **run di controllo** `@repeat` con lo stesso ordine
+canonico. Serve per misurare *correttamente* il bias: se una parte delle risposte cambia anche tra due
+chiamate identiche, quella quota di cambi è rumore e non effetto dell'ordine. Con un tasso di cambio *r*
+tra due chiamate identiche, il solo rumore produce un'incoerenza attesa di circa 1 − (1 − r)² tra i tre
+ordini. Si attribuisce all'ordine solo l'**incoerenza in eccesso** rispetto a questo valore.
 
 S3 è escluso perché lì l'ordine coincide con la scala 0-4. Con l'ordine casuale la posizione di
 un'opzione è indipendente dalla sua identità: qualunque eccesso di scelte in cima alla lista è un puro
@@ -175,17 +191,19 @@ effetto di posizione.
 |---|---|
 | Accuratezza per ordine, con IC e McNemar rispetto al canonico | il risultato cambia solo riordinando le opzioni? |
 | Coerenza: quota di esempi con la stessa risposta nei tre ordini | quante decisioni sono instabili? |
+| Cambi tra due chiamate identiche (`@repeat`) e incoerenza oltre questo rumore | quanta instabilità è davvero dovuta all'ordine? |
 | Scelte in 1ª posizione (e nelle prime 10% delle posizioni) rispetto alle risposte corrette che si trovano lì | c'è sovra-selezione della cima della lista? |
-| Rapporto scelte/corrette per decile della posizione (ordine casuale) e, per Jev, la massa di probabilità per decile | dove si concentra lo spostamento? |
+| Rapporto scelte/corrette per decile della posizione (ordine casuale) e, per il modello di decisione, la massa di probabilità per decile | dove si concentra lo spostamento? |
 | Probabilità (ordine canonico) degli esempi che cambiano risposta, quota sotto 0,5, AUROC | la soglia della cascata intercetta già i casi instabili? |
 
-**Mitigazione misurata: `jev-perm`.** È il rimedio indicato da TypeSafe ("riordinare le opzioni e
-verificare la coerenza"), applicabile in produzione. Nella stessa richiesta si inserisce la stessa
-domanda tre volte, con id diversi e le opzioni in ordine canonico, inverso e casuale, poi nel codice si
-fa la media delle probabilità. Le domande di una richiesta sono valutate in parallelo e in isolamento:
-la latenza cambia poco e si pagano solo i token delle opzioni ripetute, circa il triplo dell'input in
-S1. Il confronto con `jev` mostra quanto accuratezza e calibrazione recuperano; il disaccordo tra gli
-ordini diventa un segnale di inoltro nella cascata.
+**Mitigazione misurata: `-perm`.** È il rimedio indicato sia da TypeSafe ("riordinare le opzioni e
+verificare la coerenza") sia da Microsoft ("randomizzare l'ordine e testare"), applicabile in
+produzione. Nella stessa richiesta si inserisce la stessa domanda tre volte, con id diversi e le opzioni
+in ordine canonico, inverso e casuale, poi nel codice si fa la media delle probabilità. Le domande di
+una richiesta sono valutate in parallelo e in isolamento: la latenza cambia poco e si pagano solo i token
+delle opzioni ripetute, circa il triplo dell'input in S1. Il confronto con il modello base mostra quanto
+accuratezza e calibrazione recuperano; il disaccordo tra gli ordini diventa un segnale di inoltro nella
+cascata. Con Decision-1 il triplo dei token pesa anche sul **rate limit** del deployment.
 
 ## Stima dei costi prima di eseguire
 
@@ -193,7 +211,10 @@ ordini diventa un segnale di inoltro nella cascata.
 endpoint ([`estimate.py`](../src/jev_benchmark/estimate.py)):
 
 - costruisce gli stessi prompt che verrebbero inviati e ne conta i token con `o200k_base`, il
-  tokenizer della famiglia GPT-5. Per Jev è un'approssimazione, perché il suo tokenizer non è pubblico;
+  tokenizer della famiglia GPT-5. Per i modelli di decisione è un'approssimazione: Decision-1 deriva
+  da Qwen e il tokenizer di Jev non è pubblico;
+- per Microsoft-Decision-1 calcola anche il **tempo minimo** imposto dalla capacità del deployment
+  (1 richiesta e 1.000 token al minuto per unità; `--ms-capacity`);
 - include lo schema JSON di Structured Outputs, che Azure fattura come input, e modella la prompt
   cache come la applica Azure: prefisso costante di almeno 1.024 token, a blocchi di 128. Con l'ordine
   casuale la cache non si applica;
@@ -213,7 +234,9 @@ misurati, quindi leggermente prudente.
 | Run in giorni diversi | gli esempi della v1 sono stati misurati il 6/11, i nuovi in seguito: la latenza può risentire del momento | timestamp per richiesta nei risultati; si possono rieseguire tutti gli LLM nella stessa sessione (vedi stima costi) |
 | Un solo run | l'LLM non è perfettamente deterministico | i risultati grezzi per esempio sono versionati e si possono ripetere i run |
 | Prompt non ottimizzati | entrambi i sistemi potrebbero migliorare con descrizioni tarate | parità garantita dalla definizione condivisa |
-| Bias di posizione | l'ordine canonico può avvantaggiare o svantaggiare un sistema | misurato con tre ordini; ordine identico per tutti nel confronto principale |
+| Bias di posizione | l'ordine canonico può avvantaggiare o svantaggiare un sistema | misurato con tre ordini più un run ripetuto per il rumore; ordine identico per tutti nel confronto principale |
+| Rate limit di Microsoft-Decision-1 (1 richiesta e 1.000 token/min per unità di capacità) | run lunghi; latenze misurate solo sul tentativo andato a buon fine, ma possibile accodamento lato servizio | aumentare temporaneamente la capacità, ridurre `--concurrency`, 429 ritentati con `retry-after` |
+| Campi della risposta di Decision-1 non tutti documentati | rischio di leggere male probabilità o token | parser che fallisce esplicitamente; verifica con `jevbench check` prima del run |
 | S4: un solo dataset italiano, dominio assistente virtuale | dice poco su testi italiani di dominio (reclami, ticket tecnici) | da validare sui dati del cliente |
 | Content filter di Azure | alcune richieste S3 vengono rifiutate (contano come errori) | riportato separatamente |
 | Prezzi e versioni di novembre 2026 | i rapporti di costo possono cambiare | prezzi parametrizzati in [`config.py`](../src/jev_benchmark/config.py) |
@@ -224,11 +247,12 @@ misurati, quindi leggermente prudente.
 poetry install --with demo,dev        # crea ./.venv
 cp .env.example .env                  # e compila i segreti
 poetry run jevbench prepare           # (opzionale) rigenera data/benchmark/ dai dataset pubblici
-poetry run jevbench estimate          # costo previsto, offline
-poetry run jevbench check --systems all   # UNA richiesta per sistema (~$0,01): credenziali, deployment, logprobs
+poetry run jevbench estimate --ms-capacity 50   # costo e tempo previsti, offline
+poetry run jevbench check --systems all   # UNA richiesta per sistema (~$0,01): credenziali, deployment, campi
 poetry run jevbench run --systems main    # confronto principale (riprende da dove si era interrotto)
-poetry run jevbench run --systems bias    # bias di posizione: varianti @reversed / @shuffled
+poetry run jevbench run --systems bias    # bias di posizione: @reversed / @shuffled / @repeat
 poetry run jevbench report --run-id main
+# stesse analisi con Jev: aggiungere --decision-model jev (o DECISION_MODEL=jev in .env)
 ```
 
 I risultati per esempio (`results/<run_id>/<scenario>/<sistema>.jsonl`), il manifest con versioni,

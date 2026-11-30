@@ -3,10 +3,12 @@
 > **Stato: preliminare.** I baseline GPT-5.4 sono stati misurati sul campione **v1** (908 esempi, run
 > `main`, 6 novembre 2026). Il benchmark è stato poi esteso alla **v2** (500 esempi per scenario,
 > scenario italiano S4, GPT-5.4 mini, test del bias di posizione): la v2 contiene integralmente la v1,
-> quindi questi risultati restano validi e verranno completati, non rifatti. Le predizioni di Jev sono
-> in attesa della `TYPESAFE_API_KEY`. Questo documento riporta (1) ciò che è già misurato e (2) i criteri
-> decisionali, fissati **prima** di vedere i risultati di Jev, con cui verrà formulata la
-> raccomandazione finale. Numeri completi: [reports/main/report.md](../reports/main/report.md).
+> quindi questi risultati restano validi e verranno completati, non rifatti. Dal 30 novembre 2026 il
+> modello di decisione di riferimento è **Microsoft-Decision-1** su Foundry; Jev resta selezionabile
+> con `DECISION_MODEL=jev`. Nessun modello di decisione è ancora stato eseguito. Questo documento
+> riporta (1) ciò che è già misurato e (2) i criteri decisionali, fissati **prima** di vedere i
+> risultati di qualsiasi modello di decisione, con cui verrà formulata la raccomandazione finale.
+> Numeri completi: [reports/main/report.md](../reports/main/report.md).
 
 ## 1. Cosa sappiamo già: i baseline GPT-5.4 su Foundry (campione v1)
 
@@ -47,13 +49,16 @@
    un prefisso costante. Il costo scende da $4,81 a $1,19 per 1.000 richieste, circa 4 volte meno. In
    S3 il prefisso costante è sotto la soglia di 1.024 token e la cache non si attiva.
 
-## 2. Criteri decisionali (fissati prima dei risultati di Jev)
+## 2. Criteri decisionali (fissati prima dei risultati dei modelli di decisione)
 
-> Revisione del 13 novembre 2026, ancora prima di qualsiasi risultato di Jev: il termine di paragone
-> principale diventa **GPT-5.4 mini**, l'alternativa più economica che funziona. Sono aggiunti anche
-> i criteri sul bias di posizione.
+> Revisione del 13 novembre 2026, prima di qualsiasi risultato: il termine di paragone principale
+> diventa **GPT-5.4 mini**, l'alternativa più economica che funziona, e si aggiungono i criteri sul
+> bias di posizione. Revisione del 30 novembre 2026, ancora prima di qualsiasi risultato: i criteri si
+> applicano al modello di decisione selezionato, di default **Microsoft-Decision-1** (sotto "il
+> modello"); il bias si valuta al netto del rumore tra chiamate identiche.
 
-Per ogni scenario si confronta Jev (o `jev-perm`, se la variante migliora in modo significativo) con:
+Per ogni scenario si confronta il modello (o la sua variante `-perm`, se migliora in modo
+significativo) con:
 
 - **GPT-5.4 mini · none** → *decide la raccomandazione*: è l'alternativa che un cliente userebbe
   davvero per decisioni ripetitive ad alto volume;
@@ -62,19 +67,19 @@ Per ogni scenario si confronta Jev (o `jev-perm`, se la variante migliora in mod
 
 | Esito | Condizione (rispetto a GPT-5.4 mini) | Raccomandazione |
 |---|---|---|
-| **Jev da solo** | accuratezza di Jev non significativamente inferiore (McNemar p ≥ 0,05 e differenza ≤ 2 punti; per S3 QWK ≥ QWK_mini − 0,05) | sostituire l'LLM: stessa qualità con un costo e una latenza inferiori |
-| **Combinazione (cascata)** | Jev significativamente peggiore, ma la cascata Jev → mini raggiunge la parità (o -2 punti) inoltrando **≤ 50%** delle richieste, con soglia scelta in cross-fitting | Jev su tutto il traffico e LLM solo sotto soglia: si risparmia sulla quota non inoltrata |
-| **LLM** | la parità richiede di inoltrare > 70% delle richieste, oppure la probabilità di Jev non separa giusto/sbagliato (AUROC < 0,70) | tenere l'LLM. Jev resta eventualmente utile come pre-filtro economico (*noul screen*) |
+| **Il modello da solo** | accuratezza non significativamente inferiore a mini (McNemar p ≥ 0,05 e differenza ≤ 2 punti; per S3 QWK ≥ QWK_mini − 0,05) | sostituire l'LLM: stessa qualità con un costo e una latenza inferiori |
+| **Combinazione (cascata)** | il modello è significativamente peggiore, ma la cascata modello → mini raggiunge la parità (o -2 punti) inoltrando **≤ 50%** delle richieste, con soglia scelta in cross-fitting | il modello su tutto il traffico e LLM solo sotto soglia: si risparmia sulla quota non inoltrata |
+| **LLM** | la parità richiede di inoltrare > 70% delle richieste, oppure la probabilità del modello non separa giusto/sbagliato (AUROC < 0,70) | tenere l'LLM. Il modello resta eventualmente utile come pre-filtro economico (*noul screen*) |
 | Zona grigia | inoltro tra 50% e 70% | decidere in base al vincolo dominante (latenza sincrona vs costo vs accuratezza) |
 
 **Criteri sul bias di posizione** (scenari Choice):
 
 | Esito | Condizione | Conseguenza |
 |---|---|---|
-| Bias trascurabile | variazione di accuratezza tra ordini ≤ 2 punti e non significativa, e coerenza nei tre ordini ≥ 90% | Jev con ordine singolo |
-| Bias assorbito dalla cascata | gli esempi che cambiano risposta hanno in maggioranza probabilità sotto la soglia scelta | Jev con ordine singolo in cascata: la soglia intercetta già i casi instabili |
-| Bias da mitigare | variazione > 2 punti o significativa, oppure cambi con probabilità alta | usare `jev-perm` (media su 3 ordini) se recupera accuratezza; il costo in token di Jev resta comunque trascurabile |
-| Scenario italiano (S4) | si applicano gli stessi criteri della tabella principale | se Jev perde in S4 più che in S1, va segnalata una dipendenza dalla lingua da validare sui dati del cliente |
+| Bias trascurabile | variazione di accuratezza tra ordini ≤ 2 punti e non significativa, e incoerenza tra i tre ordini **oltre il rumore** (stimato con `@repeat`) ≤ 5 punti | ordine singolo |
+| Bias assorbito dalla cascata | gli esempi che cambiano risposta hanno in maggioranza probabilità sotto la soglia scelta | ordine singolo in cascata: la soglia intercetta già i casi instabili |
+| Bias da mitigare | variazione > 2 punti o significativa, oppure incoerenza oltre il rumore > 5 punti con probabilità alta | usare la variante `-perm` (media su 3 ordini) se recupera accuratezza; il costo in token resta trascurabile, ma con Decision-1 triplica il consumo di capacità del deployment |
+| Scenario italiano (S4) | si applicano gli stessi criteri della tabella principale | se il modello perde in S4 più che in S1, va segnalata una dipendenza dalla lingua da validare sui dati del cliente |
 
 Elementi aggiuntivi che pesano sulla scelta, oltre ai numeri:
 
@@ -82,8 +87,11 @@ Elementi aggiuntivi che pesano sulla scelta, oltre ai numeri:
   differenza tra $1-8 e pochi centesimi per 1.000 richieste vale migliaia di dollari l'anno; a 10.000
   richieste al mese è irrilevante.
 - **Latenza:** in un flusso sincrono (chat, routing in tempo reale) contano p95 e p99, non la media.
-- **Governance:** Jev è un servizio esterno ad Azure, in *early access* (residenza dei dati, DPA,
-  SLA). La cascata include già il fallback sull'LLM in caso di indisponibilità.
+- **Governance:** Microsoft-Decision-1 gira dentro il tenant Azure, con Data Zone EU disponibile e
+  contratto Azure esistente. Jev è un servizio esterno, in *early access* (residenza dei dati, DPA,
+  SLA). A parità di risultati, la governance favorisce Decision-1.
+- **Capacità:** con Decision-1 la capacità del deployment (1 richiesta e 1.000 token al minuto per
+  unità) va dimensionata sul volume di produzione.
 
 ## 3. Raccomandazione finale
 
@@ -91,9 +99,9 @@ Elementi aggiuntivi che pesano sulla scelta, oltre ai numeri:
 per scenario:*
 
 ```bash
-poetry run jevbench estimate               # costo previsto, offline
+poetry run jevbench estimate --ms-capacity 50   # costo e tempo previsti, offline
 poetry run jevbench check --systems all    # una richiesta per sistema
-poetry run jevbench run --systems main     # Jev, jev-perm, GPT-5.4 mini + esempi nuovi di GPT-5.4
-poetry run jevbench run --systems bias     # varianti di ordine per il bias di posizione
+poetry run jevbench run --systems main     # Decision-1, Decision-1 perm, GPT-5.4 mini + esempi nuovi di GPT-5.4
+poetry run jevbench run --systems bias     # varianti di ordine e run ripetuto per il bias di posizione
 poetry run jevbench report
 ```

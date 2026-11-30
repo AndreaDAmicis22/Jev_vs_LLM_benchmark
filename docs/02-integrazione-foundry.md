@@ -1,11 +1,18 @@
-# 02 · Integrazione di Jev con Microsoft Foundry
+# 02 · Integrazione dei modelli di decisione con Microsoft Foundry
 
 Questo documento copre due aspetti:
 
 1. come è configurato il **baseline LLM** (GPT-5.4 servito da Microsoft Foundry) per decisioni di
-   classificazione affidabili, misurabili e confrontabili con Jev;
-2. come **combinare Jev con Foundry** in un'architettura reale: cascata, tool di un agente, quality
-   gate, gateway, sicurezza e osservabilità.
+   classificazione affidabili, misurabili e confrontabili con un modello di decisione;
+2. come **combinare un modello di decisione con Foundry** in un'architettura reale: cascata, tool di
+   un agente, quality gate, gateway, sicurezza e osservabilità.
+
+> **Microsoft-Decision-1 o Jev.** Le architetture sotto valgono per entrambi: hanno lo stesso formato
+> di domande e lo stesso uso di probabilità e confidenza. La differenza è dove gira il modello.
+> **Microsoft-Decision-1** è un deployment nella stessa risorsa Foundry, con quote, Entra ID, Data Zone
+> EU e fatturazione Azure. **Jev** è un'API esterna. Gli esempi di codice citano Jev, ma con
+> Decision-1 cambia solo la chiamata: `POST <risorsa>/providers/microsoft/v1/systemone` con header
+> `api-key`. Dettagli in [01b-microsoft-decision-1.md](01b-microsoft-decision-1.md).
 
 ## 1. GPT-5.4 su Foundry come classificatore
 
@@ -186,8 +193,9 @@ scoring*.
 |---|---|
 | Segreti | chiavi in **Azure Key Vault**; per Azure OpenAI preferire **Entra ID** (keyless) con `DefaultAzureCredential` al posto della `api-key` usata nel PoC |
 | Gateway | **Azure API Management** (o LiteLLM, che ha un pass-through TypeSafe) davanti a entrambi i provider: chiavi virtuali, quote, retry, logging centralizzato, cost tracking per team |
-| Residenza dei dati | Jev è un **SaaS esterno** (`api.typesafe.ai`, dietro Cloudflare), quindi lo stato inviato esce dal tenant Azure. Prima di usarlo con dati personali o riservati vanno verificati DPA, regione di elaborazione e conservazione dei dati sui [documenti legali TypeSafe](https://docs.typesafe.ai/legal.md), e valutata la minimizzazione o pseudonimizzazione dello stato |
-| Disponibilità | Jev è in *early access*: prevedere un fallback automatico sull'LLM (la cascata lo è già) e timeout brevi |
+| Residenza dei dati | **Microsoft-Decision-1** resta nel tenant Azure, con deployment DataZoneStandard in EU e lo stesso perimetro contrattuale degli altri modelli Foundry. **Jev** è un SaaS esterno (`api.typesafe.ai`, dietro Cloudflare), quindi lo stato inviato esce dal tenant: prima di usarlo con dati personali o riservati vanno verificati DPA, regione di elaborazione e conservazione dei dati sui [documenti legali TypeSafe](https://docs.typesafe.ai/legal.md), e valutata la minimizzazione o pseudonimizzazione dello stato |
+| Capacità | Decision-1: 1 richiesta e 1.000 token al minuto per unità di capacità del deployment. Va dimensionata sul volume, considerando che la variante a 3 ordini triplica i token |
+| Disponibilità | Jev è in *early access*. Per entrambi prevedere un fallback automatico sull'LLM (la cascata lo è già) e timeout brevi |
 | Versioning | pinnare `jev-1.14.0` e la versione del deployment Foundry. Le soglie della cascata vanno ritarate a ogni cambio di modello |
 | Osservabilità | registrare per ogni decisione sistema, versione, probabilità, latenza e costo (es. Application Insights). Il **tasso di escalation** è un indicatore precoce di drift dei dati |
 
