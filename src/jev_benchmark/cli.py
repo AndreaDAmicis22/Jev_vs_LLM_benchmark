@@ -14,7 +14,7 @@ from rich.table import Table
 
 from jev_benchmark.config import DECISION_MODELS, resolve_decision_model
 from jev_benchmark.runner import load_predictions, results_path, run_task, write_manifest
-from jev_benchmark.systems import DEFAULT_SYSTEMS, build_system, parse_systems
+from jev_benchmark.systems import DEFAULT_SYSTEMS, build_system, default_concurrency, parse_systems
 from jev_benchmark.tasks import BENCHMARK_SIZE, TASKS, Example, get_preparer, get_task, resolve_tasks
 
 app = typer.Typer(
@@ -55,38 +55,99 @@ def prepare(
         )
 
 
+# Probes of `check`: one Choice question (S1) and, where supported, one Score question (S3), so that
+# both answer formats are verified before a long run.
+PROBES = [
+    (
+        "intent_routing",
+        Example(
+            id="check-choice",
+            label="card_arrival",
+            state={"customer_message": "My new card still hasn't arrived"},
+        ),
+    ),
+    (
+        "output_quality",
+        Example(
+            id="check-score",
+            label="4",
+            state={"prompt": "What is the capital of France?", "response": "The capital of France is Paris."},
+        ),
+    ),
+]
+
+
+async def _check_systems(names: list[str]) -> bool:
+    """Send the probes to every system; True only if every probe of every system succeeds."""
+    all_ok = True
+    for name in names:
+        try:
+            system = build_system(name)
+        except Exception as exc:  # noqa: BLE001
+            console.print(f"[red]FAIL[/] {name}: {exc}")
+            all_ok = False
+            continue
+        try:
+            for task_name, example in PROBES:
+                task = get_task(task_name)
+                if not system.supports(task):
+                    continue
+                try:
+                    pred = await system.classify(task, example)
+                    note = system.describe().get("logprobs_note")
+                    console.print(
+                        f"[green]OK[/] {name} | {task.kind}: pred={pred.pred} p={_fmt(pred.p_pred)} "
+                        f"latency={pred.latency_ms:.0f} ms tokens={pred.input_tokens} model={pred.model}"
+                        + (f" [yellow](logprobs {note})[/]" if note else "")
+                    )
+                except Exception as exc:  # noqa: BLE001
+                    console.print(f"[red]FAIL[/] {name} | {task.kind}: {type(exc).__name__}: {exc}")
+                    all_ok = False
+        finally:
+            await system.aclose()
+    return all_ok
+
+
+async def _run_systems(
+    names: list[str], task_list: list, run_id: str, limit: int | None, concurrency: int | None
+) -> dict[str, dict]:
+    described = {}
+    for name in names:
+        system = build_system(name)
+        workers = concurrency or default_concurrency(name)
+        try:
+            for task in task_list:
+                if not system.supports(task):  # e.g. option-order variants on the ordinal S3
+                    continue
+                examples = task.load(limit)
+                out = results_path(run_id, task.name, name)
+                with _progress() as progress:
+                    bar = progress.add_task(f"{name} | {task.name} (x{workers})", total=len(examples))
+                    progress.update(bar, completed=sum(p.ok for p in load_predictions(out)))
+                    preds = await run_task(
+                        system,
+                        task,
+                        examples,
+                        out,
+                        concurrency=workers,
+                        on_progress=lambda p, b=bar: progress.advance(b),
+                    )
+                _print_quick_stats(name, task.name, preds)
+        finally:
+            described[name] = {**system.describe(), "concurrency": workers}  # after the run: fallbacks
+            await system.aclose()
+    return described
+
+
 @app.command()
 def check(
     systems: Annotated[str, typer.Option(help="Systems or presets (main, bias, all)")] = DEFAULT_SYSTEMS,
     decision_model: DecisionOpt = None,
 ) -> None:
-    """Send ONE request to every system to verify credentials, deployments and logprobs (~$0.01)."""
-    task = get_task("intent_routing")
-    example = Example(
-        id="check", label="card_arrival", state={"customer_message": "My new card still hasn't arrived"}
-    )
-
-    async def _check() -> None:
-        for name in parse_systems(systems, decision_model):
-            try:
-                system = build_system(name)
-            except Exception as exc:  # noqa: BLE001
-                console.print(f"[red]FAIL[/] {name}: {exc}")
-                continue
-            try:
-                pred = await system.classify(task, example)
-                note = system.describe().get("logprobs_note")
-                console.print(
-                    f"[green]OK[/] {name}: pred={pred.pred} p={_fmt(pred.p_pred)} "
-                    f"latency={pred.latency_ms:.0f} ms model={pred.model}"
-                    + (f" [yellow](logprobs {note})[/]" if note else "")
-                )
-            except Exception as exc:  # noqa: BLE001
-                console.print(f"[red]FAIL[/] {name}: {type(exc).__name__}: {exc}")
-            finally:
-                await system.aclose()
-
-    asyncio.run(_check())
+    """Send a Choice and a Score probe to every system: credentials, deployments, answer formats (~$0.02)."""
+    ok = asyncio.run(_check_systems(parse_systems(systems, decision_model)))
+    if not ok:
+        raise typer.Exit(code=1)
 
 
 @app.command()
@@ -95,46 +156,22 @@ def run(
     tasks: Annotated[str, typer.Option(help="'all', 'choice' or comma separated task names")] = "all",
     run_id: Annotated[str, typer.Option(help="Results folder name under results/")] = "main",
     limit: Annotated[int | None, typer.Option(help="Only the first N examples per task")] = None,
-    concurrency: Annotated[int, typer.Option(help="Parallel requests per system")] = 8,
+    concurrency: Annotated[
+        int | None,
+        typer.Option(
+            help="Parallel requests for every system (default: 3 for Microsoft-Decision-1, 8 otherwise)"
+        ),
+    ] = None,
     decision_model: DecisionOpt = None,
 ) -> None:
     """Run the benchmark (resumable: already answered examples are skipped).
 
-    Calls the paid endpoints: check the expected spend first with `jevbench estimate`. With a
-    rate-limited Microsoft-Decision-1 deployment, lower --concurrency: 429 responses are retried
-    honouring the server's retry-after.
+    Calls the paid endpoints: check the expected spend first with `jevbench estimate`. Microsoft-Decision-1
+    requests are paced under the deployment quota (MS_DECISION_RPM / MS_DECISION_TPM).
     """
     task_list = resolve_tasks(tasks)
     names = parse_systems(systems, decision_model)
-
-    async def _run() -> dict[str, dict]:
-        described = {}
-        for name in names:
-            system = build_system(name)
-            try:
-                for task in task_list:
-                    if not system.supports(task):  # e.g. option-order variants on the ordinal S3
-                        continue
-                    examples = task.load(limit)
-                    out = results_path(run_id, task.name, name)
-                    with _progress() as progress:
-                        bar = progress.add_task(f"{name} | {task.name}", total=len(examples))
-                        progress.update(bar, completed=sum(p.ok for p in load_predictions(out)))
-                        preds = await run_task(
-                            system,
-                            task,
-                            examples,
-                            out,
-                            concurrency=concurrency,
-                            on_progress=lambda p, b=bar: progress.advance(b),
-                        )
-                    _print_quick_stats(name, task.name, preds)
-            finally:
-                described[name] = system.describe()  # after the run: includes e.g. logprobs fallbacks
-                await system.aclose()
-        return described
-
-    described = asyncio.run(_run())
+    described = asyncio.run(_run_systems(names, task_list, run_id, limit, concurrency))
     write_manifest(
         run_id,
         described,
@@ -145,6 +182,37 @@ def run(
             "decision_model": resolve_decision_model(decision_model),
         },
     )
+
+
+@app.command()
+def benchmark(
+    run_id: Annotated[str, typer.Option(help="Results folder name under results/")] = "main",
+    decision_model: DecisionOpt = None,
+    limit: Annotated[
+        int | None, typer.Option(help="Only the first N examples per scenario (smoke test; reused later)")
+    ] = None,
+) -> None:
+    """The whole benchmark in one go: check -> main systems -> position-bias variants -> report.
+
+    Stops before spending anything if a system fails the check. Resumable: re-running it only sends
+    the requests still missing, so a smoke test with --limit is reused by the full run.
+    """
+    dm = resolve_decision_model(decision_model)
+    all_systems = parse_systems("all", dm)
+    console.rule(f"1/4 check ({dm})")
+    if not asyncio.run(_check_systems(all_systems)):
+        console.print("[red]Check failed: nothing was run. Fix the configuration and try again.[/]")
+        raise typer.Exit(code=1)
+    task_list = resolve_tasks("all")
+    for step, preset in (("2/4", "main"), ("3/4", "bias")):
+        console.rule(f"{step} run --systems {preset}")
+        names = parse_systems(preset, dm)
+        described = asyncio.run(_run_systems(names, task_list, run_id, limit, None))
+        write_manifest(run_id, described, task_list, {"preset": preset, "decision_model": dm, "limit": limit})
+    console.rule("4/4 report")
+    from jev_benchmark.report import build_report
+
+    console.print(f"[green]OK[/] report written to {build_report(run_id)}")
 
 
 @app.command()
