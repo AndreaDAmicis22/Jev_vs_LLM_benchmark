@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+import warnings
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -15,6 +16,7 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 from matplotlib.colors import LinearSegmentedColormap  # noqa: E402
 from matplotlib.ticker import FuncFormatter, NullFormatter, PercentFormatter  # noqa: E402
+from sklearn.exceptions import UndefinedMetricWarning  # noqa: E402
 
 from jev_benchmark import bias as B  # noqa: E402
 from jev_benchmark import metrics as M  # noqa: E402
@@ -1078,7 +1080,10 @@ def render_markdown(summary: dict) -> str:
 def build_report(run_id: str) -> Path:
     if not (RESULTS_DIR / run_id).exists():
         raise FileNotFoundError(f"results/{run_id} not found: run `jevbench run --run-id {run_id}` first")
-    summary, frames = compute(run_id)
+    with warnings.catch_warnings():
+        # QWK is undefined on bootstrap resamples with a single class (tiny runs): reported as NaN
+        warnings.simplefilter("ignore", UndefinedMetricWarning)
+        summary, frames = compute(run_id)
     out_dir = REPORTS_DIR / run_id
     fig_dir = out_dir / "figures"
     fig_dir.mkdir(parents=True, exist_ok=True)

@@ -123,7 +123,9 @@ async def _run_systems(
                 out = results_path(run_id, task.name, name)
                 with _progress() as progress:
                     bar = progress.add_task(f"{name} | {task.name} (x{workers})", total=len(examples))
-                    progress.update(bar, completed=sum(p.ok for p in load_predictions(out)))
+                    wanted = {ex.id for ex in examples}  # with --limit, count only those examples
+                    already = sum(p.ok and p.example_id in wanted for p in load_predictions(out))
+                    progress.update(bar, completed=already)
                     preds = await run_task(
                         system,
                         task,
@@ -132,7 +134,7 @@ async def _run_systems(
                         concurrency=workers,
                         on_progress=lambda p, b=bar: progress.advance(b),
                     )
-                _print_quick_stats(name, task.name, preds)
+                _print_quick_stats(name, task.name, [p for p in preds if p.example_id in wanted])
         finally:
             described[name] = {**system.describe(), "concurrency": workers}  # after the run: fallbacks
             await system.aclose()
