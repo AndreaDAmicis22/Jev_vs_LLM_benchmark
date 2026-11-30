@@ -7,7 +7,6 @@ answers (conservative) and are reported separately.
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass
 
 import numpy as np
 import pandas as pd
@@ -223,14 +222,7 @@ def cost(df: pd.DataFrame) -> dict:
     }
 
 
-# --- cascade: Jev first, escalate uncertain cases to the LLM ---------------------------------------
-
-
-@dataclass(frozen=True)
-class CascadeSpec:
-    first: str
-    fallback: str
-    signal: str  # column of the first system compared with the threshold
+# --- cascade: decision model first, escalate uncertain cases to the LLM ------------------------------
 
 
 def default_signal(task: Task, system: str = "jev") -> str:
