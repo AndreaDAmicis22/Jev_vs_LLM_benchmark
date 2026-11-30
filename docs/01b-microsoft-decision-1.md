@@ -115,6 +115,23 @@ all'85% della quota dichiarata in `MS_DECISION_RPM` / `MS_DECISION_TPM`:
 
 In produzione lo stesso calcolo dimensiona la capacità necessaria per il volume di decisioni previsto.
 
+## Comportamento osservato nel benchmark (30/11/2026)
+
+Run completo della v2: 8.006 richieste in circa 2 ore e mezza, alternate ai run GPT.
+
+| Aspetto | Osservato |
+|---|---|
+| Affidabilità | 8.006 richieste su 8.006 riuscite **al primo tentativo**: nessun 429, nessun errore, nessuna risposta fuori formato (Choice e Score) |
+| Latenza (client) | p50 0,20-0,23 s, p95 0,37-0,41 s, p99 ≤ 0,43 s in tutti gli scenari, con 1.100-1.400 token di input |
+| Costo | $0,55 in totale; da $0,03 a $0,06 per 1.000 richieste |
+| Rumore tra chiamate identiche | dallo 0,2% allo 0,8% delle risposte cambia ripetendo la stessa richiesta, meno del ~2% indicato da Microsoft |
+| Ordine delle opzioni | nessun effetto misurabile sull'accuratezza (Δ ≤ 0,4 punti) e nessuna preferenza per la prima posizione |
+| Più domande nella stessa richiesta | la stessa domanda con le opzioni in tre ordini diversi riceve probabilità **identiche al bit** nel 68-97% dei casi e la stessa scelta nel 100%: dentro una richiesta l'ordine delle opzioni non conta |
+| Content filter | ha valutato anche le 6 coppie di jailbreak di HelpSteer2 che il filtro di Azure rifiuta sui deployment GPT |
+| Italiano | -2,2 punti da S1 (inglese) a S4 (italiano), contro -4,2 di GPT-5.4: nessuna penalità specifica rilevata |
+
+Risultati completi e interpretazione: [04 · Risultati e raccomandazioni](04-risultati-e-raccomandazioni.md).
+
 ## Limiti e avvertenze
 
 - **Ordine e formulazione delle opzioni:** Microsoft scrive che i punteggi "can change based on how you

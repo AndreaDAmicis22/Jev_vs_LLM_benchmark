@@ -120,8 +120,9 @@ async def decide(task, state, tau: float):
 
 - La soglia τ si tara su un set etichettato: il benchmark riporta la curva completa e un punto
   operativo scelto in cross-fitting.
-- Il fallback naturale è **GPT-5.4 mini**: costa circa il 30% di GPT-5.4. GPT-5.4 o un operatore
-  umano restano come terzo livello per i casi più difficili.
+- Il fallback va scelto sui dati. Nel benchmark **GPT-5.4 mini** è stato peggiore di
+  Microsoft-Decision-1 in tutti gli scenari, quindi non serve come secondo livello. Il fallback utile è
+  **GPT-5.4** (`none`, o `medium` per procedure complesse), oppure un operatore umano.
 - Variante a **latenza minima**: si chiamano Jev e LLM in parallelo e si usa Jev se è sicuro. La
   latenza diventa quella del più lento solo sui casi incerti, ma si paga sempre l'LLM.
 
@@ -142,9 +143,15 @@ choice = max(probs, key=probs.get)
 agree = len({r.answers[q].choice for q in questions}) == 1                 # False -> inoltra all'LLM
 ```
 
-Nel benchmark questa strategia è il sistema `jev-perm`
-([`systems/jev.py`](../src/jev_benchmark/systems/jev.py)). Altre contromisure: classificazione
+Nel benchmark questa strategia è il sistema `jev-perm` / `msdecision-perm`
+([`systems/decision.py`](../src/jev_benchmark/systems/decision.py)). Altre contromisure: classificazione
 gerarchica (liste più corte) e opzione residuale ("other") sempre in fondo, oppure una *companion noul*.
+
+> **Con Microsoft-Decision-1 non serve** (misurato il 30/11/2026). Riordinare le opzioni non cambia
+> l'accuratezza e, nella stessa richiesta, i tre ordini ricevono probabilità identiche nel 68-97% dei
+> casi e la stessa scelta nel 100%. La variante a 3 ordini triplica token e capacità senza alcun
+> guadagno: con Decision-1 basta l'ordine singolo. Per Jev il bias è documentato da TypeSafe ma non è
+> stato misurato. Dettagli in [04 · Risultati](04-risultati-e-raccomandazioni.md#bias-di-posizione).
 
 #### Jev tramite un gateway
 

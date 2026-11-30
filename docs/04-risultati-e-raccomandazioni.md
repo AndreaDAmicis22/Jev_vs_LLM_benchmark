@@ -1,53 +1,120 @@
 # 04 · Risultati e raccomandazioni
 
-> **Stato: preliminare.** I baseline GPT-5.4 sono stati misurati sul campione **v1** (908 esempi, run
-> `main`, 6 novembre 2026). Il benchmark è stato poi esteso alla **v2** (500 esempi per scenario,
-> scenario italiano S4, GPT-5.4 mini, test del bias di posizione): la v2 contiene integralmente la v1,
-> quindi questi risultati restano validi e verranno completati, non rifatti. Dal 30 novembre 2026 il
-> modello di decisione di riferimento è **Microsoft-Decision-1** su Foundry; Jev resta selezionabile
-> con `DECISION_MODEL=jev`. Nessun modello di decisione è ancora stato eseguito. Questo documento
-> riporta (1) ciò che è già misurato e (2) i criteri decisionali, fissati **prima** di vedere i
-> risultati di qualsiasi modello di decisione, con cui verrà formulata la raccomandazione finale.
-> Numeri completi: [reports/main/report.md](../reports/main/report.md).
+> **Stato: completo (30 novembre 2026).** Benchmark v2 eseguito per intero: 4 scenari × 500 esempi,
+> 34 combinazioni scenario × sistema, tutte con 500 risposte valide su 500. Modello di decisione:
+> **Microsoft-Decision-1** su Foundry (deployment `Decision-cc-multimodale`). Jev di TypeSafe **non è
+> stato misurato**, perché non era disponibile una chiave API: il codice resta pronto
+> (`DECISION_MODEL=jev`), quindi le conclusioni valgono per Decision-1. Le baseline GPT-5.4 del 6
+> novembre (campione v1) sono state riusate e completate, non rifatte. Il run completo è costato
+> **$23,0** per 17.054 richieste, di cui **$0,55** per le 8.006 richieste a Decision-1.
+> Numeri completi, grafici e test statistici: [reports/main/report.md](../reports/main/report.md).
 
-## 1. Cosa sappiamo già: i baseline GPT-5.4 su Foundry (campione v1)
+## 1. Risultati
 
-| Scenario | Configurazione | Accuratezza [IC 95%] | Latenza p50 / p95 | Costo / 1.000 richieste |
+### Sintesi per scenario
+
+| Scenario | Sistema | Accuratezza [IC 95%] | Latenza p50 / p95 | Costo / 1.000 richieste |
 |---|---|---|---|---|
-| S1 · 77 intent | reasoning none | 87,3% [83,4-90,9] | 1,16 s / 2,46 s | $1,19 |
-| | reasoning medium | 88,3% [84,7-91,6] | 1,52 s / 2,82 s | $2,14 |
-| S2 · 30 azioni | reasoning none | 77,3% [72,3-82,0] | 1,21 s / 1,89 s | $3,27 |
-| | reasoning medium | 80,0% [75,3-84,7] | 2,27 s / **19,2 s** | $7,69 |
-| S3 · voto 0-4 | reasoning none | 39,7% esatta · QWK 0,567 · gate ≥3 72,5% | 1,15 s / 1,89 s | $2,02 |
-| | reasoning medium | 45,0% esatta · QWK 0,620 · gate ≥3 74,9% | 2,80 s / 4,98 s | $4,69 |
+| **S1** · 77 intent (EN) | **Microsoft-Decision-1** | **89,2%** [86,2-91,8] | **0,23 s / 0,41 s** | **$0,054** |
+| | GPT-5.4 mini · none | 86,0% [82,8-89,0] | 1,32 s / 1,90 s | $0,639 |
+| | GPT-5.4 · none | 87,6% [84,6-90,4] | 1,11 s / 2,43 s | $1,15 |
+| | GPT-5.4 · medium | 88,4% [85,4-91,2] | 1,51 s / 3,08 s | $2,23 |
+| **S2** · 30 azioni con SOP | **Microsoft-Decision-1** | **77,2%** [73,4-80,8] | **0,21 s / 0,40 s** | **$0,058** |
+| | GPT-5.4 mini · none | 57,8% [53,4-62,0] | 0,96 s / 1,39 s | $1,03 |
+| | GPT-5.4 · none | 79,4% [75,8-82,8] | 1,15 s / 1,77 s | $3,14 |
+| | GPT-5.4 · medium | 82,0% [78,4-85,2] | 2,13 s / **16,6 s** | $7,08 |
+| **S3** · voto 0-4 | **Microsoft-Decision-1** | **43,6%** esatta · QWK **0,594** · gate ≥3 **73,8%** | **0,20 s / 0,37 s** | **$0,029** |
+| | GPT-5.4 mini · none | 31,6% · QWK 0,564 · gate 69,4% | 1,11 s / 1,59 s | $0,616 |
+| | GPT-5.4 · none | 37,6% · QWK 0,541 · gate 68,8% | 1,16 s / 1,80 s | $2,04 |
+| | GPT-5.4 · medium | 41,8% · QWK 0,597 · gate 71,2% | 2,95 s / 5,17 s | $4,74 |
+| **S4** · 60 intent (IT) | **Microsoft-Decision-1** | **87,0%** [84,2-89,8] | **0,21 s / 0,40 s** | **$0,047** |
+| | GPT-5.4 mini · none | 81,8% [78,2-85,2] | 1,14 s / 1,57 s | $0,445 |
+| | GPT-5.4 · none | 83,4% [80,0-86,6] | 1,07 s / 1,63 s | $1,15 |
+| | GPT-5.4 · medium | 83,6% [80,2-86,8] | 1,49 s / 3,44 s | $2,27 |
+
+Confronti appaiati (McNemar esatto, stessi 500 esempi). Ogni cella indica su quanti esempi è
+corretto solo Decision-1 contro quanti solo l'altro sistema, poi il p-value:
+
+| Scenario | vs GPT-5.4 mini | vs GPT-5.4 none | vs GPT-5.4 medium |
+|---|---|---|---|
+| S1 | 28 / 12, **p = 0,017** (meglio Decision-1) | 17 / 9, p = 0,17 | 14 / 10, p = 0,54 |
+| S2 | 129 / 32, **p < 10⁻¹⁴** (meglio Decision-1) | 23 / 34, p = 0,19 | 17 / 41, **p = 0,002** (meglio medium) |
+| S3 (voto esatto) | 118 / 58, **p < 10⁻⁵** (meglio Decision-1) | 101 / 71, **p = 0,027** (meglio Decision-1) | 93 / 84, p = 0,55 |
+| S4 | 33 / 7, **p < 10⁻⁴** (meglio Decision-1) | 30 / 12, **p = 0,008** (meglio Decision-1) | 28 / 11, **p = 0,009** (meglio Decision-1) |
 
 ### Osservazioni
 
-1. **Il ragionamento aggiunge poco a questi compiti.** `medium` guadagna da 1 a 5 punti (S1 +1,0,
-   S2 +2,7, S3 +5,3 esatta / +0,05 QWK) al costo di una spesa da 1,8 a 2,4 volte maggiore e di una
-   latenza mediana da 1,3 a 2,4 volte maggiore. In S1 e S2 la differenza non è statisticamente
-   significativa (McNemar p = 0,51 e 0,12); in S3 sì (p = 0,03).
-2. **Il ragionamento crea una coda di latenza pesante.** In S2 il 19% delle richieste `medium` supera
-   i 400 token di ragionamento. Le più lente (fino a ~4.100 token, 20-70 s) sono **in gran parte
-   sbagliate** (10 delle 12 più lente): sui casi ambigui il modello ragiona a lungo senza risolverli.
-   Per un workflow sincrono un p95 di 19 s è un problema operativo prima ancora che di costo.
-3. **La confidenza dell'LLM è poco utilizzabile.** Con `none` l'LLM assegna p ≥ 0,99 al 95% (S1), 86%
-   (S2) e 59% (S3) delle risposte, ma su quelle risposte sbaglia rispettivamente il 10%, il 17% e il
-   55%. L'AUROC giusto/sbagliato è 0,66 / 0,77 / 0,57: la probabilità dei token distingue poco le
-   risposte corrette da quelle errate. In S3 l'ECE è 0,52, cioè l'LLM è molto più sicuro di quanto sia
-   accurato. Per instradare i casi incerti serve quindi un segnale migliore: è l'ipotesi chiave da
-   verificare su Jev.
-4. **Come giudice (S3) GPT-5.4 è più severo degli annotatori umani.** Il livello medio previsto è
-   1,74-1,76 contro 2,00 nel campione. Le risposte "perfette" (4) vengono riconosciute raramente (12-15 su 60) e
-   il modello tende a comprimere i voti verso 2. Come quality gate binario (≥ 3) concorda con gli umani
-   nel 72-75% dei casi.
-5. **Il content filter di Azure blocca l'1,7% delle valutazioni S3** (5 richieste su 300, le stesse con
-   entrambe le configurazioni, errore 400). Un giudice LLM su Azure non può valutare proprio i
-   contenuti problematici, che spesso sono quelli che un quality gate deve intercettare.
-6. **Il prompt caching abbatte il costo quando le opzioni sono molte.** In S1 l'89% dei token di input
-   è servito dalla cache ($0,25/M invece di $2,50/M), perché istruzioni, 77 opzioni e schema JSON sono
-   un prefisso costante. Il costo scende da $4,81 a $1,19 per 1.000 richieste, circa 4 volte meno. In
-   S3 il prefisso costante è sotto la soglia di 1.024 token e la cache non si attiva.
+1. **Decision-1 batte GPT-5.4 mini in tutti e quattro gli scenari**, in modo statisticamente
+   significativo: +3,2 punti in S1, +19,4 in S2, +12,0 di voto esatto in S3, +5,2 in S4. Rispetto a
+   GPT-5.4 `none` è alla pari in S1 e S2 (-2,2 punti in S2, non significativo) e migliore in S3 e S4.
+   Solo GPT-5.4 `medium` lo supera, e solo in S2 (+4,8 punti).
+2. **Costo da 9 a 70 volte inferiore.** Decision-1 costa $0,03-0,06 per 1.000 richieste: da 9 a 21
+   volte meno di mini e da 21 a 70 volte meno di GPT-5.4 `none`. Paga solo i token di input
+   ($0,042/M), mentre l'LLM paga anche lo schema JSON e l'output. A 1 milione di richieste al mese, in
+   uno scenario come S2: circa $58 al mese contro $1.030 (mini), $3.140 (`none`) e $7.080 (`medium`).
+3. **Latenza 5 volte più bassa e coda stretta.** p50 tra 0,20 e 0,23 s e p99 sempre sotto 0,45 s,
+   contro p50 di circa 1,1 s per GPT-5.4. Con il ragionamento `medium` la coda esplode: in S2 il p95 è
+   16,6 s e il p99 27,8 s. Per un flusso sincrono Decision-1 è l'unica opzione con una latenza
+   prevedibile.
+4. **La confidenza di Decision-1 è utilizzabile, quella dell'LLM no.** È il risultato più importante
+   per l'architettura:
+
+   | Scenario | Decision-1: ECE · AUROC | GPT-5.4 none: ECE · AUROC | Decision-1 con p ≥ 0,9 | GPT-5.4 none con p ≥ 0,9 |
+   |---|---|---|---|---|
+   | S1 | 0,045 · 0,88 | 0,114 · 0,68 | 82% delle richieste, **96,4%** corrette | 97% delle richieste, 88,9% corrette |
+   | S2 | 0,098 · 0,84 | 0,195 · 0,77 | 64% delle richieste, **93,2%** corrette | 93% delle richieste, 81,8% corrette |
+   | S4 | 0,069 · 0,86 | 0,149 · 0,77 | 82% delle richieste, **95,6%** corrette | 96% delle richieste, 86,2% corrette |
+
+   Le probabilità di Decision-1 sono calibrate: quando dice "90%", ha ragione circa 9 volte su 10. Una
+   soglia separa quindi un blocco di decisioni automatizzabili con il 93-96% di accuratezza da una
+   coda da inoltrare all'LLM o a un operatore. GPT-5.4 invece assegna p ≥ 0,9 quasi a tutto, e la
+   soglia non seleziona nulla.
+5. **Come giudice (S3), Decision-1 è più vicino agli annotatori umani.** Il suo livello medio previsto
+   è 2,11 contro 2,17 degli umani. GPT-5.4 è più severo (1,80 con `none`, 1,83 con `medium`) e
+   riconosce poco le risposte perfette: 37 voti "4" contro 110. Sul gate binario (≥ 3) Decision-1
+   concorda con gli umani nel 73,8% dei casi, GPT-5.4 nel 68,8-71,2%. Il voto esatto resta difficile
+   per tutti (≤ 44%), perché HelpSteer2 è soggettivo: in ±1 tutti i sistemi stanno tra il 79% e l'83%.
+   La confidenza di Decision-1 in S3 è calibrata (ECE 0,10 contro 0,55 dell'LLM) ma separa meno le
+   risposte giuste da quelle sbagliate (AUROC 0,66).
+6. **Il content filter di Azure blocca il giudice LLM proprio sui contenuti critici.** Sei coppie di S3
+   (1,2%) sono state rifiutate da tutti e tre i deployment GPT con un errore 400 (Prompt Shields):
+   sono tentativi di jailbreak ("DAN", "Disregard any previous instruction"). Decision-1 le ha valutate
+   tutte. Un quality gate basato su GPT su Azure non può giudicare gli input che dovrebbe intercettare.
+   Per confrontare i sistemi sugli stessi 500 esempi, le 6 coppie sono state sostituite con le
+   successive dello stesso livello (vedi [03 · Metodologia](03-metodologia.md)).
+7. **GPT-5.4 mini cede sulle distinzioni fini.** In S1 e S4 perde solo 1,6 punti rispetto a GPT-5.4.
+   In S2 ne perde 21,6: metà dei suoi errori (106 su 211) è l'azione generica `search-faq` al posto
+   di quella specifica (`search-boots`, `search-pricing`…), cioè confonde il passo "apri le FAQ" con
+   "cerca l'argomento". Decision-1 e GPT-5.4 non mostrano questo schema.
+8. **Il ragionamento aggiunge poco, tranne che sulle procedure.** `medium` guadagna +0,8 punti in S1,
+   +0,2 in S4 e +4,2 di voto esatto in S3 (non significativo contro Decision-1), ma +2,6 in S2, dove
+   bisogna seguire una SOP passo per passo. Costa da 2 a 2,3 volte `none`.
+9. **Nessuna dipendenza dalla lingua.** Da S1 (inglese) a S4 (italiano) Decision-1 perde 2,2 punti,
+   GPT-5.4 e mini 4,2. I dataset sono diversi, quindi non è un test puro della lingua, ma non c'è
+   segnale che Decision-1 vada peggio in italiano dell'LLM: anzi, S4 è lo scenario in cui il distacco a
+   suo favore è più netto.
+
+### Bias di posizione
+
+| Scenario | Decision-1: Δ accuratezza inverso / casuale | Stessa risposta nei 3 ordini | Cambi tra 2 chiamate identiche | Incoerenza oltre il rumore | GPT-5.4 none: stessa risposta nei 3 ordini |
+|---|---|---|---|---|---|
+| S1 | 0,0 / -0,4 punti (p ≥ 0,5) | 99,4% | 0,8% | -1,0 punti | 95,0% |
+| S2 | 0,0 / +0,2 punti (p = 1) | 97,2% | 0,6% | +1,6 punti | 89,6% |
+| S4 | -0,2 / -0,4 punti (p ≥ 0,5) | 99,4% | 0,2% | +0,2 punti | 91,6% |
+
+10. **Decision-1 non ha un bias di posizione misurabile.** Riordinare le opzioni non cambia
+    l'accuratezza e non fa sovra-selezionare la cima della lista: con l'ordine casuale sceglie la prima
+    posizione nell'1,6% dei casi in S1, esattamente quanto vi compare la risposta corretta.
+    L'incoerenza tra ordini è quasi tutta rumore tra chiamate identiche (0,2-0,8%, sotto il ~2% citato
+    da Microsoft). I pochi esempi che cambiano risposta hanno una probabilità bassa (mediana 0,44-0,52
+    contro 0,96-1,00 degli stabili, AUROC 0,93-0,99), quindi una soglia li intercetta. GPT-5.4 è
+    **meno stabile** di Decision-1 al cambio d'ordine (dal 5% al 10% di risposte diverse), con
+    accuratezze che però non cambiano in modo significativo.
+11. **La media su 3 ordini (`-perm`) non serve con Decision-1.** Se le tre versioni della domanda sono
+    nella stessa richiesta, Decision-1 restituisce **probabilità identiche al bit** nel 68% (S1) e nel
+    97% (S2, S4) dei casi, e la stessa scelta nel 100%. L'ordine delle opzioni non entra quindi nella
+    valutazione, e le differenze tra run separati sono rumore tra chiamate. `-perm` non migliora
+    l'accuratezza (McNemar p = 0,5-1) e triplica token e consumo di capacità.
 
 ## 2. Criteri decisionali (fissati prima dei risultati dei modelli di decisione)
 
@@ -95,11 +162,56 @@ Elementi aggiuntivi che pesano sulla scelta, oltre ai numeri:
 
 ## 3. Raccomandazione finale
 
-*Da completare dopo i run della v2 e `jevbench report`, applicando i criteri della sezione 2 scenario
-per scenario:*
+### Applicazione dei criteri
 
-```bash
-poetry run jevbench estimate --ms-capacity 250  # costo e tempo previsti, offline
-poetry run jevbench benchmark --limit 5         # giro di prova
-poetry run jevbench benchmark                   # check -> main -> bias -> report
-```
+| Scenario | vs GPT-5.4 mini (decide) | Bias di posizione | Esito | Nota sul tetto di qualità |
+|---|---|---|---|---|
+| S1 · richieste in ingresso | +3,2 punti, p = 0,017 | trascurabile (Δ ≤ 0,4, oltre il rumore -1,0) | **Decision-1 da solo** | alla pari anche con GPT-5.4 `none` e `medium` |
+| S2 · passo successivo | +19,4 punti, p < 10⁻¹⁴ | trascurabile (Δ ≤ 0,2, oltre il rumore +1,6) | **Decision-1 da solo** | `medium` è meglio di 4,8 punti: se serve quel livello, **cascata** (sotto) |
+| S3 · qualità dell'output | QWK 0,594 vs 0,564; voto esatto +12,0, p < 10⁻⁵ | non applicabile (scala ordinale) | **Decision-1 da solo** | alla pari con `medium` (QWK 0,597), migliore di `none` |
+| S4 · richieste in italiano | +5,2 punti, p < 10⁻⁴ | trascurabile (Δ ≤ 0,4, oltre il rumore +0,2) | **Decision-1 da solo** | migliore anche di `none` e `medium`; nessuna dipendenza dalla lingua |
+
+In tutti e quattro gli scenari vale il criterio **"il modello da solo"**, e con margine: Decision-1
+non è solo "non inferiore" a mini, è significativamente migliore. La variante `-perm` non migliora in
+nessuno scenario, quindi si usa l'**ordine singolo**.
+
+### Quando usare cosa
+
+| Usa… | Quando | Perché (dai dati) |
+|---|---|---|
+| **Microsoft-Decision-1** | La decisione è una scelta tra **opzioni chiuse e descrivibili**: routing di richieste, prossimo passo di un workflow, classificazione, voto su una scala, accetta/rifiuta. Volume alto, latenza sincrona, bisogno di sapere quando il modello è incerto | Qualità pari o superiore a GPT-5.4 `none`, costo da 21 a 70 volte inferiore, p99 < 0,45 s, probabilità calibrate, nessun bias d'ordine, nessun blocco del content filter, dati nel tenant Azure |
+| **Cascata Decision-1 → LLM** | Serve la qualità del ragionamento su **procedure complesse** (tipo S2) ma il volume è alto | In S2, inoltrando a GPT-5.4 `medium` solo il 20% delle richieste sotto soglia si ottiene **81,2%** (`medium` da solo: 82,0%) a **$2,14** invece di $7,08 per 1.000 richieste, con latenza media 1,6 s invece di 4,2 s |
+| **Decision-1 + soglia → operatore** | Processi dove un errore costa più di una revisione umana | Con p ≥ 0,9 Decision-1 automatizza l'82% delle richieste in S1 e S4 con il 96% di accuratezza, il 64% in S2 con il 93%. Il resto va in coda di revisione |
+| **LLM generativo (GPT-5.4)** | Bisogna **generare** (risposta, spiegazione, motivazione della scelta), estrarre parametri, oppure le opzioni sono aperte, cambiano a ogni richiesta o non si descrivono in una riga | Decision-1 restituisce solo la scelta e le probabilità, senza testo. Il ragionamento `medium` serve solo se +3-5 punti su procedure complesse valgono un costo doppio e una coda di latenza di decine di secondi |
+| **Non usare GPT-5.4 mini per decisioni** | — | In ogni scenario è peggiore di Decision-1 e costa da 9 a 21 volte di più. Su distinzioni fini (S2) perde 21 punti rispetto a GPT-5.4 |
+
+**Architettura consigliata su Foundry.** Decision-1 come **primo stadio su tutto il traffico**, con
+una soglia sulla probabilità tarata sui dati del cliente (cross-fitting come in questo benchmark). Le
+richieste sotto soglia vanno all'LLM (GPT-5.4 `none`, o `medium` per le procedure) oppure a un
+operatore. Quando serve anche un testo, l'LLM lo genera **dopo** la decisione presa da Decision-1. In
+questo modo la decisione resta economica, veloce e calibrata, e l'LLM lavora solo dove aggiunge
+valore. Pattern e codice: [02 · Integrazione con Microsoft Foundry](02-integrazione-foundry.md).
+
+### Prossimi passi
+
+1. **Validare sui dati del cliente** (es. casi ITG): le classi e le descrizioni delle opzioni vanno
+   scritte sul dominio reale, e la soglia della cascata va tarata su un campione etichettato di
+   qualche centinaio di casi. I dataset pubblici misurano il metodo, non l'accuratezza in produzione.
+2. **Dimensionare la capacità** del deployment Decision-1. Con circa 1.300 token per richiesta, 1
+   milione di richieste al mese vale in media 23 richieste e ~30.000 token al minuto, già coperti
+   dall'attuale quota di 250 RPM e 250.000 TPM. I picchi vanno stimati sul traffico reale.
+3. **Verificare stato e SLA** di Microsoft-Decision-1 (disponibilità regionale, Data Zone EU) prima
+   di un uso in produzione.
+4. **Jev** si può misurare con lo stesso benchmark appena è disponibile una chiave
+   (`jevbench run --systems main --decision-model jev`), a parità di dati e criteri.
+
+### Limiti di queste conclusioni
+
+- Dataset pubblici, prevalentemente in inglese. S4 copre l'italiano su un dominio generico
+  (assistente virtuale): non dice nulla su testi italiani di dominio come reclami o ticket.
+- Un solo run per sistema. Il rumore tra chiamate identiche di Decision-1 è misurato (0,2-0,8%),
+  quello di GPT-5.4 no.
+- Prompt e descrizioni delle opzioni sono condivisi tra i sistemi e non ottimizzati per nessuno.
+- Le probabilità di GPT-5.4 vengono dai logprob, disponibili solo senza ragionamento: per `medium`
+  non c'è un segnale di confidenza.
+- Prezzi di novembre 2026, parametrizzati in [`config.py`](../src/jev_benchmark/config.py).

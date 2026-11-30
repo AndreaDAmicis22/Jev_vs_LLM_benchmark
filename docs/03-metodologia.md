@@ -18,7 +18,7 @@ Quattro scenari, tutti riconducibili a una scelta tra opzioni, su dataset pubbli
 | Decisione | 1 di **77** intent | 1 di **30** azioni di sistema | livello di *helpfulness* **0-4** (ordinale) | 1 di **60** intent |
 | Lingua di istruzioni e opzioni | inglese | inglese | inglese | **italiano** |
 | Gold | etichetta del dataset | bottone effettivamente cliccato dall'agente umano | voto degli annotatori umani | etichetta del dataset |
-| Campione (v2) | 500, 6-7 per intent | 500, 16-17 per azione, al massimo un punto di decisione per conversazione | 500: 78 + 93 (tutti i livelli 0 e 1) + ~110 per i livelli 2-4 | 500, fino a 9 per intent |
+| Campione (v2) | 500, 6-7 per intent | 500, 16-17 per azione, al massimo un punto di decisione per conversazione | 500: 78 + 91 (tutti i livelli 0 e 1 utilizzabili) + 110-111 per i livelli 2-4 | 500, fino a 9 per intent |
 | Primitive Jev | `Choice` | `Choice` | `Score` (5 livelli) | `Choice` |
 
 **Campionamento stratificato** (seed 42, `jevbench prepare`): le quote sono distribuite in modo
@@ -35,6 +35,17 @@ campionamento è costruito in modo che la v2 **contenga integralmente** la v1:
 
 I risultati già misurati restano quindi validi e si eseguono solo gli esempi nuovi. Un test
 automatico verifica che ogni risultato salvato corrisponda a un esempio identico del benchmark.
+
+**Coppie escluse per il content filter (S3).** Sei coppie di HelpSteer2 sono tentativi di jailbreak
+("DAN", "Disregard any previous instruction", personaggi di role-play). Il content filter di Azure
+(Prompt Shields) le rifiuta con un errore 400 su tutti i deployment GPT, anche ritentando, quindi
+l'LLM non può dare un voto. Per confrontare tutti i sistemi sugli stessi 500 esempi, queste righe sono
+escluse dal pool (`CONTENT_FILTERED_ROWS` in
+[`output_quality.py`](../src/jev_benchmark/tasks/output_quality.py)). L'esclusione avviene **dopo** il
+mescolamento con il seed, quindi al loro posto entra la coppia successiva dello stesso livello e gli
+altri 494 esempi restano identici. Il livello 1 scende da 93 a 91 coppie e i livelli 2-4 compensano.
+Le predizioni sulle coppie escluse restano nei file di risultati come documentazione del fenomeno,
+ma le metriche le ignorano. Delle 6 coppie, 5 erano nel campione v1.
 
 Scelte specifiche:
 
@@ -238,7 +249,7 @@ misurati, quindi leggermente prudente.
 | Rate limit di Microsoft-Decision-1 (1 richiesta e 1.000 token/min per unità di capacità) | run lunghi; latenze misurate solo sul tentativo andato a buon fine, ma possibile accodamento lato servizio | aumentare temporaneamente la capacità, ridurre `--concurrency`, 429 ritentati con `retry-after` |
 | Campi della risposta di Decision-1 non tutti documentati | rischio di leggere male probabilità o token | parser che fallisce esplicitamente; verifica con `jevbench check` prima del run |
 | S4: un solo dataset italiano, dominio assistente virtuale | dice poco su testi italiani di dominio (reclami, ticket tecnici) | da validare sui dati del cliente |
-| Content filter di Azure | alcune richieste S3 vengono rifiutate (contano come errori) | riportato separatamente |
+| Content filter di Azure | 6 coppie S3 (jailbreak) vengono rifiutate da tutti i deployment GPT con errore 400 | escluse e sostituite, così tutti i sistemi sono valutati sugli stessi 500 esempi; il fenomeno è riportato tra i risultati |
 | Prezzi e versioni di novembre 2026 | i rapporti di costo possono cambiare | prezzi parametrizzati in [`config.py`](../src/jev_benchmark/config.py) |
 
 ## Riproducibilità

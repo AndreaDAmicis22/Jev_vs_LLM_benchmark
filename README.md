@@ -43,20 +43,24 @@ l'ordine canonico misura il rumore tra chiamate identiche, così da isolare il v
 Report completo, generato automaticamente: [reports/main/report.md](reports/main/report.md).
 Interpretazione e raccomandazioni: [docs/04-risultati-e-raccomandazioni.md](docs/04-risultati-e-raccomandazioni.md).
 
-> **Stato (30/11/2026).** I baseline GPT-5.4 (`none` e `medium`) sono stati eseguiti sul campione v1
-> (908 esempi), che la v2 contiene integralmente. Il codice della v2 con **Microsoft-Decision-1** è
-> pronto ma **non ancora eseguito**.
->
-> Stima offline del costo per completare la v2 con Microsoft-Decision-1 (`poetry run jevbench estimate`):
->
-> | Voce | Richieste | Costo stimato |
-> |---|---|---|
-> | Microsoft-Decision-1 (base, media su 3 ordini, varianti di ordine e ripetizione) | 8.000 | **≈ $0,60** |
-> | GPT-5.4 / GPT-5.4 mini (esempi nuovi, mini, varianti di ordine di GPT-5.4 none) | 7.194 | **≈ $16,3** |
->
-> **Vincolo di tempo:** il deployment di Microsoft-Decision-1 consente 1 richiesta e 1.000 token al
-> minuto **per unità di capacità**. Le 8.000 richieste richiedono circa 24 ore con capacità 10, 4,8 ore
-> con 50 e 48 minuti con 300. Prima del run va verificata la capacità del deployment in Foundry.
+> **Stato (30/11/2026): benchmark v2 completo** con Microsoft-Decision-1, 4 scenari × 500 esempi, tutte
+> le risposte valide. Costo totale del progetto: $23,0 per 17.054 richieste, di cui $0,55 per le 8.006
+> richieste a Decision-1. Jev non è stato misurato perché non c'era una chiave API.
+
+| Scenario | Microsoft-Decision-1 | GPT-5.4 mini · none | GPT-5.4 · none | GPT-5.4 · medium |
+|---|---|---|---|---|
+| S1 · 77 intent | **89,2%** | 86,0% | 87,6% | 88,4% |
+| S2 · 30 azioni con SOP | 77,2% | 57,8% | 79,4% | **82,0%** |
+| S3 · voto 0-4 (QWK) | 0,594 | 0,564 | 0,541 | **0,597** |
+| S4 · 60 intent in italiano | **87,0%** | 81,8% | 83,4% | 83,6% |
+| Latenza p50 | **0,20-0,23 s** | 0,96-1,32 s | 1,07-1,16 s | 1,49-2,95 s |
+| Costo / 1.000 richieste | **$0,03-0,06** | $0,45-1,03 | $1,15-3,14 | $2,23-7,08 |
+
+**In sintesi:** per decisioni tra opzioni predefinite, Microsoft-Decision-1 ha una qualità pari o
+superiore a GPT-5.4 (tranne che sulle procedure complesse, dove il ragionamento `medium` guadagna
+4,8 punti). Costa da 9 a 70 volte meno, risponde 5 volte più velocemente e dà probabilità calibrate,
+utili per decidere quando passare all'LLM o a un operatore. Non mostra un bias di posizione
+misurabile. Si raccomanda di usarlo come primo stadio, con una cascata verso l'LLM sotto soglia.
 
 ## Setup
 
