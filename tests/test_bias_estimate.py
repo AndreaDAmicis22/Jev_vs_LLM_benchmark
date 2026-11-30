@@ -7,7 +7,7 @@ import pytest
 
 from jev_benchmark import bias as B
 from jev_benchmark import estimate as E
-from jev_benchmark.config import GPT54_PRICING, JEV_PRICING
+from jev_benchmark.config import GPT54_PRICING, JEV_PRICING, MS_DECISION_PRICING
 from jev_benchmark.tasks import get_task
 from jev_benchmark.tasks.base import Task, TaskKind
 
@@ -92,3 +92,76 @@ def test_estimate_cache_model():
 def test_estimate_skips_unsupported_combinations():
     rows = E.estimate(["jev@reversed", "jev-perm"], [get_task("output_quality")], run_id="_none", count=len)
     assert rows == []
+
+
+def test_repeat_run_sets_the_noise_floor():
+    variants = {o: _biased_answers(o) for o in ("canonical", "reversed", "shuffled")}
+    repeat = _biased_answers("canonical").copy()
+    repeat.loc[:3, "pred"] = "zzz"  # 4 of 80 answers change between two identical calls -> 5% noise
+    repeat["correct"] = repeat["pred"] == repeat["gold"]
+    res = B.analyse(TOY, {**variants, "repeat": repeat})
+    assert res["noise"]["flip_rate"] == pytest.approx(0.05)
+    assert res["noise"]["expected_inconsistency"] == pytest.approx(1 - 0.95**2)
+    # inconsistency across the 3 orders minus what noise alone explains
+    assert res["noise"]["excess_inconsistency"] == pytest.approx((1 - res["consistency"]) - (1 - 0.95**2))
+    assert "repeat" in res["mcnemar_vs_canonical"] and res["orders"]["repeat"]["n"] == 80
+
+
+def test_estimate_microsoft_decision_and_throughput():
+    one = lambda text: 1  # noqa: E731
+    rows = E.estimate(
+        ["msdecision", "msdecision-perm", "msdecision@repeat"],
+        [get_task("intent_routing")],
+        run_id="_none",
+        count=one,
+    )
+    by = {r.system: r for r in rows}
+    assert by["msdecision"].provider == "Foundry · Microsoft-Decision-1"
+    assert by["msdecision"].input_tokens == 3 and by["msdecision-perm"].input_tokens == 7
+    assert by["msdecision"].usd == pytest.approx(500 * MS_DECISION_PRICING.cost(3, 0))
+    # 1,500 requests of 3-7 tokens: the request limit binds (1 request/min per capacity unit)
+    assert E.ms_decision_minutes(rows, capacity=10) == pytest.approx(1500 / 10)
+    big = E.estimate(["msdecision"], [get_task("intent_routing")], run_id="_none", count=lambda t: 2000)
+    # 500 requests x 6,000 tokens: the token limit binds (1,000 tokens/min per unit)
+    assert E.ms_decision_minutes(big, capacity=50) == pytest.approx(500 * 6000 / (50 * 1000))
+    assert E.ms_decision_minutes(rows, capacity=0) is None
+
+
+async def test_runner_honours_retry_after(monkeypatch):
+    from jev_benchmark import runner
+    from jev_benchmark.systems.msdecision import DecisionAPIError
+
+    sleeps: list[float] = []
+
+    async def fake_sleep(seconds):
+        sleeps.append(seconds)
+
+    class Flaky:
+        name = "flaky"
+        calls = 0
+
+        async def classify(self, task, example):
+            self.calls += 1
+            if self.calls == 1:
+                raise DecisionAPIError(429, "slow down", retry_after=20.0)
+            from jev_benchmark.systems.base import Prediction
+
+            return Prediction(
+                task=task.name,
+                system=self.name,
+                example_id=example.id,
+                gold=example.label,
+                pred=example.label,
+            )
+
+        def is_retryable(self, exc):
+            return True
+
+        def retry_after(self, exc):
+            return exc.retry_after
+
+    monkeypatch.setattr(runner.asyncio, "sleep", fake_sleep)
+    task = get_task("intent_routing")
+    ex = task.load(limit=1)[0]
+    pred = await runner._attempts(Flaky(), task, ex, max_attempts=3)
+    assert pred.ok and pred.attempts == 2 and sleeps and sleeps[0] >= 20.0

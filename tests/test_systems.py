@@ -8,8 +8,21 @@ import httpx
 import openai
 import pytest
 
-from jev_benchmark.config import GPT54_MINI_PRICING, GPT54_PRICING, Settings, llm_pricing
-from jev_benchmark.systems import BIAS_SYSTEMS, MAIN_SYSTEMS, build_system, parse_systems
+from jev_benchmark.config import (
+    DEFAULT_DECISION_MODEL,
+    GPT54_MINI_PRICING,
+    GPT54_PRICING,
+    Settings,
+    llm_pricing,
+    resolve_decision_model,
+)
+from jev_benchmark.systems import (
+    bias_systems,
+    build_system,
+    is_decision_system,
+    main_systems,
+    parse_systems,
+)
 from jev_benchmark.systems.foundry import FoundryLLMClassifier, build_response_format, build_system_prompt
 from jev_benchmark.tasks import Example, get_task
 
@@ -17,42 +30,69 @@ FAKE = Settings(
     azure_openai_endpoint="https://example.cognitiveservices.azure.com/",
     azure_openai_api_key="fake",
     typesafe_api_key="fake",
+    ms_decision_endpoint="https://example.services.ai.azure.com/models",
+    ms_decision_api_key="fake",
+    ms_decision_deployment="Microsoft-Decision-1",
 )
 
 
-def test_presets_expand_and_deduplicate():
-    assert parse_systems("main") == MAIN_SYSTEMS
-    assert parse_systems("bias") == BIAS_SYSTEMS
-    assert parse_systems("jev,main,bias,jev") == MAIN_SYSTEMS + BIAS_SYSTEMS
-    assert "gpt-5.4-mini-none" in MAIN_SYSTEMS and "jev-perm" in MAIN_SYSTEMS
-    assert set(BIAS_SYSTEMS) == {
-        "jev@reversed",
-        "jev@shuffled",
+def test_default_decision_model_is_microsoft():
+    assert DEFAULT_DECISION_MODEL == "msdecision"
+    assert resolve_decision_model("JEV") == "jev"
+    with pytest.raises(ValueError):
+        resolve_decision_model("gpt-5.4")
+
+
+@pytest.mark.parametrize("dm", ["msdecision", "jev"])
+def test_presets_follow_the_decision_model(dm):
+    main, bias = main_systems(dm), bias_systems(dm)
+    assert main == [dm, f"{dm}-perm", "gpt-5.4-none", "gpt-5.4-medium", "gpt-5.4-mini-none"]
+    assert set(bias) == {
+        f"{dm}@reversed",
+        f"{dm}@shuffled",
+        f"{dm}@repeat",
         "gpt-5.4-none@reversed",
         "gpt-5.4-none@shuffled",
     }
+    assert parse_systems("main", dm) == main and parse_systems("bias", dm) == bias
+    assert parse_systems(f"{dm},main,bias,{dm}", dm) == main + bias  # duplicates removed
+    other = "jev" if dm == "msdecision" else "msdecision"
+    assert not any(s.startswith(other) for s in parse_systems("all", dm))  # never mixed
+
+
+def test_is_decision_system():
+    assert all(is_decision_system(s) for s in ("msdecision", "msdecision-perm", "jev@shuffled", "jev-perm"))
+    assert not any(is_decision_system(s) for s in ("gpt-5.4-none", "gpt-5.4-mini-none@repeat"))
 
 
 @pytest.mark.parametrize(
-    ("name", "cls_name", "order"),
+    ("name", "cls_name", "order", "perm"),
     [
-        ("jev", "JevClassifier", "canonical"),
-        ("jev@shuffled", "JevClassifier", "shuffled"),
-        ("jev-perm", "JevPermutationClassifier", "canonical"),
-        ("gpt-5.4-none", "FoundryLLMClassifier", "canonical"),
-        ("gpt-5.4-mini-none", "FoundryLLMClassifier", "canonical"),
-        ("gpt-5.4-none@reversed", "FoundryLLMClassifier", "reversed"),
+        ("msdecision", "MSDecisionClassifier", "canonical", False),
+        ("msdecision@shuffled", "MSDecisionClassifier", "shuffled", False),
+        ("msdecision@repeat", "MSDecisionClassifier", "repeat", False),
+        ("msdecision-perm", "MSDecisionClassifier", "canonical", True),
+        ("jev", "JevClassifier", "canonical", False),
+        ("jev@reversed", "JevClassifier", "reversed", False),
+        ("jev-perm", "JevClassifier", "canonical", True),
+        ("gpt-5.4-none", "FoundryLLMClassifier", "canonical", None),
+        ("gpt-5.4-mini-none", "FoundryLLMClassifier", "canonical", None),
+        ("gpt-5.4-none@reversed", "FoundryLLMClassifier", "reversed", None),
     ],
 )
-async def test_build_system(name, cls_name, order):
+async def test_build_system(name, cls_name, order, perm):
     system = build_system(name, FAKE)
     try:
         assert type(system).__name__ == cls_name and system.name == name and system.order == order
+        if perm is not None:
+            assert system.perm is perm
     finally:
         await system.aclose()
 
 
-@pytest.mark.parametrize("name", ["jev-perm@reversed", "jev@sideways", "gpt-5.4-turbo", "gpt-9-none"])
+@pytest.mark.parametrize(
+    "name", ["jev-perm@reversed", "msdecision-perm@shuffled", "jev@sideways", "gpt-5.4-turbo", "gpt-9-none"]
+)
 def test_invalid_system_names(name):
     with pytest.raises((ValueError, KeyError)):
         build_system(name, FAKE)

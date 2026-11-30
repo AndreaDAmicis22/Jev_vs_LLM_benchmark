@@ -110,3 +110,8 @@ def test_render_prompt_multiturn():
     raw = "hello\n<extra_id_1>Assistant\nhi!\n<extra_id_1>User\nthanks"
     assert render_prompt(raw) == "User: hello\n\nAssistant: hi!\n\nUser: thanks"
     assert render_prompt("single turn") == "single turn"
+
+
+def test_repeat_variant_uses_the_canonical_order():
+    task = TASKS["intent_routing"]
+    assert list(task.ordered_labels("repeat", "x")) == task.label_names
