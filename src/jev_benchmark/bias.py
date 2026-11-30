@@ -1,21 +1,26 @@
 """Position bias of Choice answers: does the order of the options change the decision?
 
-TypeSafe documents that Jev "tends to favour the first option" of a Choice (model jaggedness, "Choice
-option order") without quantifying it. For every CHOICE scenario the same system is run with the
-options in canonical, reversed and per-example shuffled order (`<system>@reversed`,
-`<system>@shuffled`) and we measure:
+TypeSafe documents that Jev "tends to favour the first option" of a Choice; Microsoft documents that
+Decision-1 scores "can change based on how you phrase or order questions and options" and that about
+2 in 100 verdicts change when the same call is repeated. Neither quantifies the order effect. For
+every CHOICE scenario the same system is run with the options in canonical, reversed and per-example
+shuffled order (`<system>@reversed`, `<system>@shuffled`), plus a second canonical run
+(`<system>@repeat`) that measures run-to-run noise, and we measure:
 
 * accuracy in each order and its paired difference from the canonical order (McNemar);
-* consistency: share of examples with the same answer in all orders;
+* consistency: share of examples with the same answer in the three orders, compared with the share
+  that changes between two identical canonical runs (noise floor): only the excess is position bias;
 * over-selection of the first positions: share of answers that pick the option listed first (or in
   the first 10% of the list) compared with the share of correct answers that are listed there. With
   the shuffled order the position of an option is independent of its identity, so any excess is a
   pure position effect;
-* for Jev, the probability mass by position (decile of the list) relative to an even spread;
+* for the decision models, the probability mass by position (decile of the list) relative to an even
+  spread;
 * the confidence of the examples that change answer: if it is low, the cascade threshold already
   sends them to the LLM.
 
-`jev-perm` (average over three orders in one request) is summarised against plain `jev`.
+The `-perm` variants (average over three orders in one request) are summarised against the plain
+model.
 """
 
 from __future__ import annotations
@@ -25,9 +30,10 @@ import pandas as pd
 from sklearn.metrics import roc_auc_score
 
 from jev_benchmark import metrics as M
-from jev_benchmark.tasks import ORDERS, Task, TaskKind
+from jev_benchmark.config import DECISION_MODELS
+from jev_benchmark.tasks import ORDERS, VARIANTS, Task, TaskKind
 
-BIAS_BASE_SYSTEMS = ("jev", "gpt-5.4-none")
+BIAS_BASE_SYSTEMS = (*DECISION_MODELS, "gpt-5.4-none")
 DECILES = 10
 
 
@@ -36,7 +42,7 @@ def variant(base: str, order: str) -> str:
 
 
 def load_variants(run_id: str, task: Task, base: str) -> dict[str, pd.DataFrame]:
-    frames = {order: M.load_frame(run_id, task, variant(base, order)) for order in ORDERS}
+    frames = {order: M.load_frame(run_id, task, variant(base, order)) for order in VARIANTS}
     return {order: df for order, df in frames.items() if df is not None}
 
 
@@ -90,21 +96,35 @@ def analyse(task: Task, variants: dict[str, pd.DataFrame]) -> dict:
             "gold_deciles": _decile_shares(gold_pos, n_options),
             "mass_deciles": _mass_by_decile(task, df, order),
         }
-    if "canonical" not in variants or len(variants) < 2:
+    if "canonical" not in variants:
         return result
+    result["mcnemar_vs_canonical"] = {
+        o: M.mcnemar_exact(*_paired_correct(variants[o], variants["canonical"]))
+        for o in variants
+        if o != "canonical"
+    }
+    if "repeat" in variants:  # noise floor: two identical calls
+        rep = _aligned({o: variants[o] for o in ("canonical", "repeat")})
+        changed = rep["canonical"]["pred"].fillna("__error__") != rep["repeat"]["pred"].fillna("__error__")
+        result["noise"] = {"n": int(len(changed)), "flip_rate": float(changed.mean())}
 
-    common = sorted(set.intersection(*(set(df["example_id"]) for df in variants.values())))
-    aligned = {o: df.set_index("example_id").loc[common] for o, df in variants.items()}
+    orders = {o: variants[o] for o in ORDERS if o in variants}
+    if len(orders) < 2:
+        return result
+    aligned = _aligned(orders)
     preds = pd.DataFrame({o: a["pred"].fillna("__error__") for o, a in aligned.items()})
     stable = (preds.nunique(axis=1) == 1).to_numpy()
     base = aligned["canonical"]
-    result["n_common"] = len(common)
+    result["n_common"] = len(base)
     result["consistency"] = float(stable.mean())
-    result["mcnemar_vs_canonical"] = {
-        o: M.mcnemar_exact(a["correct"].to_numpy(bool), base["correct"].to_numpy(bool))
-        for o, a in aligned.items()
-        if o != "canonical"
-    }
+    if "noise" in result:
+        # With r = flip rate between two identical calls, noise alone changes at least one of the
+        # (len(orders) - 1) other runs with probability ~ 1 - (1 - r)^(k-1): the excess is order effect.
+        r = result["noise"]["flip_rate"]
+        result["noise"]["expected_inconsistency"] = float(1 - (1 - r) ** (len(orders) - 1))
+        result["noise"]["excess_inconsistency"] = float(
+            (1 - result["consistency"]) - (1 - (1 - r) ** (len(orders) - 1))
+        )
     p = base["p_pred"].astype(float).to_numpy()
     flip = ~stable
     flips: dict = {"n": int(flip.sum())}
@@ -122,17 +142,27 @@ def analyse(task: Task, variants: dict[str, pd.DataFrame]) -> dict:
     return result
 
 
-def perm_summary(run_id: str, task: Task) -> dict | None:
-    """jev-perm (average over 3 orders) vs single-order Jev on the same examples."""
-    perm, jev = M.load_frame(run_id, task, "jev-perm"), M.load_frame(run_id, task, "jev")
-    if perm is None or jev is None:
+def _aligned(frames: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
+    common = sorted(set.intersection(*(set(df["example_id"]) for df in frames.values())))
+    return {o: df.set_index("example_id").loc[common] for o, df in frames.items()}
+
+
+def _paired_correct(a: pd.DataFrame, b: pd.DataFrame) -> tuple[np.ndarray, np.ndarray]:
+    al = _aligned({"a": a, "b": b})
+    return al["a"]["correct"].to_numpy(bool), al["b"]["correct"].to_numpy(bool)
+
+
+def perm_summary(run_id: str, task: Task, family: str) -> dict | None:
+    """`<family>-perm` (average over 3 orders) vs the single-order model on the same examples."""
+    perm, plain = M.load_frame(run_id, task, f"{family}-perm"), M.load_frame(run_id, task, family)
+    if perm is None or plain is None:
         return None
-    pair = jev[["example_id", "correct"]].merge(perm[["example_id", "correct", "agree"]], on="example_id")
+    pair = plain[["example_id", "correct"]].merge(perm[["example_id", "correct", "agree"]], on="example_id")
     agree = pair["agree"].fillna(False).to_numpy(bool)
     correct_perm = pair["correct_y"].to_numpy(bool)
     return {
         "n": len(pair),
-        "accuracy_jev": float(pair["correct_x"].mean()),
+        "accuracy_plain": float(pair["correct_x"].mean()),
         "accuracy_perm": float(correct_perm.mean()),
         "mcnemar": M.mcnemar_exact(correct_perm, pair["correct_x"].to_numpy(bool)),
         "agreement": float(agree.mean()),
@@ -142,17 +172,17 @@ def perm_summary(run_id: str, task: Task) -> dict | None:
 
 
 def compute(run_id: str, tasks: list[Task]) -> dict:
+    """{task: {"systems": {base: analysis}, "perm": {family: summary}}} for the CHOICE scenarios."""
     out: dict = {}
     for task in tasks:
         if task.kind is not TaskKind.CHOICE:
             continue
-        entry: dict = {}
+        systems = {}
         for base in BIAS_BASE_SYSTEMS:
             variants = load_variants(run_id, task, base)
-            if len(variants) >= 2:  # nothing to compare with a single order
-                entry[base] = analyse(task, variants)
-        if (perm := perm_summary(run_id, task)) is not None:
-            entry["jev-perm"] = perm
-        if entry:
-            out[task.name] = entry
+            if len(variants) >= 2:  # nothing to compare with a single run
+                systems[base] = analyse(task, variants)
+        perm = {f: s for f in DECISION_MODELS if (s := perm_summary(run_id, task, f)) is not None}
+        if systems or perm:
+            out[task.name] = {"systems": systems, "perm": perm}
     return out

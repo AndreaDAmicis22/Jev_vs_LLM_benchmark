@@ -20,11 +20,27 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from statistics import fmean
 
-from jev_benchmark.config import JEV_PRICING, Pricing, llm_pricing
+from jev_benchmark.config import (
+    DECISION_MODELS,
+    JEV_PRICING,
+    MS_DECISION_PRICING,
+    Pricing,
+    llm_pricing,
+)
 from jev_benchmark.runner import load_predictions, results_path
+from jev_benchmark.systems.decision import PERM_ORDERS
 from jev_benchmark.systems.foundry import REASONING_EFFORTS, build_response_format, build_system_prompt
-from jev_benchmark.systems.jev import PERM_ORDERS
-from jev_benchmark.tasks.base import ORDERS, Example, Task, TaskKind, render_state_text
+from jev_benchmark.tasks.base import VARIANTS, Example, Task, TaskKind, render_state_text
+
+# Microsoft-Decision-1 throughput: each unit of deployment capacity allows 1 request and 1,000 tokens
+# per minute (Microsoft Foundry blog, "Microsoft-Decision-1 as a judge in Foundry Evaluations").
+MS_DECISION_TOKENS_PER_UNIT_MIN = 1000
+MS_DECISION_REQUESTS_PER_UNIT_MIN = 1
+PROVIDERS = {
+    "jev": "TypeSafe (Jev)",
+    "msdecision": "Foundry · Microsoft-Decision-1",
+    "llm": "Foundry · GPT-5.4 / mini",
+}
 
 MESSAGE_OVERHEAD_TOKENS = 12  # role markers and formatting of the two chat messages
 CACHE_MIN_TOKENS, CACHE_BLOCK = 1024, 128
@@ -46,21 +62,25 @@ DEFAULT_OUTPUT_TOKENS = {
 @dataclass(frozen=True)
 class SystemSpec:
     name: str
-    kind: str  # "jev" | "jev-perm" | "llm"
+    kind: str  # "decision" | "llm"
     order: str
+    family: str | None = None  # decision models: "jev" | "msdecision"
+    perm: bool = False
     deployment: str | None = None
     effort: str | None = None
 
     @property
     def provider(self) -> str:
-        return "TypeSafe (Jev)" if self.kind.startswith("jev") else "Microsoft Foundry"
+        return PROVIDERS[self.family if self.kind == "decision" else "llm"]
 
     @property
     def pricing(self) -> Pricing:
-        return JEV_PRICING if self.kind.startswith("jev") else llm_pricing(self.deployment or "")
+        if self.kind == "decision":
+            return MS_DECISION_PRICING if self.family == "msdecision" else JEV_PRICING
+        return llm_pricing(self.deployment or "")
 
     def supports(self, task: Task) -> bool:
-        if self.kind == "jev-perm":
+        if self.perm:
             return task.kind is TaskKind.CHOICE
         return self.order == "canonical" or task.kind is TaskKind.CHOICE
 
@@ -69,15 +89,16 @@ def parse_system(name: str) -> SystemSpec:
     """Same naming rules as `systems.build_system`, without creating clients or needing keys."""
     base, _, order = name.partition("@")
     order = order or "canonical"
-    if order not in ORDERS:
+    if order not in VARIANTS:
         raise ValueError(f"Unknown option order in {name!r}")
-    if base in ("jev", "jev-perm"):
-        return SystemSpec(name, base, order)
+    family = base.removesuffix("-perm")
+    if family in DECISION_MODELS:
+        return SystemSpec(name, "decision", order, family=family, perm=base.endswith("-perm"))
     deployment, _, effort = base.rpartition("-")
     if not deployment or effort not in REASONING_EFFORTS:
         raise ValueError(f"Unknown system {name!r}")
     llm_pricing(deployment)  # unknown deployment -> clear error before estimating
-    return SystemSpec(name, "llm", order, deployment, effort)
+    return SystemSpec(name, "llm", order, deployment=deployment, effort=effort)
 
 
 @dataclass
@@ -103,8 +124,8 @@ def token_counter() -> Callable[[str], int]:
         return lambda text: max(1, math.ceil(len(text) / 4))
 
 
-def _jev_input_tokens(spec: SystemSpec, task: Task, ex: Example, count: Callable[[str], int]) -> int:
-    orders = PERM_ORDERS if spec.kind == "jev-perm" else (spec.order,)
+def _decision_input_tokens(spec: SystemSpec, task: Task, ex: Example, count: Callable[[str], int]) -> int:
+    orders = PERM_ORDERS if spec.perm else (spec.order,)
     state = count(json.dumps(ex.state, ensure_ascii=False))
     questions = sum(
         count(task.instructions) + count(json.dumps(task.ordered_labels(o, ex.id), ensure_ascii=False))
@@ -189,7 +210,7 @@ def estimate(
                         total = round(total * ref["factor"])
                         cache = 0 if spec.order == "shuffled" else round(total * ref["cache_share"])
                 else:
-                    total, cache = _jev_input_tokens(spec, task, ex, count), 0
+                    total, cache = _decision_input_tokens(spec, task, ex, count), 0
                 inputs.append(total)
                 cached.append(cache)
             usd = sum(spec.pricing.cost(i, round(out_tokens), c) for i, c in zip(inputs, cached, strict=True))
@@ -239,3 +260,20 @@ def calibration(run_id: str, tasks: list[Task], count: Callable[[str], int] | No
                 }
             )
     return checks
+
+
+def ms_decision_minutes(rows: list[EstimateRow], capacity: int) -> float | None:
+    """Minimum wall-clock minutes for the Microsoft-Decision-1 requests at a deployment capacity.
+
+    Each capacity unit allows 1 request and 1,000 tokens per minute: the binding limit is whichever
+    of the two runs out first.
+    """
+    ms = [r for r in rows if r.provider == PROVIDERS["msdecision"] and r.pending]
+    if not ms or capacity <= 0:
+        return None
+    requests = sum(r.pending for r in ms)
+    tokens = sum(r.pending * r.input_tokens for r in ms)
+    return max(
+        requests / (capacity * MS_DECISION_REQUESTS_PER_UNIT_MIN),
+        tokens / (capacity * MS_DECISION_TOKENS_PER_UNIT_MIN),
+    )

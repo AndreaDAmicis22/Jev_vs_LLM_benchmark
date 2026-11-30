@@ -235,11 +235,11 @@ class CascadeSpec:
 
 def default_signal(task: Task, system: str = "jev") -> str:
     """TypeSafe guidance: threshold the probability of the chosen option for Choice questions,
-    and the (ordinal-aware) confidence for Score questions. For jev-perm, disagreement between the
-    three option orders also counts as uncertainty."""
+    and the (ordinal-aware) confidence for Score questions. For the `-perm` variants (jev-perm,
+    msdecision-perm), disagreement between the three option orders also counts as uncertainty."""
     if task.kind is not TaskKind.CHOICE:
         return "confidence"
-    return "p_pred_agree" if system == "jev-perm" else "p_pred"
+    return "p_pred_agree" if system.endswith("-perm") else "p_pred"
 
 
 def paired(first: pd.DataFrame, fallback: pd.DataFrame) -> pd.DataFrame:

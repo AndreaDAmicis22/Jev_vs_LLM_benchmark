@@ -19,23 +19,35 @@ from matplotlib.ticker import FuncFormatter, NullFormatter, PercentFormatter  # 
 from jev_benchmark import bias as B  # noqa: E402
 from jev_benchmark import metrics as M  # noqa: E402
 from jev_benchmark.config import (  # noqa: E402
+    DECISION_MODELS,
     GPT54_MINI_PRICING,
     GPT54_PRICING,
     JEV_PRICING,
+    MS_DECISION_PRICING,
     REPORTS_DIR,
     RESULTS_DIR,
 )
+from jev_benchmark.systems import is_decision_system  # noqa: E402
 from jev_benchmark.tasks import TASKS, TaskKind  # noqa: E402
 
-SYSTEM_ORDER = ["jev", "jev-perm", "gpt-5.4-none", "gpt-5.4-medium", "gpt-5.4-mini-none"]
+SYSTEM_ORDER = [
+    "msdecision",
+    "msdecision-perm",
+    "jev",
+    "jev-perm",
+    "gpt-5.4-none",
+    "gpt-5.4-medium",
+    "gpt-5.4-mini-none",
+]
 SYSTEM_LABELS = {
+    "msdecision": "Microsoft-Decision-1",
+    "msdecision-perm": "Microsoft-Decision-1 · media su 3 ordini",
     "jev": "Jev",
     "jev-perm": "Jev · media su 3 ordini",
     "gpt-5.4-none": "GPT-5.4 · reasoning none",
     "gpt-5.4-medium": "GPT-5.4 · reasoning medium",
     "gpt-5.4-mini-none": "GPT-5.4 mini · reasoning none",
 }
-FIRST_STAGES = ("jev", "jev-perm")  # systems that can open a cascade
 MIN_BIN = 5  # minimum answers in a reliability bin to be drawn
 
 SHORT_TITLES = {
@@ -45,9 +57,10 @@ SHORT_TITLES = {
     "intent_routing_it": "S4 · Richieste in italiano",
 }
 
-# Reference categorical palette, colour fixed per entity (never by rank): Jev = slot 1 (blue),
-# GPT-5.4 none = slot 2, GPT-5.4 medium = slot 3, GPT-5.4 mini = slot 4. jev-perm is the same model
-# as Jev with another strategy: a darker step of the same blue ramp, plus its own marker and label.
+# Reference categorical palette, colour fixed per entity (never by rank): Microsoft-Decision-1 =
+# slot 1 (blue), GPT-5.4 none = slot 2, GPT-5.4 medium = slot 3, GPT-5.4 mini = slot 4, Jev = slot 7
+# (violet). A "-perm" variant is the same model with another strategy: a darker step of the same hue
+# family, plus its own marker, dash and label.
 THEMES = {
     "light": {
         "surface": "#fcfcfb",
@@ -57,8 +70,10 @@ THEMES = {
         "grid": "#e1e0d9",
         "axis": "#c3c2b7",
         "systems": {
-            "jev": "#2a78d6",
-            "jev-perm": "#184f95",
+            "msdecision": "#2a78d6",
+            "msdecision-perm": "#184f95",
+            "jev": "#6250d6",
+            "jev-perm": "#3d2f9e",
             "gpt-5.4-none": "#eb6834",
             "gpt-5.4-medium": "#1baf7a",
             "gpt-5.4-mini-none": "#eda100",
@@ -73,8 +88,10 @@ THEMES = {
         "grid": "#2c2c2a",
         "axis": "#383835",
         "systems": {
-            "jev": "#3987e5",
-            "jev-perm": "#9ec5f4",
+            "msdecision": "#3987e5",
+            "msdecision-perm": "#9ec5f4",
+            "jev": "#9085e9",
+            "jev-perm": "#c2bbf3",
             "gpt-5.4-none": "#d95926",
             "gpt-5.4-medium": "#199e70",
             "gpt-5.4-mini-none": "#c98500",
@@ -82,7 +99,15 @@ THEMES = {
         "ramp": ["#0d366b", "#184f95", "#256abf", "#3987e5", "#6da7ec", "#9ec5f4", "#cde2fb"],
     },
 }
-MARKERS = {"jev": "o", "jev-perm": "s", "gpt-5.4-none": "o", "gpt-5.4-medium": "^", "gpt-5.4-mini-none": "D"}
+MARKERS = {
+    "msdecision": "o",
+    "msdecision-perm": "s",
+    "jev": "P",
+    "jev-perm": "X",
+    "gpt-5.4-none": "o",
+    "gpt-5.4-medium": "^",
+    "gpt-5.4-mini-none": "D",
+}
 
 logging.getLogger("matplotlib.font_manager").setLevel(logging.ERROR)
 plt.rcParams.update(
@@ -112,7 +137,17 @@ def marker(system: str) -> str:
 
 def linestyle(system: str) -> str:
     """Strategy variants of the same model are dashed (colour = model, dash = variant)."""
-    return "--" if system in ("jev-perm", "gpt-5.4-medium") else "-"
+    return "--" if system.endswith("-perm") or system == "gpt-5.4-medium" else "-"
+
+
+def primary_decision(systems) -> str | None:
+    """The decision model the comparison is about: Microsoft-Decision-1 first, then Jev."""
+    return next((dm for dm in DECISION_MODELS if dm in systems), None)
+
+
+def dm_label(systems) -> str:
+    dm = primary_decision(systems)
+    return label(dm) if dm else "modello di decisione"
 
 
 # --- data -----------------------------------------------------------------------------------------
@@ -153,22 +188,23 @@ def compute(run_id: str) -> tuple[dict, dict]:
                 "cost": M.cost(df),
                 "calibration": M.calibration(df),
             }
-        if "jev" in entry["systems"]:
+        if (ref := primary_decision(entry["systems"])) is not None:
+            entry["reference"] = ref
             entry["mcnemar"] = {}
-            jev = frames[(task.name, "jev")]
+            ref_df = frames[(task.name, ref)]
             for system in entry["systems"]:
-                if system == "jev":
+                if system == ref:
                     continue
                 other = frames[(task.name, system)]
-                pair = jev[["example_id", "correct"]].merge(other[["example_id", "correct"]], on="example_id")
+                pair = ref_df[["example_id", "correct"]].merge(
+                    other[["example_id", "correct"]], on="example_id"
+                )
                 entry["mcnemar"][system] = M.mcnemar_exact(
                     pair["correct_x"].to_numpy(bool), pair["correct_y"].to_numpy(bool)
                 )
-        llms = [s for s in entry["systems"] if not s.startswith("jev")]
+        llms = [s for s in entry["systems"] if not is_decision_system(s)]
         entry["cascades"] = {}
-        for first in FIRST_STAGES:
-            if first not in entry["systems"]:
-                continue
+        for first in (s for s in entry["systems"] if is_decision_system(s)):  # decision model first
             for fallback in llms:
                 other = frames[(task.name, fallback)]
                 m = M.paired(frames[(task.name, first)], other)
@@ -344,13 +380,15 @@ def fig_tradeoff(summary: dict, theme: dict, path: Path) -> None:
     fig, axes = _figure(
         theme,
         len(_active(summary)),
-        "Accuratezza vs costo · punti = sistemi, linee = cascata Jev → LLM al variare della soglia",
+        "Accuratezza vs costo · punti = sistemi, linee = cascata modello di decisione → LLM al variare "
+        "della soglia",
         height=3.8,
     )
     for _k, (ax, (name, entry)) in enumerate(zip(axes, _active(summary).items(), strict=True)):
         _style(ax, theme)
         for cascade in entry.get("cascades", {}).values():
-            if cascade["first"] != "jev":  # jev-perm cascades are in the table only, to keep it legible
+            # only the plain decision model; "-perm" cascades are in the table, to keep the chart legible
+            if cascade["first"] != entry.get("reference"):
                 continue
             fallback = cascade["fallback"]
             sweep = pd.DataFrame(cascade["sweep"]).sort_values("tau")
@@ -360,7 +398,7 @@ def fig_tradeoff(summary: dict, theme: dict, path: Path) -> None:
                 lw=1.5,
                 color=color(fallback, theme),
                 alpha=0.85,
-                label=f"Jev → {label(fallback)}",
+                label=f"{label(cascade['first'])} → {label(fallback)}",
             )
             op = cascade["parity"]
             ax.plot(
@@ -451,7 +489,7 @@ def fig_selective(summary: dict, frames: dict, theme: dict, path: Path) -> None:
         _style(ax, theme)
         task = TASKS[name]
         for system in entry["systems"]:
-            signal = M.default_signal(task, system) if system.startswith("jev") else "p_pred"
+            signal = M.default_signal(task, system) if is_decision_system(system) else "p_pred"
             curve = M.selective_curve(frames[(name, system)], signal)
             if curve is None:
                 continue
@@ -480,7 +518,7 @@ def fig_bias(summary: dict, theme: dict, path: Path) -> bool:
     names = [
         n
         for n, entry in summary.get("bias", {}).items()
-        if any("shuffled" in entry.get(b, {}).get("orders", {}) for b in B.BIAS_BASE_SYSTEMS)
+        if any("shuffled" in res.get("orders", {}) for res in entry["systems"].values())
     ]
     if not names:
         return False
@@ -493,9 +531,8 @@ def fig_bias(summary: dict, theme: dict, path: Path) -> bool:
     for _k, (ax, name) in enumerate(zip(axes, names, strict=True)):
         _style(ax, theme)
         ax.axhline(1.0, color=theme["muted"], lw=1)
-        for base in B.BIAS_BASE_SYSTEMS:
-            res = summary["bias"][name].get(base)
-            if not res or "shuffled" not in res["orders"]:
+        for base, res in summary["bias"][name]["systems"].items():
+            if "shuffled" not in res["orders"]:
                 continue
             o = res["orders"]["shuffled"]
             ratio = [
@@ -525,13 +562,21 @@ def _render_bias(summary: dict) -> list[str]:
     bias = summary.get("bias") or {}
     if not bias:
         return []
-    order_names = {"canonical": "canonico", "reversed": "inverso", "shuffled": "casuale"}
+    order_names = {
+        "canonical": "canonico",
+        "reversed": "inverso",
+        "shuffled": "casuale",
+        "repeat": "canonico, ripetuto",
+    }
     lines = [
         "## Bias di posizione (ordine delle opzioni)",
         "",
-        "TypeSafe documenta che Jev tende a favorire la prima opzione di una Choice. Negli scenari Choice gli "
-        "stessi esempi sono ripetuti con le opzioni in ordine **canonico**, **inverso** e **casuale** "
-        "(permutazione diversa per ogni esempio, seed fisso). Con l'ordine casuale la posizione di un'opzione è "
+        "TypeSafe documenta che Jev tende a favorire la prima opzione di una Choice; Microsoft documenta che i "
+        "punteggi di Decision-1 possono cambiare con l'ordine delle opzioni e che circa il 2% delle risposte cambia "
+        "ripetendo la stessa chiamata. Negli scenari Choice gli stessi esempi sono ripetuti con le opzioni in ordine "
+        "**canonico**, **inverso** e **casuale** (permutazione diversa per ogni esempio, seed fisso), più un "
+        "secondo run **canonico ripetuto** che misura il rumore tra chiamate identiche: solo l'incoerenza in "
+        "eccesso rispetto a quel rumore è effetto dell'ordine. Con l'ordine casuale la posizione di un'opzione è "
         "indipendente dalla sua identità: se un sistema sceglie la prima posizione più spesso di quanto vi "
         "compaia la risposta corretta, l'eccesso è un puro effetto di posizione.",
         "",
@@ -541,10 +586,7 @@ def _render_bias(summary: dict) -> list[str]:
     for name, entry in bias.items():
         lines += [f"### {SHORT_TITLES.get(name, name)}", ""]
         rows, flips = [], []
-        for base in B.BIAS_BASE_SYSTEMS:
-            res = entry.get(base)
-            if not res:
-                continue
+        for base, res in entry["systems"].items():
             for order, o in res["orders"].items():
                 mc = res.get("mcnemar_vs_canonical", {}).get(order)
                 delta = (
@@ -564,12 +606,17 @@ def _render_bias(summary: dict) -> list[str]:
                 )
             if "consistency" in res:
                 f = res.get("flips", {})
+                noise = res.get("noise") or {}
                 p_flip, p_stable = f.get("median_p_flip"), f.get("median_p_stable")
                 flips.append(
                     [
                         label(base),
                         str(res["n_common"]),
                         _pct(res["consistency"]),
+                        "–" if not noise else _pct(noise["flip_rate"]),
+                        "–"
+                        if "excess_inconsistency" not in noise
+                        else f"{noise['excess_inconsistency'] * 100:+.1f} pt",
                         str(f.get("n", 0)),
                         "–"
                         if p_flip is None
@@ -585,7 +632,7 @@ def _render_bias(summary: dict) -> list[str]:
                     ]
                 )
         if rows:
-            top_k = next(iter(entry[b] for b in B.BIAS_BASE_SYSTEMS if b in entry))["top_k"]
+            top_k = next(iter(entry["systems"].values()))["top_k"]
             lines += [
                 _table(
                     [
@@ -607,6 +654,8 @@ def _render_bias(summary: dict) -> list[str]:
                         "Sistema",
                         "Esempi nei 3 ordini",
                         "Stessa risposta in tutti gli ordini",
+                        "Cambi tra 2 chiamate identiche (rumore)",
+                        "Incoerenza oltre il rumore",
                         "Esempi che cambiano risposta",
                         "p mediana (cambiano / stabili)",
                         "Cambi con p < 0,5",
@@ -615,11 +664,13 @@ def _render_bias(summary: dict) -> list[str]:
                     flips,
                 ),
                 "",
-                "*p* è la probabilità della risposta nell'ordine canonico. Se gli esempi che cambiano risposta hanno "
-                "p bassa, la soglia della cascata li inoltra già all'LLM.",
+                "*Incoerenza oltre il rumore*: quota di esempi che cambiano risposta tra i 3 ordini meno quella attesa "
+                "dal solo rumore tra chiamate identiche; è la parte attribuibile all'ordine delle opzioni. *p* è la "
+                "probabilità della risposta nell'ordine canonico: se gli esempi che cambiano risposta hanno p bassa, "
+                "la soglia della cascata li inoltra già all'LLM.",
                 "",
             ]
-        if perm := entry.get("jev-perm"):
+        for family, perm in entry.get("perm", {}).items():
             mc = perm["mcnemar"]
             lines += [
                 _table(
@@ -631,9 +682,15 @@ def _render_bias(summary: dict) -> list[str]:
                         "Accuratezza se concordano / se no",
                     ],
                     [
-                        ["Jev (ordine canonico)", str(perm["n"]), _pct(perm["accuracy_jev"]), "–", "–"],
                         [
-                            "Jev · media su 3 ordini",
+                            f"{label(family)} (ordine canonico)",
+                            str(perm["n"]),
+                            _pct(perm["accuracy_plain"]),
+                            "–",
+                            "–",
+                        ],
+                        [
+                            label(f"{family}-perm"),
                             str(perm["n"]),
                             f"{_pct(perm['accuracy_perm'])} (McNemar p {mc['p_value']:.2g})",
                             _pct(perm["agreement"]),
@@ -723,7 +780,8 @@ def render_markdown(summary: dict) -> str:
         key=lambda s: SYSTEM_ORDER.index(s) if s in SYSTEM_ORDER else 99,
     )
     models = sorted({m for e in tasks.values() for st in e["systems"].values() for m in st["models"]})
-    has_jev = "jev" in systems_all
+    has_decision = primary_decision(systems_all) is not None
+    dm = dm_label(systems_all)
     lines = [
         f"# Risultati del benchmark · run `{summary['run_id']}`",
         "",
@@ -733,10 +791,10 @@ def render_markdown(summary: dict) -> str:
         "[docs/04-risultati-e-raccomandazioni.md](../../docs/04-risultati-e-raccomandazioni.md).",
         "",
     ]
-    if not has_jev:
+    if not has_decision:
         lines += [
-            "> **Attenzione:** in questo run mancano le predizioni di Jev "
-            "(serve `TYPESAFE_API_KEY` in `.env`, poi `jevbench run --systems jev`).",
+            "> **Attenzione:** in questo run mancano le predizioni del modello di decisione "
+            "(Microsoft-Decision-1 o Jev): `jevbench run --systems main`.",
             "",
         ]
     incomplete = [
@@ -850,14 +908,17 @@ def render_markdown(summary: dict) -> str:
                 "",
             ]
         if entry.get("mcnemar"):
+            ref = label(entry["reference"])
             rows = [
-                [f"Jev vs {label(s)}", str(r["a_only"]), str(r["b_only"]), f"{r['p_value']:.3g}"]
+                [f"{ref} vs {label(s)}", str(r["a_only"]), str(r["b_only"]), f"{r['p_value']:.3g}"]
                 for s, r in entry["mcnemar"].items()
             ]
             lines += [
                 "Test di McNemar esatto (stessi esempi):",
                 "",
-                _table(["Confronto", "Solo Jev corretto", "Solo l'altro sistema corretto", "p-value"], rows),
+                _table(
+                    ["Confronto", f"Solo {ref} corretto", "Solo l'altro sistema corretto", "p-value"], rows
+                ),
                 "",
             ]
     if "output_quality" in tasks and tasks["output_quality"]["systems"]:
@@ -917,13 +978,14 @@ def render_markdown(summary: dict) -> str:
             rows,
         ),
         "",
-        f"Prezzi applicati: Jev {JEV_PRICING.input} $/M token input, output gratuito "
-        f"([fonte]({JEV_PRICING.source.split(' ')[0]})); GPT-5.4 {GPT54_PRICING.input} $/M input, "
+        f"Prezzi applicati: Microsoft-Decision-1 {MS_DECISION_PRICING.input} $/M token input, output gratuito "
+        f"([fonte]({MS_DECISION_PRICING.source.split(' ')[0]})); Jev {JEV_PRICING.input} $/M token input, output "
+        f"gratuito ([fonte]({JEV_PRICING.source.split(' ')[0]})); GPT-5.4 {GPT54_PRICING.input} $/M input, "
         f"{GPT54_PRICING.cached_input} $/M input in cache, {GPT54_PRICING.output} $/M output "
         f"([fonte]({GPT54_PRICING.source.split(' ')[0]})); GPT-5.4 mini {GPT54_MINI_PRICING.input} $/M input, "
         f"{GPT54_MINI_PRICING.cached_input} $/M in cache, {GPT54_MINI_PRICING.output} $/M output "
-        f"([fonte]({GPT54_MINI_PRICING.source.split(' ')[0]})). I token di Jev e di GPT-5.4 sono contati da "
-        "tokenizer diversi.",
+        f"([fonte]({GPT54_MINI_PRICING.source.split(' ')[0]})). I token dei modelli di decisione e di GPT-5.4 sono "
+        "contati da tokenizer diversi.",
         "",
     ]
 
@@ -954,21 +1016,22 @@ def render_markdown(summary: dict) -> str:
             rows,
         ),
         "",
-        "La probabilità usata è quella assegnata alla risposta scelta: per Jev la `probabilities[choice]`, per "
+        "La probabilità usata è quella assegnata alla risposta scelta: per i modelli di decisione la "
+        "`probabilities[choice]`, per "
         "GPT-5.4 senza reasoning la probabilità della sequenza di token della label (logprobs). Con reasoning "
         "attivo l'API non restituisce logprobs.",
         "",
     ]
 
-    if has_jev:
+    if has_decision:
         lines += [
-            "## Combinazione: cascata Jev → LLM",
+            f"## Combinazione: cascata {dm} → LLM",
             "",
             _picture("tradeoff", "Accuratezza vs costo"),
             "",
-            "Jev risponde a tutte le richieste; quelle con probabilità (scenari Choice) o confidenza (S3) sotto la "
-            "soglia τ vengono inoltrate all'LLM. Per *Jev · media su 3 ordini* viene inoltrata anche ogni richiesta "
-            "su cui i tre ordini delle opzioni non concordano. Il punto operativo è la soglia più bassa che "
+            f"{dm} risponde a tutte le richieste; quelle con probabilità (scenari Choice) o confidenza (S3) sotto la "
+            "soglia τ vengono inoltrate all'LLM. Per la variante *media su 3 ordini* viene inoltrata anche ogni "
+            "richiesta su cui i tre ordini delle opzioni non concordano. Il punto operativo è la soglia più bassa che "
             "raggiunge l'accuratezza dell'LLM da solo (o -2 punti), scelta con *2-fold cross-fitting* (si sceglie "
             "τ su metà degli esempi e si misura sull'altra metà).",
             "",

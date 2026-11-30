@@ -12,12 +12,26 @@ from rich.console import Console
 from rich.progress import BarColumn, MofNCompleteColumn, Progress, TextColumn, TimeElapsedColumn
 from rich.table import Table
 
+from jev_benchmark.config import DECISION_MODELS, resolve_decision_model
 from jev_benchmark.runner import load_predictions, results_path, run_task, write_manifest
 from jev_benchmark.systems import DEFAULT_SYSTEMS, build_system, parse_systems
 from jev_benchmark.tasks import BENCHMARK_SIZE, TASKS, Example, get_preparer, get_task, resolve_tasks
 
-app = typer.Typer(add_completion=False, no_args_is_help=True, help="Jev (TypeSafe AI) vs GPT-5.4 on Foundry")
+app = typer.Typer(
+    add_completion=False,
+    no_args_is_help=True,
+    help="Decision models (Microsoft-Decision-1, Jev) vs GPT-5.4 on Microsoft Foundry",
+)
 console = Console()
+
+DecisionOpt = Annotated[
+    str | None,
+    typer.Option(
+        "--decision-model",
+        help=f"Decision model used by the presets: {' | '.join(DECISION_MODELS)} "
+        "(default: DECISION_MODEL in .env, else msdecision)",
+    ),
+]
 
 
 @app.command()
@@ -44,6 +58,7 @@ def prepare(
 @app.command()
 def check(
     systems: Annotated[str, typer.Option(help="Systems or presets (main, bias, all)")] = DEFAULT_SYSTEMS,
+    decision_model: DecisionOpt = None,
 ) -> None:
     """Send ONE request to every system to verify credentials, deployments and logprobs (~$0.01)."""
     task = get_task("intent_routing")
@@ -52,7 +67,7 @@ def check(
     )
 
     async def _check() -> None:
-        for name in parse_systems(systems):
+        for name in parse_systems(systems, decision_model):
             try:
                 system = build_system(name)
             except Exception as exc:  # noqa: BLE001
@@ -81,13 +96,16 @@ def run(
     run_id: Annotated[str, typer.Option(help="Results folder name under results/")] = "main",
     limit: Annotated[int | None, typer.Option(help="Only the first N examples per task")] = None,
     concurrency: Annotated[int, typer.Option(help="Parallel requests per system")] = 8,
+    decision_model: DecisionOpt = None,
 ) -> None:
     """Run the benchmark (resumable: already answered examples are skipped).
 
-    Calls the paid endpoints: check the expected spend first with `jevbench estimate`.
+    Calls the paid endpoints: check the expected spend first with `jevbench estimate`. With a
+    rate-limited Microsoft-Decision-1 deployment, lower --concurrency: 429 responses are retried
+    honouring the server's retry-after.
     """
     task_list = resolve_tasks(tasks)
-    names = parse_systems(systems)
+    names = parse_systems(systems, decision_model)
 
     async def _run() -> dict[str, dict]:
         described = {}
@@ -117,16 +135,28 @@ def run(
         return described
 
     described = asyncio.run(_run())
-    write_manifest(run_id, described, task_list, {"limit": limit, "concurrency": concurrency})
+    write_manifest(
+        run_id,
+        described,
+        task_list,
+        {
+            "limit": limit,
+            "concurrency": concurrency,
+            "decision_model": resolve_decision_model(decision_model),
+        },
+    )
 
 
 @app.command()
 def classify(
     text: Annotated[str, typer.Argument(help="Text, or a JSON object with the task state fields")],
     task: Annotated[str, typer.Option(help="Task name")] = "intent_routing",
-    systems: Annotated[str, typer.Option(help="Comma separated systems")] = "jev,gpt-5.4-none",
+    systems: Annotated[
+        str | None, typer.Option(help="Comma separated systems (default: decision model, gpt-5.4-mini-none)")
+    ] = None,
 ) -> None:
     """Classify one input with several systems side by side (quick demo)."""
+    systems = systems or f"{resolve_decision_model()},gpt-5.4-mini-none"
     spec = get_task(task)
     try:
         state = json.loads(text)
@@ -194,12 +224,19 @@ def estimate(
     tasks: Annotated[str, typer.Option(help="'all', 'choice' or comma separated task names")] = "all",
     run_id: Annotated[str, typer.Option(help="Results already in this run are not counted")] = "main",
     include_done: Annotated[bool, typer.Option(help="Also count examples already answered")] = False,
+    decision_model: DecisionOpt = None,
+    ms_capacity: Annotated[
+        list[int] | None,
+        typer.Option(help="Capacity units of the Microsoft-Decision-1 deployment (repeatable)"),
+    ] = None,
 ) -> None:
     """Estimate tokens and cost of a run OFFLINE: no model endpoint is called."""
     from jev_benchmark import estimate as est
 
     count = est.token_counter()
-    rows = est.estimate(parse_systems(systems), resolve_tasks(tasks), run_id, include_done, count)
+    rows = est.estimate(
+        parse_systems(systems, decision_model), resolve_tasks(tasks), run_id, include_done, count
+    )
     scope = "tutti gli esempi" if include_done else "solo esempi da eseguire"
     table = Table(title=f"Stima dei costi (run '{run_id}', {scope})")
     for col in (
@@ -230,6 +267,19 @@ def estimate(
         n = sum(r.pending for r in rows if r.provider == provider)
         console.print(f"  [bold]{provider}[/]: ${usd:,.2f}  ({n:,} richieste)")
     console.print(f"  [bold]Totale[/]: ${sum(by_provider.values()):,.2f}")
+    capacities = ms_capacity or [10, 50, 300]
+    if est.ms_decision_minutes(rows, capacities[0]) is not None:
+        console.print(
+            "\nMicrosoft-Decision-1: ogni unità di capacità del deployment consente 1 richiesta e 1.000 "
+            "token al minuto. Tempo minimo per completare le richieste stimate:"
+        )
+        for cap in capacities:
+            minutes = est.ms_decision_minutes(rows, cap)
+            console.print(
+                f"  capacità {cap:>4}: ~{minutes / 60:,.1f} ore"
+                if minutes >= 120
+                else f"  capacità {cap:>4}: ~{minutes:,.0f} minuti"
+            )
     checks = est.calibration(run_id, resolve_tasks(tasks), count)
     if checks:
         console.print(
@@ -242,8 +292,9 @@ def estimate(
                 f"misurati {c['measured_input']:,.0f} ({delta:+.1%}, n={c['n']})"
             )
     console.print(
-        "[dim]Stima indicativa: token di Jev contati con il tokenizer GPT (o200k_base); output dei modelli "
-        "con reasoning molto variabile. Nessuna chiamata agli endpoint è stata effettuata.[/]"
+        "[dim]Stima indicativa: token dei modelli di decisione contati con il tokenizer GPT (o200k_base); "
+        "output dei modelli con reasoning molto variabile. "
+        "Nessuna chiamata agli endpoint è stata effettuata.[/]"
     )
 
 
