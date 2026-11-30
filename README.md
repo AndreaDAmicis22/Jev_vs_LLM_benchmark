@@ -133,6 +133,9 @@ schermo (canvas 16:9). I font arrivano da Google Fonts; offline si usa il font d
 L'indirizzo riporta il numero di slide (`index.html#10`), così si può condividere un link a una slide
 precisa. Da browser, Stampa → Salva come PDF produce una pagina per slide.
 
+Nella stessa cartella c'è anche la versione PowerPoint:
+[`slides/Modello di decisione o LLM generativo.pptx`](<slides/Modello di decisione o LLM generativo.pptx>).
+
 Preset di sistemi, calcolati sul modello di decisione scelto:
 - `main`: i cinque sistemi del confronto;
 - `bias`: varianti `@reversed`, `@shuffled` e `@repeat` del modello di decisione, `@reversed` e
@@ -176,7 +179,7 @@ La demo Streamlit permette di:
 │   ├── report.py       # report Markdown e grafici (tema chiaro e scuro)
 │   └── cli.py          # comando `jevbench`
 ├── app/streamlit_app.py
-├── slides/index.html   # presentazione del progetto (HTML autonomo)
+├── slides/             # presentazione del progetto: index.html (autonomo) e versione .pptx
 ├── data/benchmark/     # 4 × 500 esempi campionati (versionati) + README con licenze
 ├── results/<run_id>/   # predizioni per esempio + manifest (versioni, prezzi, commit)
 ├── reports/<run_id>/   # report.md, summary.json, figures/
