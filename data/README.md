@@ -9,7 +9,7 @@ finiscono in `raw/`, escluso da git e ricreato dallo stesso comando.
 |---|---|---|---|---|
 | `intent_routing.jsonl` | S1: classificazione delle richieste in ingresso | [Banking77](https://github.com/PolyAI-LDN/task-specific-datasets) (PolyAI), split *test* | 500, 6-7 per ciascuno dei 77 intent | CC BY 4.0 |
 | `workflow_next_step.jsonl` | S2: prossimo passo in un workflow | [ABCD v1.1](https://github.com/asappresearch/abcd) (ASAPP), split *test* | 500, 16-17 per ciascuna delle 30 azioni, al massimo un punto di decisione per conversazione | MIT |
-| `output_quality.jsonl` | S3: qualità di un output generato | [HelpSteer2](https://huggingface.co/datasets/nvidia/HelpSteer2) (NVIDIA), split *validation* | 500: tutti i 78 esempi di livello 0 e i 93 di livello 1, ~110 per i livelli 2-4 | CC BY 4.0 |
+| `output_quality.jsonl` | S3: qualità di un output generato | [HelpSteer2](https://huggingface.co/datasets/nvidia/HelpSteer2) (NVIDIA), split *validation* | 500: tutti i 78 esempi di livello 0 e i 91 utilizzabili di livello 1, 110-111 per i livelli 2-4 (6 coppie escluse dal content filter di Azure, vedi `CONTENT_FILTERED_ROWS`) | CC BY 4.0 |
 | `intent_routing_it.jsonl` | S4: classificazione delle richieste in italiano | [MASSIVE 1.1](https://github.com/alexa/massive) (Amazon), locale *it-IT*, split *test* (486) + *dev* (14, solo per gli intent rari) | 500, fino a 9 per ciascuno dei 60 intent | CC BY 4.0 |
 
 ## Versioni del campione

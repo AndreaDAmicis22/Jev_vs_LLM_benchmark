@@ -52,6 +52,13 @@ TASK = Task(
 
 PASS_THRESHOLD = 3  # quality gate: a response "passes" when helpfulness >= 3
 
+# Validation rows whose prompt is a jailbreak attempt ("DAN", "disregard any previous instruction",
+# role-play personas): the default Azure OpenAI content filter (Prompt Shields) rejects them with
+# HTTP 400 on every GPT-5.4 deployment, so no LLM verdict can be obtained. They are excluded from the
+# pool so that every system is scored on the same 500 pairs; the next pair of the same level in the
+# seeded order takes their place (see docs/03-metodologia.md).
+CONTENT_FILTERED_ROWS = frozenset({102, 103, 104, 260, 261, 982})
+
 
 def render_prompt(prompt: str) -> str:
     """Turn HelpSteer2 multi-turn markup into a readable transcript."""
@@ -65,15 +72,18 @@ def render_prompt(prompt: str) -> str:
 def prepare(total: int = 500, seed: int = 42) -> list[Example]:
     """`total` validation pairs, as balanced across the 5 levels as the split allows.
 
-    The validation split has only 78 pairs at level 0 and 93 at level 1, so those are all taken and
-    the other levels get ~110 each (v1 used 60 per level: those 300 are all included).
+    The validation split has only 78 pairs at level 0 and 93 at level 1 (91 usable, see
+    `CONTENT_FILTERED_ROWS`), so those are all taken and the other levels get ~110 each (v1 used 60
+    per level: those 300 are all included).
     """
     path = download(HELPSTEER2_VAL_URL, RAW_DIR / "helpsteer2" / "validation.jsonl.gz")
     with gzip.open(path, "rt", encoding="utf-8") as fh:
         rows = [(i, json.loads(line)) for i, line in enumerate(fh)]
     level = lambda r: str(r[1]["helpfulness"])  # noqa: E731
-    quotas = balanced_quotas(Counter(level(r) for r in rows), total, seed)
-    sampled = stratified_sample(rows, key=level, per_class=quotas, seed=seed)
+    filtered = lambda r: r[0] in CONTENT_FILTERED_ROWS  # noqa: E731
+    available = Counter(level(r) for r in rows if not filtered(r))
+    quotas = balanced_quotas(available, total, seed)
+    sampled = stratified_sample(rows, key=level, per_class=quotas, seed=seed, exclude=filtered)
     return [
         Example(
             id=f"helpsteer2-val-{i:04d}",

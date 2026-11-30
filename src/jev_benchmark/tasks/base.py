@@ -127,13 +127,20 @@ def balanced_quotas(available: dict[str, int], total: int, seed: int) -> dict[st
 
 
 def stratified_sample(
-    items: Sequence[T], key: Callable[[T], str], per_class: int | dict[str, int], seed: int
+    items: Sequence[T],
+    key: Callable[[T], str],
+    per_class: int | dict[str, int],
+    seed: int,
+    exclude: Callable[[T], bool] | None = None,
 ) -> list[T]:
     """Pick `per_class` items for every class (all of them if fewer), deterministically.
 
     Each class bucket is shuffled once with the seeded generator and its first k items are taken, so
     the sample for a larger k always contains the sample for a smaller k (same seed): enlarging the
     benchmark keeps every example, and every result, of the previous version.
+
+    `exclude` drops items *after* the shuffle, so the next item in the bucket's order takes the place
+    of an excluded one and every other item of the sample stays the same.
     """
     groups: dict[str, list[T]] = defaultdict(list)
     for item in items:
@@ -143,6 +150,8 @@ def stratified_sample(
     for cls in sorted(groups):
         bucket = list(groups[cls])
         rng.shuffle(bucket)
+        if exclude is not None:
+            bucket = [item for item in bucket if not exclude(item)]
         k = per_class.get(cls, 0) if isinstance(per_class, dict) else per_class
         picked.extend(bucket[:k])
     rng.shuffle(picked)

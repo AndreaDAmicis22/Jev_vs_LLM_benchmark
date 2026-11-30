@@ -9,7 +9,11 @@ import pytest
 from jev_benchmark.runner import load_predictions, results_path
 from jev_benchmark.tasks import BENCHMARK_SIZE, TASKS, TaskKind
 from jev_benchmark.tasks.base import balanced_quotas, render_state_text, stratified_sample
-from jev_benchmark.tasks.output_quality import render_prompt
+from jev_benchmark.tasks.output_quality import CONTENT_FILTERED_ROWS, render_prompt
+
+# Pairs dropped from S3 because the Azure content filter blocks them: their old predictions are kept
+# in the results as evidence, and the metrics ignore them (they align to the current set).
+EXCLUDED_IDS = {f"helpsteer2-val-{row:04d}" for row in CONTENT_FILTERED_ROWS}
 
 N_OPTIONS = {"intent_routing": 77, "workflow_next_step": 30, "output_quality": 5, "intent_routing_it": 60}
 
@@ -34,10 +38,13 @@ def test_balanced_when_every_class_has_enough_examples(name):
 
 
 def test_quasi_balanced_when_classes_are_rare():
-    # HelpSteer2 validation has only 78 pairs at level 0 and 93 at level 1: all taken, others ~110
-    counts = Counter(ex.label for ex in TASKS["output_quality"].load())
-    assert counts["0"] == 78 and counts["1"] == 93
-    assert {counts["2"], counts["3"], counts["4"]} <= {109, 110}
+    # HelpSteer2 validation has only 78 pairs at level 0 and 93 at level 1 (2 content-filtered):
+    # all usable ones taken, others ~110
+    examples = TASKS["output_quality"].load()
+    counts = Counter(ex.label for ex in examples)
+    assert counts["0"] == 78 and counts["1"] == 91
+    assert {counts["2"], counts["3"], counts["4"]} <= {110, 111}
+    assert not EXCLUDED_IDS & {ex.id for ex in examples}
     it = Counter(ex.label for ex in TASKS["intent_routing_it"].load())
     assert max(it.values()) - min(c for c in it.values() if c >= 8) <= 1  # rare intents are capped
 
@@ -49,6 +56,8 @@ def test_saved_results_match_the_current_benchmark_examples(name):
     folder = results_path("main", name, "x").parent
     for path in folder.glob("*.jsonl") if folder.exists() else []:
         for pred in load_predictions(path):
+            if pred.example_id in EXCLUDED_IDS:
+                continue
             assert pred.example_id in examples, f"{path.name}: {pred.example_id} not in the benchmark set"
             assert pred.gold == examples[pred.example_id].label
 
@@ -80,6 +89,17 @@ def test_stratified_sample_grows_as_a_superset():
     small = stratified_sample(items, key=lambda x: x[1], per_class=3, seed=42)
     large = stratified_sample(items, key=lambda x: x[1], per_class={"a": 7, "b": 6, "c": 6}, seed=42)
     assert set(small) <= set(large) and len(large) == 19
+
+
+def test_stratified_sample_exclusion_replaces_only_the_excluded_items():
+    items = [(i, "abc"[i % 3]) for i in range(60)]
+    base = stratified_sample(items, key=lambda x: x[1], per_class=5, seed=42)
+    dropped = {base[0], base[1]}
+    redrawn = stratified_sample(
+        items, key=lambda x: x[1], per_class=5, seed=42, exclude=lambda x: x in dropped
+    )
+    assert len(redrawn) == 15 and not dropped & set(redrawn)
+    assert set(base) - dropped <= set(redrawn)
 
 
 def test_ordinal_levels_are_consecutive_integers():
