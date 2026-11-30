@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import webbrowser
 from collections import Counter
 from datetime import datetime
 from typing import Annotated
@@ -13,7 +14,7 @@ from rich.console import Console
 from rich.progress import BarColumn, MofNCompleteColumn, Progress, TextColumn, TimeElapsedColumn
 from rich.table import Table
 
-from jev_benchmark.config import DECISION_MODELS, resolve_decision_model
+from jev_benchmark.config import DECISION_MODELS, PROJECT_ROOT, resolve_decision_model
 from jev_benchmark.runner import load_predictions, results_path, run_task, write_manifest
 from jev_benchmark.systems import DEFAULT_SYSTEMS, build_system, default_concurrency, parse_systems
 from jev_benchmark.tasks import BENCHMARK_SIZE, TASKS, Example, get_preparer, get_task, resolve_tasks
@@ -24,6 +25,7 @@ app = typer.Typer(
     help="Decision models (Microsoft-Decision-1, Jev) vs GPT-5.4 on Microsoft Foundry",
 )
 console = Console()
+SLIDES_PATH = PROJECT_ROOT / "slides" / "index.html"
 
 DecisionOpt = Annotated[
     str | None,
@@ -484,6 +486,24 @@ def report(
 
     path = build_report(run_id)
     console.print(f"[green]OK[/] report written to {path}")
+
+
+@app.command()
+def slides(
+    slide: Annotated[int, typer.Option(help="Slide to open (1-based)")] = 1,
+    no_browser: Annotated[bool, typer.Option("--no-browser", help="Only print the file URL")] = False,
+) -> None:
+    """Open the project presentation (slides/index.html) in the default browser.
+
+    A single self-contained HTML file: arrows or space to move, N for speaker notes, F for full screen.
+    """
+    url = f"{SLIDES_PATH.resolve().as_uri()}#{max(slide, 1)}"
+    if not SLIDES_PATH.exists():
+        console.print(f"[red]Missing[/] {SLIDES_PATH}")
+        raise typer.Exit(1)
+    console.print(f"Slides: {url}")
+    if not no_browser:
+        webbrowser.open(url)
 
 
 @app.command(name="tasks")

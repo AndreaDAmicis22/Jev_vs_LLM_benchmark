@@ -15,7 +15,7 @@ strati sotto di lui:
 | **2. Sistemi** | *chi* risponde e *come* lo si chiama | `systems/`, `ratelimit.py` |
 | **3. Esecuzione** | come si inviano migliaia di richieste in modo affidabile e riprendibile | `runner.py` |
 | **4. Analisi** | come si misurano qualità, latenza, costo, calibrazione, bias | `metrics.py`, `bias.py`, `estimate.py` |
-| **5. Presentazione** | come si usano e si mostrano i risultati | `cli.py`, `report.py`, `app/streamlit_app.py` |
+| **5. Presentazione** | come si usano e si mostrano i risultati | `cli.py`, `report.py`, `app/streamlit_app.py`, `slides/index.html` |
 
 Trasversale a tutti: `config.py` (impostazioni da `.env`, percorsi, listini prezzi).
 
@@ -186,7 +186,7 @@ questo si testano con dati sintetici.
 
 | Modulo | Ruolo |
 |---|---|
-| `cli.py` | il comando `jevbench` (Typer): `prepare`, `tasks`, `estimate`, `check` (prove Choice e Score), `run`, `benchmark` (check → main → bias → report, si ferma se il check fallisce), `report`, `classify`. Le funzioni `_check_systems` e `_run_systems` sono condivise tra `check`/`run` e `benchmark` |
+| `cli.py` | il comando `jevbench` (Typer): `prepare`, `tasks`, `estimate`, `check` (prove Choice e Score), `run`, `benchmark` (check → main → bias → report, si ferma se il check fallisce), `report`, `classify`, `monitor` (avanzamento live di un run), `slides` (apre la presentazione). Le funzioni `_check_systems` e `_run_systems` sono condivise tra `check`/`run` e `benchmark` |
 | `report.py` | `compute(run_id)` costruisce il `summary` usando metrics e bias; le funzioni `fig_*` disegnano i grafici in tema chiaro e scuro (colore fisso per sistema); `render_markdown` scrive il report; `build_report` orchestra il tutto |
 | `app/streamlit_app.py` | la demo: confronto dal vivo tra sistemi, selettore del modello di decisione e dell'ordine delle opzioni, simulazione della cascata, scheda con i risultati del benchmark |
 

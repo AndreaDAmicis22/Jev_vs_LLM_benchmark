@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modello di decisione o LLM generativo?</title>
+<meta name="description" content="Benchmark Microsoft-Decision-1 vs GPT-5.4 e GPT-5.4 mini su Microsoft Foundry: 4 scenari, 2.000 casi.">
+<!-- Fonts are optional: offline the deck falls back to the system sans-serif. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  --ink: #12202F;
+  --paper: #F6F5F1;
+  --card: #FCFBF8;
+  --muted: #4A5568;
+  --line: #D6D1C6;
+  --blue: #2A78D6;
+  --blue-deep: #1B4F94;
+  --blue-light: #8DBDF2;
+  --blue-wash: #E3EDF9;
+  --orange: #D9711C;
+  --orange-wash: #FBEBDD;
+  --mini: #F0B46E;
+  --med: #8F430F;
+  --ondark: #B8C4D0;
+  --code: #0F1B28;
+  --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --display: 'Space Grotesk', 'Inter', system-ui, 'Segoe UI', Arial, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, Consolas, 'Courier New', monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { background: #0B141E; overflow: hidden; font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+
+/* Fixed 1920x1080 canvas, scaled to the window */
+.stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: center center; }
+.slide {
+  position: absolute; inset: 0; display: none; flex-direction: column; gap: 40px;
+  padding: 128px 128px 160px; background: var(--paper); color: var(--ink);
+  font-size: 30px; line-height: 1.4; overflow: hidden;
+}
+.slide.active { display: flex; }
+.slide.tight { gap: 32px; }
+.slide.dark { background: var(--ink); color: var(--paper); }
+.slide.accent { background: var(--blue-deep); color: var(--paper); justify-content: space-between; }
+.notes { display: none; }
+
+/* Type scale: 120 / 64 / 40 / 30 / 24 */
+.display { font-family: var(--display); font-size: 120px; font-weight: 700; line-height: 1.02; color: var(--paper); }
+.title { font-family: var(--display); font-size: 64px; font-weight: 600; line-height: 1.1; }
+.lead { font-size: 30px; line-height: 1.45; color: var(--muted); }
+.dark .lead { color: var(--ondark); }
+.eyebrow { font-size: 24px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: var(--blue); }
+.dark .eyebrow { color: var(--blue-light); }
+.accent .eyebrow { color: #C9DDF5; }
+.small { font-size: 24px; line-height: 1.45; color: var(--muted); }
+.small b { color: var(--ink); }
+
+/* Footer */
+.footer { position: absolute; left: 128px; bottom: 64px; width: 1664px; display: flex; justify-content: space-between; font-size: 24px; color: var(--muted); }
+.pg { font-variant-numeric: tabular-nums; }
+
+/* Cover */
+.cover { justify-content: flex-end; gap: 48px; }
+.cover-band { position: absolute; left: 0; top: 0; width: 24px; height: 1080px; background: var(--blue); }
+.cover-meta { display: flex; gap: 64px; font-size: 24px; color: var(--ondark); }
+
+/* Grids and cards */
+.grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 32px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+.grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; }
+.card, .card-blue, .scard { background: var(--card); border: 2px solid var(--line); border-radius: 20px; padding: 40px; display: flex; flex-direction: column; gap: 16px; }
+.card-blue { border: 3px solid var(--blue); }
+.scard { padding: 32px; gap: 12px; }
+.card-tag { font-size: 24px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--blue); }
+.card-tag.orange { color: var(--med); }
+.card-title { font-family: var(--display); font-size: 40px; font-weight: 600; line-height: 1.15; }
+.scard-title { font-family: var(--display); font-size: 30px; font-weight: 600; line-height: 1.25; }
+.card-text { font-size: 24px; line-height: 1.45; color: var(--muted); }
+.card-num { font-family: var(--display); font-size: 64px; font-weight: 700; line-height: 1; color: var(--blue); }
+.card-num.orange { color: var(--med); }
+.scard-meta { font-size: 24px; font-weight: 600; }
+.icon { width: 48px; height: 48px; flex: none; color: var(--blue); }
+.icon-row { display: flex; gap: 16px; align-items: center; }
+.callout { background: var(--card); border: 2px solid var(--line); border-radius: 20px; padding: 32px 40px; font-size: 30px; line-height: 1.45; }
+
+/* Big numbers */
+.statement { font-family: var(--display); font-size: 64px; font-weight: 600; line-height: 1.15; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; border-top: 2px solid #5C83BD; padding-top: 48px; }
+.stat { display: flex; flex-direction: column; gap: 16px; }
+.big { font-family: var(--display); font-size: 120px; font-weight: 700; line-height: 1; }
+.big-label { font-size: 30px; line-height: 1.4; color: #DCE8F7; }
+
+/* Tables */
+table { width: 100%; border-collapse: collapse; font-size: 24px; line-height: 1.4; }
+th { text-align: left; font-weight: 600; padding: 12px 16px; border-bottom: 2px solid var(--ink); vertical-align: bottom; }
+td { padding: 12px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr.hl td { background: var(--blue-wash); }
+table.compact th, table.compact td { padding: 8px 12px; }
+td.ok { color: var(--blue-deep); font-weight: 600; }
+
+/* Code panels */
+.code-label { font-size: 24px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--blue); }
+.code { font-family: var(--mono); font-size: 24px; line-height: 1.5; color: #E6EDF3; background: var(--code); border-radius: 20px; padding: 36px 40px; white-space: pre; }
+.k { color: #8DBDF2; } .s { color: #F0B46E; } .c { color: #8A97A6; }
+
+/* Input -> model -> output */
+.pipe { display: flex; align-items: center; gap: 24px; }
+.pipe-box, .pipe-model { width: 485px; background: var(--card); border: 2px solid var(--line); border-radius: 20px; padding: 28px 32px; display: flex; flex-direction: column; gap: 8px; }
+.pipe-model { background: var(--blue); border-color: var(--blue); }
+.pipe-title { font-family: var(--display); font-size: 30px; font-weight: 600; }
+.pipe-model .pipe-title { color: var(--paper); }
+.pipe-text { font-size: 24px; line-height: 1.4; color: var(--muted); }
+.pipe-model .pipe-text { color: var(--blue-wash); }
+.arrow { width: 56px; height: 28px; flex: none; }
+
+/* Systems */
+.sysrows { display: flex; flex-direction: column; gap: 32px; }
+.sysrow { display: flex; gap: 24px; align-items: flex-start; }
+.sw-big { width: 40px; height: 40px; border-radius: 8px; flex: none; }
+.sysname { font-size: 30px; font-weight: 600; }
+.sysrole { font-size: 24px; line-height: 1.45; color: var(--muted); }
+.list { font-size: 24px; line-height: 1.45; color: var(--muted); padding-left: 32px; display: flex; flex-direction: column; gap: 12px; }
+.c-d { background: var(--blue); } .c-mini { background: var(--mini); } .c-none { background: var(--orange); } .c-med { background: var(--med); }
+
+/* Vertical bar chart */
+.legend { display: flex; gap: 40px; align-items: center; font-size: 24px; }
+.key { display: flex; gap: 12px; align-items: center; }
+.sw { width: 28px; height: 28px; border-radius: 6px; }
+.chart-wrap { display: flex; gap: 64px; align-items: flex-end; }
+.chart-col { display: flex; flex-direction: column; gap: 12px; width: 1036px; }
+.chart { display: flex; gap: 72px; align-items: flex-end; border-bottom: 3px solid var(--ink); }
+.group { display: flex; gap: 12px; align-items: flex-end; }
+.col { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 64px; }
+.val { font-size: 24px; font-weight: 600; }
+.bar { width: 64px; border-radius: 6px 6px 0 0; transform-origin: bottom; }
+.glabels { display: flex; gap: 72px; }
+.glabel { width: 292px; text-align: center; font-size: 24px; font-weight: 600; }
+
+/* Horizontal bars */
+.hpanel { display: flex; flex-direction: column; gap: 16px; }
+.panel-title { font-family: var(--display); font-size: 40px; font-weight: 600; }
+.hrow { display: flex; align-items: center; gap: 20px; }
+.hname { width: 300px; font-size: 24px; }
+.hbar { height: 44px; border-radius: 6px; transform-origin: left; }
+.hval { font-size: 24px; font-weight: 600; white-space: nowrap; }
+
+/* Architecture */
+.flow { position: relative; width: 1664px; height: 440px; }
+.flow svg { position: absolute; left: 0; top: 0; }
+.node, .node-model, .node-ok, .node-llm { position: absolute; background: var(--card); border: 2px solid var(--line); border-radius: 20px; padding: 28px 32px; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+.node-model { background: var(--blue); border-color: var(--blue); }
+.node-ok { background: var(--blue-wash); border-color: var(--blue); }
+.node-llm { background: var(--orange-wash); border-color: var(--orange); }
+.node-title { font-family: var(--display); font-size: 40px; font-weight: 600; line-height: 1.15; }
+.node-model .node-title { color: var(--paper); }
+.node-text { font-size: 24px; line-height: 1.4; color: var(--muted); }
+.node-model .node-text { color: var(--blue-wash); }
+
+/* Steps */
+.steps { display: flex; flex-direction: column; gap: 28px; width: 1000px; }
+.step { display: flex; gap: 28px; align-items: flex-start; }
+.step-n { font-family: var(--display); font-size: 40px; font-weight: 700; color: var(--blue); width: 48px; line-height: 1.1; }
+.step-title { font-size: 30px; font-weight: 600; }
+.step-text { font-size: 24px; line-height: 1.45; color: var(--muted); }
+
+/* Arrival motion: replays every time a slide is shown */
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes grow-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes grow-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.active .in { animation: rise 500ms ease-out both; }
+.active .in2 { animation: rise 500ms ease-out 150ms both; }
+.active .in3 { animation: rise 500ms ease-out 300ms both; }
+.active .in4 { animation: rise 500ms ease-out 450ms both; }
+.active .bar { animation: grow-y 700ms cubic-bezier(.2, .7, .2, 1) 200ms both; }
+.active .hbar { animation: grow-x 700ms cubic-bezier(.2, .7, .2, 1) 200ms both; }
+@media (prefers-reduced-motion: reduce) { .active * { animation: none !important; } }
+
+/* Viewer chrome (outside the canvas, in screen pixels) */
+.progress { position: fixed; left: 0; top: 0; height: 4px; background: var(--blue); transition: width 250ms ease; z-index: 10; }
+.controls { position: fixed; right: 16px; bottom: 16px; display: flex; gap: 8px; align-items: center; z-index: 10; opacity: .35; transition: opacity 200ms; font: 14px/1 var(--sans); color: #E6EDF3; }
+.controls:hover, .controls:focus-within { opacity: 1; }
+.controls button { font: inherit; color: inherit; background: rgba(18, 32, 47, .85); border: 1px solid rgba(230, 237, 243, .25); border-radius: 8px; padding: 8px 12px; cursor: pointer; }
+.controls button:hover { background: rgba(42, 120, 214, .9); }
+.counter { background: rgba(18, 32, 47, .85); border-radius: 8px; padding: 8px 12px; font-variant-numeric: tabular-nums; }
+.notes-panel { position: fixed; left: 0; right: 0; bottom: 0; max-height: 34vh; overflow: auto; background: rgba(11, 20, 30, .95); color: #E6EDF3; font: 18px/1.5 var(--sans); padding: 20px 28px 72px; display: none; z-index: 9; border-top: 2px solid var(--blue); }
+.notes-panel.open { display: block; max-height: 34vh; }
+.notes-panel h2 { font: 600 13px/1 var(--sans); letter-spacing: 2px; text-transform: uppercase; color: var(--blue-light); margin-bottom: 10px; }
+
+@media print {
+  html, body { height: auto; overflow: visible; background: none; }
+  .stage { position: static; transform: none !important; width: auto; height: auto; }
+  .slide { position: relative; display: flex !important; width: 1920px; height: 1080px; break-after: page; }
+  .controls, .progress, .notes-panel { display: none !important; }
+  @page { size: 1920px 1080px; margin: 0; }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- Icons: Lucide (ISC licence) -->
+    <symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
+    <symbol id="i-route" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 56 28"><path d="M0 10h36V2l20 12-20 12v-8H0z" fill="#12202F"/></symbol>
+  </defs>
+</svg>
+
+<div class="progress" id="progress"></div>
+<main class="stage" id="stage">
+
+<!-- 1 -->
+<section class="slide dark cover">
+  <div class="cover-band"></div>
+  <p class="eyebrow in">PoC · Microsoft Foundry · novembre 2026</p>
+  <h1 class="display in2">Modello di decisione<br>o LLM generativo?</h1>
+  <p class="lead in3">Microsoft-Decision-1 contro GPT-5.4 e GPT-5.4 mini, su 4 scenari di classificazione e 2.000 casi etichettati: qualità, latenza, costo e affidabilità della confidenza.</p>
+  <div class="cover-meta in4"><p>Benchmark “Jev vs LLM generativo”</p><p>30 novembre 2026</p></div>
+  <aside class="notes">Obiettivo del PoC: capire se un modello di decisione, cioè un modello che sceglie tra opzioni predefinite e restituisce probabilità invece di generare testo, può sostituire o affiancare un LLM generativo su Microsoft Foundry. Il progetto nasce con Jev di TypeSafe; il modello effettivamente misurato è Microsoft-Decision-1, che ha la stessa interfaccia e gira su Foundry.</aside>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <p class="eyebrow">Il problema</p>
+  <h2 class="title">Decisioni ricorrenti tra opzioni note</h2>
+  <div class="grid3">
+    <div class="card in"><svg class="icon"><use href="#i-send"/></svg><h3 class="card-title">Instradare una richiesta</h3><p class="card-text">A quale intent o team appartiene questo messaggio? Una scelta tra decine di categorie, migliaia di volte al giorno.</p></div>
+    <div class="card in2"><svg class="icon"><use href="#i-route"/></svg><h3 class="card-title">Decidere il passo successivo</h3><p class="card-text">In quale punto della procedura siamo, e quale azione viene adesso? Il cuore di un workflow engine.</p></div>
+    <div class="card in3"><svg class="icon"><use href="#i-star"/></svg><h3 class="card-title">Valutare un output</h3><p class="card-text">Questa risposta generata da un LLM è abbastanza buona? Un voto su una scala, o un accetta/rifiuta.</p></div>
+  </div>
+  <p class="callout in4">Oggi si usa spesso un <b>LLM generativo</b> con output strutturato. Funziona, ma genera testo per produrre una sola etichetta, a ogni richiesta, e non dice in modo affidabile quanto è sicuro.</p>
+  <div class="footer"><span>Modello di decisione o LLM generativo? · Benchmark su Microsoft Foundry</span><span class="pg"></span></div>
+  <aside class="notes">Il punto di partenza: in azienda molte decisioni automatiche non richiedono di scrivere testo, ma di scegliere tra opzioni già note. Tre esempi tipici, che diventano i nostri scenari. La domanda del PoC è se per questo tipo di decisioni serva davvero un LLM generativo.</aside>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <p class="eyebrow">I modelli di decisione</p>
+  <h2 class="title">Cos’è un modello di decisione</h2>
+  <p class="lead">Un modello addestrato per <b>scegliere</b>, non per scrivere: riceve il caso e le opzioni possibili e restituisce la scelta con una probabilità per ogni opzione.</p>
+  <div class="pipe">
+    <div class="pipe-box in"><p class="pipe-title">Stato + domanda</p><p class="pipe-text">Il caso da decidere (messaggio, conversazione, output da giudicare) e le opzioni, ognuna descritta in una riga.</p></div>
+    <svg class="arrow"><use href="#i-arrow"/></svg>
+    <div class="pipe-model in2"><p class="pipe-title">Modello di decisione</p><p class="pipe-text">Valuta tutte le opzioni in un solo passaggio, senza generare testo. Un token di output.</p></div>
+    <svg class="arrow"><use href="#i-arrow"/></svg>
+    <div class="pipe-box in3"><p class="pipe-title">Scelta + probabilità</p><p class="pipe-text">Es. card_arrival con p = 0,993, più la distribuzione su tutte le opzioni: dice quanto è sicuro.</p></div>
+  </div>
+  <div class="grid3 in4">
+    <div class="scard"><p class="card-tag">choice</p><p class="card-text">Una opzione tra N. Routing, classificazione, passo successivo.</p></div>
+    <div class="scard"><p class="card-tag">score</p><p class="card-text">Un livello su una scala ordinata. Voti di qualità, priorità, gravità.</p></div>
+    <div class="scard"><p class="card-tag">noul</p><p class="card-text">Sì o no, con la probabilità del sì. Filtri, gate, controlli.</p></div>
+  </div>
+  <div class="footer"><span>Modello di decisione o LLM generativo? · Benchmark su Microsoft Foundry</span><span class="pg"></span></div>
+  <aside class="notes">Differenza chiave con un LLM: l’LLM genera token uno alla volta e la risposta va poi validata; la sua confidenza non è nativa, si ricava dai logprob e solo senza reasoning. Il modello di decisione invece restituisce direttamente una distribuzione di probabilità sulle opzioni. Tre primitive: choice, score e noul.</aside>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+  <p class="eyebrow">I modelli di decisione</p>
+  <h2 class="title">Jev e Microsoft-Decision-1</h2>
+  <table class="in">
+    <tr><th style="width:24%"></th><th style="width:38%">Jev · TypeSafe AI</th><th style="width:38%">Microsoft-Decision-1 · Microsoft</th></tr>
+    <tr><td>Accesso</td><td>API esterna (api.typesafe.ai), SDK Python</td><td>Deployment su Microsoft Foundry, chiave della risorsa</td></tr>
+    <tr><td>Dove passano i dati</td><td>Fuori dal tenant, servizio in early access</td><td>Nel tenant Azure, Data Zone EU disponibile</td></tr>
+    <tr><td>Formato delle domande</td><td>choice / score / noul</td><td>Identico</td></tr>
+    <tr><td>Prezzo</td><td>$0,042 per milione di token di input, output gratuito</td><td>Identico</td></tr>
+    <tr><td>Contratto</td><td>Account TypeSafe separato</td><td>Contratto Azure esistente</td></tr>
+    <tr class="hl"><td>Nel PoC</td><td>Integrato ma non misurato: nessuna chiave API disponibile</td><td>Misurato: 8.006 richieste, tutte riuscite al primo tentativo</td></tr>
+  </table>
+  <p class="small in2">Nel codice il modello si sceglie con un flag (DECISION_MODEL = msdecision o jev): stesse analisi, risultati sempre separati. Le conclusioni che seguono valgono per Microsoft-Decision-1.</p>
+  <div class="footer"><span>Modello di decisione o LLM generativo? · Benchmark su Microsoft Foundry</span><span class="pg"></span></div>
+  <aside class="notes">Il progetto è nato per valutare Jev di TypeSafe. TypeSafe non ha fornito una chiave, mentre l’azienda ha attivato Microsoft-Decision-1 su Foundry, che espone lo stesso formato di domande allo stesso prezzo. Il codice supporta entrambi; abbiamo misurato Decision-1. A parità di risultati la governance favorisce Decision-1, perché i dati restano nel tenant Azure.</aside>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <p class="eyebrow">I modelli di decisione</p>
+  <h2 class="title">Una richiesta, una decisione</h2>
+  <div class="grid2">
+    <div class="stat in">
+      <p class="code-label">Richiesta</p>
+<pre class="code"><span class="c">POST …/providers/microsoft/v1/systemone</span>
+{
+  <span class="k">"model"</span>: <span class="s">"Decision-cc-multimodale"</span>,
+  <span class="k">"state"</span>: {<span class="k">"customer_message"</span>:
+    <span class="s">"My new card still hasn't arrived"</span>},
+  <span class="k">"questions"</span>: {<span class="k">"intent"</span>: {
+    <span class="k">"type"</span>: <span class="s">"choice"</span>,
+    <span class="k">"instructions"</span>: <span class="s">"Which intent fits?"</span>,
+    <span class="k">"criteria"</span>: {
+      <span class="k">"card_arrival"</span>: <span class="s">"Card not received"</span>,
+      <span class="k">"lost_or_stolen_card"</span>: <span class="s">"Lost card"</span>,
+      <span class="c">… altre 75 opzioni descritte</span>
+}}}}</pre>
+    </div>
+    <div class="stat in2">
+      <p class="code-label">Risposta · in circa 0,2 secondi</p>
+<pre class="code"><span class="c">200 OK</span>
+{
+  <span class="k">"model"</span>: <span class="s">"microsoft-decision-1"</span>,
+  <span class="k">"answers"</span>: {<span class="k">"intent"</span>: {
+    <span class="k">"type"</span>: <span class="s">"choice"</span>,
+    <span class="k">"choice"</span>: <span class="s">"card_arrival"</span>,
+    <span class="c">+ probabilità per ognuna delle 77</span>
+    <span class="c">  opzioni: card_arrival 0,993 …</span>
+  }},
+  <span class="c">+ token usati (si paga solo l’input)</span>
+}</pre>
+      <p class="small">La risposta è sempre una delle opzioni inviate: nessun testo libero da validare. Le descrizioni delle opzioni sono il vero “prompt”.</p>
+    </div>
+  </div>
+  <div class="footer"><span>Modello di decisione o LLM generativo? · Benchmark su Microsoft Foundry</span><span class="pg"></span></div>
+  <aside class="notes">Esempio reale dal controllo pre-run: un messaggio di Banking77, 77 intent possibili. Decision-1 sceglie card_arrival con probabilità 0,993. La richiesta contiene lo stato e una o più domande, ognuna con le sue opzioni descritte. Si paga solo l’input: 0,042 dollari per milione di token.</aside>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+  <p class="eyebrow">Come abbiamo misurato</p>
+  <h2 class="title">Quattro scenari, 500 casi ciascuno</h2>
+  <div class="grid4">
+    <div class="scard in"><p class="card-tag">S1 · Banking77</p><h3 class="scard-title">Richieste in ingresso</h3><p class="card-num">77</p><p class="card-text">intent bancari. Instradare il messaggio di un cliente.</p><p class="scard-meta">Inglese</p></div>
+    <div class="scard in2"><p class="card-tag">S2 · ABCD</p><h3 class="scard-title">Passo successivo nel workflow</h3><p class="card-num">30</p><p class="card-text">azioni. Data la procedura (SOP) e la conversazione, cosa fa l’agente adesso?</p><p class="scard-meta">Inglese</p></div>
+    <div class="scard in3"><p class="card-tag">S3 · HelpSteer2</p><h3 class="scard-title">Qualità di un output generato</h3><p class="card-num">0–4</p><p class="card-text">livelli di utilità. Un modello giudica la risposta di un LLM.</p><p class="scard-meta">Inglese</p></div>
+    <div class="scard in4"><p class="card-tag">S4 · MASSIVE it-IT</p><h3 class="scard-title">Richieste in italiano</h3><p class="card-num">60</p><p class="card-text">intent di un assistente virtuale. Testi localizzati da madrelingua.</p><p class="scard-meta">Italiano</p></div>
+  </div>
+  <p class="small">Dataset pubblici con etichette umane e licenze aperte. Campioni bilanciati tra le classi e identici per tutti i sistemi, quindi il confronto è appaiato, caso per caso.</p>
+  <div class="footer"><span>Modello di decisione o LLM generativo? · Benchmark su Microsoft Foundry</span><span class="pg"></span></div>
+  <aside class="notes">I quattro scenari coprono i tre casi d’uso del brief più uno in italiano, richiesto in revisione. S2 è il più difficile: bisogna capire a che punto della procedura si trova la conversazione. S3 è ordinale e si valuta anche come quality gate binario (accetta se il voto è almeno 3). In S4 testi, istruzioni e opzioni sono in italiano, come in un deployment reale.</aside>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <p class="eyebrow">Come abbiamo misurato</p>
+  <h2 class="title">Quattro sistemi, condizioni identiche</h2>
+  <div class="grid2">
+    <div class="sysrows in">
+      <div class="sysrow"><div class="sw-big c-d"></div><div><p class="sysname">Microsoft-Decision-1</p><p class="sysrole">Il modello di decisione, deployment su Foundry.</p></div></div>
+      <div class="sysrow"><div class="sw-big c-mini"></div><div><p class="sysname">GPT-5.4 mini · reasoning none</p><p class="sysrole">L’alternativa economica: è il confronto che decide la raccomandazione.</p></div></div>
+      <div class="sysrow"><div class="sw-big c-none"></div><div><p class="sysname">GPT-5.4 · reasoning none</p><p class="sysrole">Riferimento di qualità e latenza.</p></div></div>
+      <div class="sysrow"><div class="sw-big c-med"></div><div><p class="sysname">GPT-5.4 · reasoning medium</p><p class="sysrole">Tetto di qualità, con ragionamento.</p></div></div>
+    </div>
+    <div class="card in2">
+      <h3 class="card-title">Le stesse regole per tutti</h3>
+      <ul class="list">
+        <li>Stesse istruzioni e stesse descrizioni delle opzioni.</li>
+        <li>Risposta vincolata alle opzioni: Structured Outputs con enum per GPT.</li>
+        <li>Stessi 500 casi per scenario e test statistici appaiati (McNemar).</li>
+        <li>Latenza misurata lato client, con connessioni già aperte.</li>
+        <li>Prezzi di listino di Foundry, novembre 2026.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="small">In più, varianti di Decision-1 per il bias di posizione: opzioni in ordine inverso, casuale, ripetuto, e media su 3 ordini nella stessa richiesta.</p>
+  <div class="footer"><span>Modello di decisione o LLM generativo? · Benchmark su Microsoft Foundry</span><span class="pg"></span></div>
+  <aside class="notes">Il confronto decisivo è con GPT-5.4 mini, perché è l’alternativa che un cliente userebbe davvero per decisioni ad alto volume. GPT-5.4 senza ragionamento è il riferimento di qualità; con ragionamento medium è il tetto. Tutti ricevono lo stesso testo e devono rispondere con una delle opzioni.</aside>
+</section>
+
+<!-- 8 -->
+<section class="slide tight">
+  <p class="eyebrow">Come abbiamo misurato</p>
+  <h2 class="title">Cosa abbiamo misurato</h2>
+  <div class="grid3">
+    <div class="scard in"><h3 class="scard-title">Qualità</h3><p class="card-text">Accuratezza con intervallo di confidenza al 95% e test di McNemar sugli stessi casi; per S3 l’accordo ordinale con gli umani (QWK).</p></div>
+    <div class="scard in"><h3 class="scard-title">Latenza</h3><p class="card-text">Mediana, p95 e p99 lato client: in un flusso sincrono conta la coda, non la media.</p></div>
+    <div class="scard in"><h3 class="scard-title">Costo</h3><p class="card-text">Dollari per 1.000 decisioni, calcolati dai token effettivamente fatturati, inclusa la cache dei prompt.</p></div>
+    <div class="scard in2"><h3 class="scard-title">Confidenza</h3><p class="card-text">Calibrazione (ECE) e capacità della probabilità di separare le risposte giuste da quelle sbagliate (AUROC).</p></div>
+    <div class="scard in2"><h3 class="scard-title">Bias di posizione</h3><p class="card-text">Stessi casi con le opzioni in ordine inverso e casuale, più un run ripetuto per misurare il rumore.</p></div>
+    <div class="scard in2"><h3 class="scard-title">Cascata</h3><p class="card-text">Modello di decisione su tutto il traffico, LLM solo sotto una soglia di probabilità scelta in cross-fitting.</p></div>
+  </div>
+  <p class="small in3"><b>Criteri scritti prima dei risultati:</b> il modello sostituisce l’LLM se non è significativamente peggiore di GPT-5.4 mini (p ≥ 0,05 e al massimo 2 punti in meno); altrimenti si valuta la cascata.</p>
+  <div class="footer"><span>Modello di decisione o LLM generativo? · Benchmark su Microsoft Foundry</span><span class="pg"></span></div>
+  <aside class="notes">Sei dimensioni. Le più importanti per l’architettura sono la confidenza e la cascata: se la probabilità del modello è affidabile, si può decidere caso per caso quando fidarsi e quando passare all’LLM o a un operatore. I criteri di decisione sono stati fissati e versionati prima di vedere qualsiasi risultato del modello di decisione, per evitare di adattare le conclusioni ai numeri.</aside>
+</section>
+
+<!-- 9 -->
+<section class="slide accent">
+  <p class="eyebrow in">Risultati in sintesi</p>
+  <p class="statement in2">In 4 scenari su 4 Microsoft-Decision-1 batte GPT-5.4 mini, eguaglia GPT-5.4 e costa da 9 a 70 volte meno.</p>
+  <div class="stats in3">
+    <div class="stat"><p class="big">0,2 s</p><p class="big-label">latenza mediana, contro circa 1,1 s di GPT-5.4</p></div>
+    <div class="stat"><p class="big">$0,05</p><p class="big-label">per 1.000 decisioni, contro $0,45–7,08 dei modelli GPT</p></div>
+    <div class="stat"><p class="big">0</p><p class="big-label">errori o ritentativi su 8.006 richieste</p></div>
+  </div>
+  <aside class="notes">Il messaggio principale. Su tutti e quattro gli scenari Decision-1 è significativamente migliore di GPT-5.4 mini, che era il termine di paragone decisivo. Rispetto a GPT-5.4 senza ragionamento è alla pari o migliore. Lo supera solo GPT-5.4 con ragionamento medium, e solo sulle procedure. Costi: Decision-1 da 3 a 6 centesimi ogni 1.000 decisioni.</aside>
+</section>
+
+<!-- 10 -->
+<section class="slide tight">
+  <p class="eyebrow">Risultati</p>
+  <h2 class="title">Qualità delle decisioni</h2>
+  <p class="lead">Pari o meglio di GPT-5.4 in S1, S3 e S4; solo il ragionamento medium lo supera in S2.</p>
+  <div class="legend">
+    <div class="key"><div class="sw c-d"></div>Decision-1</div>
+    <div class="key"><div class="sw c-mini"></div>GPT-5.4 mini</div>
+    <div class="key"><div class="sw c-none"></div>GPT-5.4 none</div>
+    <div class="key"><div class="sw c-med"></div>GPT-5.4 medium</div>
+    <span class="small">Accuratezza %, asse da 0</span>
+  </div>
+  <div class="chart-wrap">
+    <div class="chart-col">
+      <div class="chart" role="img" aria-label="Accuratezza per scenario. S1: Decision-1 89,2, mini 86,0, GPT-5.4 none 87,6, medium 88,4. S2: 77,2, 57,8, 79,4, 82,0. S4: 87,0, 81,8, 83,4, 83,6.">
+        <div class="group">
+          <div class="col"><p class="val">89,2</p><div class="bar c-d" style="height:303px"></div></div>
+          <div class="col"><p class="val">86,0</p><div class="bar c-mini" style="height:292px"></div></div>
+          <div class="col"><p class="val">87,6</p><div class="bar c-none" style="height:298px"></div></div>
+          <div class="col"><p class="val">88,4</p><div class="bar c-med" style="height:301px"></div></div>
+        </div>
+        <div class="group">
+          <div class="col"><p class="val">77,2</p><div class="bar c-d" style="height:262px"></div></div>
+          <div class="col"><p class="val">57,8</p><div class="bar c-mini" style="height:197px"></div></div>
+          <div class="col"><p class="val">79,4</p><div class="bar c-none" style="height:270px"></div></div>
+          <div class="col"><p class="val">82,0</p><div class="bar c-med" style="height:279px"></div></div>
+        </div>
+        <div class="group">
+          <div class="col"><p class="val">87,0</p><div class="bar c-d" style="height:296px"></div></div>
+          <div class="col"><p class="val">81,8</p><div class="bar c-mini" style="height:278px"></div></div>
+          <div class="col"><p class="val">83,4</p><div class="bar c-none" style="height:284px"></div></div>
+          <div class="col"><p class="val">83,6</p><div class="bar c-med" style="height:284px"></div></div>
+        </div>
+      </div>
+      <div class="glabels"><p class="glabel">S1 · 77 intent</p><p class="glabel">S2 · 30 azioni con SOP</p><p class="glabel">S4 · 60 intent in italiano</p></div>
+    </div>
+    <div class="card-blue in2" style="width:564px; padding:32px">
+      <p class="card-tag">S3 · giudice di qualità</p>
+      <table class="compact">
+        <tr><th style="width:50%">Sistema</th><th style="width:22%">QWK</th><th style="width:28%">Gate ≥ 3</th></tr>
+        <tr class="hl"><td>Decision-1</td><td>0,594</td><td>73,8%</td></tr>
+        <tr><td>GPT-5.4 mini</td><td>0,564</td><td>69,4%</td></tr>
+        <tr><td>GPT-5.4 none</td><td>0,541</td><td>68,8%</td></tr>
+        <tr><td>GPT-5.4 medium</td><td>0,597</td><td>71,2%</td></tr>
+      </table>
+      <p class="card-text">Accordo con il voto umano 0–4: alla pari con medium, meglio di none e mini.</p>
+    </div>
+  </div>
+  <div class="footer"><span>Modello di decisione o LLM generativo? · Benchmark su Microsoft Foundry</span><span class="pg"></span></div>
+  <aside class="notes">Test appaiati di McNemar. Contro GPT-5.4 mini Decision-1 vince in tutti gli scenari: S1 p 0,017, S2 p sotto 10 alla meno 14, S3 p sotto 10 alla meno 5, S4 p sotto 10 alla meno 4. Contro GPT-5.4 none: alla pari in S1 e S2, meglio in S3 (p 0,027) e S4 (p 0,008). Solo GPT-5.4 medium è migliore, in S2, di 4,8 punti (p 0,002). Gli intervalli di confidenza sono di circa più o meno 3 punti.</aside>
+</section>
+
+<!-- 11 -->
+<section class="slide tight">
+  <p class="eyebrow">Risultati</p>
+  <h2 class="title">Costo e latenza</h2>
+  <div class="grid2">
+    <div class="hpanel in">
+      <h3 class="panel-title">Costo per 1.000 decisioni</h3>
+      <p class="small">Media dei 4 scenari, prezzi di listino Foundry</p>
+      <div class="hrow"><p class="hname">Decision-1</p><div class="hbar c-d" style="width:6px"></div><p class="hval">$0,05</p></div>
+      <div class="hrow"><p class="hname">GPT-5.4 mini</p><div class="hbar c-mini" style="width:60px"></div><p class="hval">$0,68</p></div>
+      <div class="hrow"><p class="hname">GPT-5.4 none</p><div class="hbar c-none" style="width:165px"></div><p class="hval">$1,87</p></div>
+      <div class="hrow"><p class="hname">GPT-5.4 medium</p><div class="hbar c-med" style="width:360px"></div><p class="hval">$4,08</p></div>
+    </div>
+    <div class="hpanel in2">
+      <h3 class="panel-title">Latenza mediana (p50)</h3>
+      <p class="small">Media dei 4 scenari, misurata lato client</p>
+      <div class="hrow"><p class="hname">Decision-1</p><div class="hbar c-d" style="width:37px"></div><p class="hval">0,21 s</p></div>
+      <div class="hrow"><p class="hname">GPT-5.4 mini</p><div class="hbar c-mini" style="width:201px"></div><p class="hval">1,13 s</p></div>
+      <div class="hrow"><p class="hname">GPT-5.4 none</p><div class="hbar c-none" style="width:200px"></div><p class="hval">1,13 s</p></div>
+      <div class="hrow"><p class="hname">GPT-5.4 medium</p><div class="hbar c-med" style="width:360px"></div><p class="hval">2,02 s</p></div>
+      <p class="small">Coda p95: 0,39 s Decision-1, 1,6–1,9 s GPT none e mini, 7,1 s medium (16,6 s in S2).</p>
+    </div>
+  </div>
+  <p class="callout in3" style="padding:24px 40px">A <b>1 milione di decisioni al mese</b> (scenario S2): <b>$58</b> con Decision-1, $1.030 con mini, $3.140 con GPT-5.4 none, $7.080 con medium.</p>
+  <div class="footer"><span>Modello di decisione o LLM generativo? · Benchmark su Microsoft Foundry</span><span class="pg"></span></div>
+  <aside class="notes">Decision-1 costa da 3 a 6 centesimi ogni 1.000 decisioni: da 9 a 21 volte meno di mini e da 21 a 70 volte meno di GPT-5.4. Paga solo l’input, mentre l’LLM paga anche lo schema JSON e l’output; la cache dei prompt di Azure aiuta l’LLM solo quando il prefisso costante supera i 1.024 token. In latenza Decision-1 ha p99 sempre sotto 0,45 secondi; con reasoning medium la coda arriva a 27 secondi al p99 in S2.</aside>
+</section>
+
+<!-- 12 -->
+<section class="slide">
+  <p class="eyebrow">Risultati · l’insight chiave</p>
+  <h2 class="title">Una confidenza di cui ci si può fidare</h2>
+  <div class="grid2">
+    <div class="card-blue in"><p class="card-tag">Decision-1 · S1, risposte con p ≥ 0,9</p><p class="card-num">96,4% corrette</p><p class="card-text">Coprono l’82% delle richieste: quel blocco si può automatizzare, il resto va all’LLM o a un operatore.</p></div>
+    <div class="card in2"><p class="card-tag orange">GPT-5.4 none · S1, risposte con p ≥ 0,9</p><p class="card-num orange">88,9% corrette</p><p class="card-text">Ma coprono il 97% delle richieste: GPT-5.4 è sicuro di quasi tutto, quindi la soglia non seleziona nulla.</p></div>
+  </div>
+  <table class="in3">
+    <tr><th style="width:16%">Scenario</th><th style="width:30%">Decision-1 con p ≥ 0,9</th><th style="width:30%">GPT-5.4 none con p ≥ 0,9</th><th style="width:24%">ECE Decision-1 / GPT</th></tr>
+    <tr><td>S1 · 77 intent</td><td>82% dei casi, 96,4% corrette</td><td>97% dei casi, 88,9% corrette</td><td>0,045 / 0,114</td></tr>
+    <tr><td>S2 · workflow</td><td>64% dei casi, 93,2% corrette</td><td>93% dei casi, 81,8% corrette</td><td>0,098 / 0,195</td></tr>
+    <tr><td>S4 · italiano</td><td>82% dei casi, 95,6% corrette</td><td>96% dei casi, 86,2% corrette</td><td>0,069 / 0,149</td></tr>
+  </table>
+  <div class="footer"><span>Modello di decisione o LLM generativo? · Benchmark su Microsoft Foundry</span><span class="pg"></span></div>
+  <aside class="notes">Calibrata significa che quando Decision-1 dice 90%, ha ragione circa 9 volte su 10. È ciò che rende possibile un’architettura con soglia: le decisioni sicure vanno in automatico, le incerte vengono inoltrate. La probabilità di GPT-5.4, ricavata dai logprob, è quasi sempre vicina a 1, anche quando sbaglia. Con reasoning attivo, l’API non restituisce nemmeno i logprob. ECE più basso è meglio.</aside>
+</section>
+
+<!-- 13 -->
+<section class="slide tight">
+  <p class="eyebrow">Risultati</p>
+  <h2 class="title">Ordine delle opzioni: nessun bias</h2>
+  <table class="in compact">
+    <tr><th style="width:16%">Scenario</th><th style="width:22%">Δ accuratezza, ordine inverso / casuale</th><th style="width:20%">Stessa risposta nei 3 ordini</th><th style="width:20%">Cambi tra 2 chiamate identiche</th><th style="width:22%">GPT-5.4 none: stessa risposta nei 3 ordini</th></tr>
+    <tr><td>S1 · 77 intent</td><td>0,0 / −0,4 punti</td><td>99,4%</td><td>0,8%</td><td>95,0%</td></tr>
+    <tr><td>S2 · workflow</td><td>0,0 / +0,2 punti</td><td>97,2%</td><td>0,6%</td><td>89,6%</td></tr>
+    <tr><td>S4 · italiano</td><td>−0,2 / −0,4 punti</td><td>99,4%</td><td>0,2%</td><td>91,6%</td></tr>
+  </table>
+  <div class="grid2">
+    <div class="card in2"><h3 class="card-title">Nessuna preferenza per la cima della lista</h3><p class="card-text">Con le opzioni in ordine casuale, Decision-1 sceglie la prima nell’1,6% dei casi di S1: esattamente quanto spesso la risposta giusta si trova lì. Le poche risposte che cambiano hanno probabilità bassa, quindi una soglia le intercetta.</p></div>
+    <div class="card in3"><h3 class="card-title">La media su 3 ordini non serve</h3><p class="card-text">Nella stessa richiesta, i tre ordini ricevono probabilità identiche al bit nel 68–97% dei casi e la stessa scelta nel 100%. La variante triplica token e capacità senza alcun guadagno: basta l’ordine singolo.</p></div>
+  </div>
+  <div class="footer"><span>Modello di decisione o LLM generativo? · Benchmark su Microsoft Foundry</span><span class="pg"></span></div>
+  <aside class="notes">TypeSafe documenta che Jev tende a preferire la prima opzione; Microsoft avverte che i punteggi di Decision-1 possono cambiare con l’ordine e che circa il 2% dei verdetti cambia ripetendo la chiamata. Abbiamo misurato: nessuna variazione significativa di accuratezza, e l’instabilità tra ordini è quasi tutta rumore tra chiamate identiche, tra lo 0,2 e lo 0,8%. GPT-5.4 è in realtà meno stabile di Decision-1 quando si riordinano le opzioni.</aside>
+</section>
+
+<!-- 14 -->
+<section class="slide">
+  <p class="eyebrow">Risultati</p>
+  <h2 class="title">Altri risultati da conoscere</h2>
+  <div class="grid2">
+    <div class="scard in"><div class="icon-row"><svg class="icon"><use href="#i-alert"/></svg><h3 class="scard-title">Il content filter ferma il giudice LLM</h3></div><p class="card-text">6 casi su 500 di S3, tentativi di jailbreak, vengono rifiutati con errore 400 da tutti i deployment GPT. Decision-1 li ha valutati: un quality gate basato su GPT non vede proprio ciò che dovrebbe fermare.</p></div>
+    <div class="scard in2"><div class="icon-row"><svg class="icon"><use href="#i-search"/></svg><h3 class="scard-title">GPT-5.4 mini cede sui dettagli</h3></div><p class="card-text">In S2 perde 21,6 punti rispetto a GPT-5.4: metà dei suoi errori sceglie l’azione generica search-faq al posto di quella specifica (search-boots, search-pricing…).</p></div>
+    <div class="scard in3"><div class="icon-row"><svg class="icon"><use href="#i-clock"/></svg><h3 class="scard-title">Il ragionamento ha una coda lunga</h3></div><p class="card-text">Reasoning medium guadagna 2,6 punti in S2, ma con p95 di 16,6 s, p99 di 27,8 s e un costo più che doppio. Poco adatto a un flusso sincrono.</p></div>
+    <div class="scard in4"><div class="icon-row"><svg class="icon"><use href="#i-users"/></svg><h3 class="scard-title">Come giudice, più vicino agli umani</h3></div><p class="card-text">Voto medio di Decision-1 2,11 contro 2,17 degli annotatori. GPT-5.4 è più severo (1,80) e assegna il voto 4 solo 37 volte, contro 110 degli annotatori.</p></div>
+  </div>
+  <div class="footer"><span>Modello di decisione o LLM generativo? · Benchmark su Microsoft Foundry</span><span class="pg"></span></div>
+  <aside class="notes">Quattro osservazioni utili per chi progetta. Uno: il content filter di Azure blocca i prompt di jailbreak anche quando vanno solo giudicati; i 6 casi sono stati sostituiti per confrontare tutti sugli stessi 500. Due: mini confonde il passo “apri le FAQ” con “cerca l’argomento”. Tre: il ragionamento costa in coda di latenza. Quattro: in S3 Decision-1 riproduce meglio la distribuzione dei voti umani.</aside>
+</section>
+
+<!-- 15 -->
+<section class="slide">
+  <p class="eyebrow">Conclusioni</p>
+  <h2 class="title">L’esito, scenario per scenario</h2>
+  <p class="lead">Criterio decisivo, fissato prima del run: Decision-1 non deve essere significativamente peggiore di GPT-5.4 mini. È significativamente migliore in tutti e quattro gli scenari.</p>
+  <table class="in">
+    <tr><th style="width:18%">Scenario</th><th style="width:32%">Decision-1 vs GPT-5.4 mini</th><th style="width:18%">Bias di posizione</th><th style="width:32%">Esito</th></tr>
+    <tr><td>S1 · 77 intent</td><td>+3,2 punti (p = 0,017)</td><td>trascurabile</td><td class="ok">Decision-1 da solo</td></tr>
+    <tr><td>S2 · workflow</td><td>+19,4 punti (p &lt; 10⁻¹⁴)</td><td>trascurabile</td><td class="ok">Decision-1 da solo; cascata se serve la qualità di medium</td></tr>
+    <tr><td>S3 · giudice</td><td>QWK 0,594 vs 0,564; voto esatto +12,0 punti (p &lt; 10⁻⁵)</td><td>non applicabile</td><td class="ok">Decision-1 da solo</td></tr>
+    <tr><td>S4 · italiano</td><td>+5,2 punti (p &lt; 10⁻⁴)</td><td>trascurabile</td><td class="ok">Decision-1 da solo, nessuna penalità per la lingua</td></tr>
+  </table>
+  <p class="small in2">Rispetto a GPT-5.4 none: alla pari in S1 e S2, migliore in S3 e S4. Solo GPT-5.4 medium è migliore, in S2 (+4,8 punti, p = 0,002).</p>
+  <div class="footer"><span>Modello di decisione o LLM generativo? · Benchmark su Microsoft Foundry</span><span class="pg"></span></div>
+  <aside class="notes">Abbiamo applicato le regole scritte prima di vedere i risultati. In tutti gli scenari vale il caso “il modello da solo”, e con margine. La variante con media su 3 ordini non migliora in nessuno scenario, quindi si usa l’ordine singolo. Unica area dove l’LLM con ragionamento fa meglio: S2, le procedure; lì si può usare la cascata.</aside>
+</section>
+
+<!-- 16 -->
+<section class="slide">
+  <p class="eyebrow">Conclusioni</p>
+  <h2 class="title">Quando usare cosa</h2>
+  <div class="grid3">
+    <div class="card-blue in"><p class="card-tag">Modello di decisione</p><h3 class="card-title">Scelte tra opzioni chiuse</h3><p class="card-text">Routing, passo successivo, classificazione, voto su una scala, accetta/rifiuta. Volumi alti, latenza sincrona, bisogno di sapere quando il modello è incerto.</p></div>
+    <div class="card in2"><p class="card-tag">Cascata</p><h3 class="card-title">Decision-1, poi LLM sotto soglia</h3><p class="card-text">Procedure complesse dove serve il ragionamento. In S2, inoltrando a GPT-5.4 medium il 20% dei casi: 81,2% (medium da solo 82,0%) a $2,14 invece di $7,08 per 1.000.</p></div>
+    <div class="card in3"><p class="card-tag orange">LLM generativo</p><h3 class="card-title">Serve scrivere o ragionare</h3><p class="card-text">Generare risposte e spiegazioni, estrarre parametri, gestire opzioni aperte o diverse a ogni richiesta, che non si descrivono in una riga.</p></div>
+  </div>
+  <p class="small in4"><b>GPT-5.4 mini non è consigliato per decidere:</b> peggiore di Decision-1 in ogni scenario e da 9 a 21 volte più caro.</p>
+  <div class="footer"><span>Modello di decisione o LLM generativo? · Benchmark su Microsoft Foundry</span><span class="pg"></span></div>
+  <aside class="notes">La regola pratica. Se la decisione è una scelta tra opzioni che si possono elencare e descrivere, il modello di decisione è la scelta di default. Se serve la qualità del ragionamento su procedure complesse, la cascata dà quasi la stessa accuratezza di GPT-5.4 medium a meno di un terzo del costo. L’LLM resta lo strumento giusto quando bisogna generare testo o le opzioni non sono chiuse.</aside>
+</section>
+
+<!-- 17 -->
+<section class="slide">
+  <p class="eyebrow">Conclusioni</p>
+  <h2 class="title">Architettura consigliata su Foundry</h2>
+  <div class="flow">
+    <svg width="1664" height="440" viewBox="0 0 1664 440" aria-hidden="true">
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#12202F"/></marker></defs>
+      <g fill="none" stroke="#12202F" stroke-width="3">
+        <path d="M280 220 H354" marker-end="url(#ah)"/>
+        <path d="M800 170 H860 V100 H914" marker-end="url(#ah)"/>
+        <path d="M800 270 H860 V340 H914" marker-end="url(#ah)"/>
+      </g>
+    </svg>
+    <div class="node in" style="left:0; top:100px; width:280px; height:240px"><p class="node-title">Richiesta</p><p class="node-text">ticket, messaggio o passo del workflow</p></div>
+    <div class="node-model in2" style="left:360px; top:100px; width:440px; height:240px"><p class="node-title">Decision-1</p><p class="node-text">Scelta e probabilità per ogni opzione, in circa 0,2 s, su tutto il traffico.</p></div>
+    <div class="node-ok in3" style="left:920px; top:0; width:744px; height:200px"><p class="node-title">p alta → decisione automatica</p><p class="node-text">Con soglia 0,9: dal 64% all’82% del traffico, con il 93–96% di accuratezza.</p></div>
+    <div class="node-llm in4" style="left:920px; top:240px; width:744px; height:200px"><p class="node-title">p bassa → GPT-5.4 o operatore</p><p class="node-text">I casi incerti vanno all’LLM (medium per le procedure) o in revisione umana.</p></div>
+  </div>
+  <p class="small">Quando serve anche un testo (una risposta al cliente, una motivazione), l’LLM lo genera dopo, partendo dalla decisione già presa. La soglia si tara sui dati del cliente, in cross-fitting come nel benchmark.</p>
+  <div class="footer"><span>Modello di decisione o LLM generativo? · Benchmark su Microsoft Foundry</span><span class="pg"></span></div>
+  <aside class="notes">Decision-1 è il primo stadio su tutto il traffico. Le decisioni con probabilità sopra soglia vengono eseguite direttamente; le altre passano a GPT-5.4 o a un operatore. Così la decisione resta economica, veloce e calibrata, e l’LLM lavora solo dove aggiunge valore. Nel repository, la guida 02 descrive i pattern di integrazione con codice.</aside>
+</section>
+
+<!-- 18 -->
+<section class="slide">
+  <p class="eyebrow">Conclusioni</p>
+  <h2 class="title">Prossimi passi</h2>
+  <div style="display:flex; gap:64px; align-items:flex-start">
+    <div class="steps in">
+      <div class="step"><p class="step-n">1</p><div><p class="step-title">Validare sui dati del cliente</p><p class="step-text">Opzioni e descrizioni scritte sul dominio reale; soglia tarata su qualche centinaio di casi etichettati.</p></div></div>
+      <div class="step"><p class="step-n">2</p><div><p class="step-title">Dimensionare la capacità</p><p class="step-text">1 milione di decisioni al mese vale in media 23 richieste e circa 30.000 token al minuto: già dentro la quota attuale (250 richieste al minuto).</p></div></div>
+      <div class="step"><p class="step-n">3</p><div><p class="step-title">Verificare stato e SLA</p><p class="step-text">Disponibilità regionale, Data Zone EU e SLA di Microsoft-Decision-1 prima della produzione.</p></div></div>
+      <div class="step"><p class="step-n">4</p><div><p class="step-title">Misurare Jev</p><p class="step-text">Stesso benchmark e stessi criteri, appena è disponibile una chiave TypeSafe.</p></div></div>
+    </div>
+    <div class="card in2" style="width:600px">
+      <h3 class="card-title">Limiti</h3>
+      <ul class="list">
+        <li>Dataset pubblici, in prevalenza in inglese; l’italiano solo su un dominio generico.</li>
+        <li>Un solo run per sistema; il rumore di Decision-1 è misurato (0,2–0,8%).</li>
+        <li>Prompt e descrizioni non ottimizzati per nessun sistema.</li>
+        <li>Prezzi e versioni di novembre 2026.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span>Modello di decisione o LLM generativo? · Benchmark su Microsoft Foundry</span><span class="pg"></span></div>
+  <aside class="notes">I dataset pubblici misurano il metodo, non l’accuratezza in produzione: il passo successivo è un pilota sui dati del cliente. Costo totale del benchmark: 23 dollari per 17.054 richieste, di cui 55 centesimi per le 8.006 richieste a Decision-1. Dettagli nel repository: docs/04-risultati-e-raccomandazioni.md per la raccomandazione completa, reports/main/report.md per tutti i numeri.</aside>
+</section>
+
+</main>
+
+<div class="notes-panel" id="notes" aria-live="polite"><h2>Note del relatore</h2><p id="notes-text"></p></div>
+<nav class="controls" aria-label="Navigazione slide">
+  <button type="button" id="prev" title="Slide precedente (←)">←</button>
+  <span class="counter" id="counter"></span>
+  <button type="button" id="next" title="Slide successiva (→, spazio)">→</button>
+  <button type="button" id="toggle-notes" title="Note del relatore (N)">Note</button>
+  <button type="button" id="fullscreen" title="Schermo intero (F)">⛶</button>
+</nav>
+
+<script>
+(() => {
+  const stage = document.getElementById('stage');
+  const slides = [...stage.querySelectorAll('.slide')];
+  const total = slides.length;
+  const counter = document.getElementById('counter');
+  const progress = document.getElementById('progress');
+  const notesPanel = document.getElementById('notes');
+  const notesText = document.getElementById('notes-text');
+  let current = 0;
+
+  slides.forEach((slide, i) => {
+    const pg = slide.querySelector('.pg');
+    if (pg) pg.textContent = `${i + 1} / ${total}`;
+  });
+
+  function fit() {
+    const scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    stage.style.transform = `translate(-50%, -50%) scale(${scale})`;
+  }
+
+  function show(index, updateHash = true) {
+    current = Math.max(0, Math.min(total - 1, index));
+    slides.forEach((slide, i) => slide.classList.toggle('active', i === current));
+    counter.textContent = `${current + 1} / ${total}`;
+    progress.style.width = `${((current + 1) / total) * 100}%`;
+    const notes = slides[current].querySelector('.notes');
+    notesText.textContent = notes ? notes.textContent.trim() : '';
+    if (updateHash) history.replaceState(null, '', `#${current + 1}`);
+  }
+
+  function fromHash() {
+    const n = parseInt(location.hash.slice(1), 10);
+    return Number.isFinite(n) ? n - 1 : 0;
+  }
+
+  function toggleFullscreen() {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen?.();
+  }
+
+  document.addEventListener('keydown', (event) => {
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    switch (event.key) {
+      case 'ArrowRight': case 'ArrowDown': case 'PageDown': case ' ': case 'Enter':
+        event.preventDefault(); show(current + 1); break;
+      case 'ArrowLeft': case 'ArrowUp': case 'PageUp': case 'Backspace':
+        event.preventDefault(); show(current - 1); break;
+      case 'Home': show(0); break;
+      case 'End': show(total - 1); break;
+      case 'n': case 'N': notesPanel.classList.toggle('open'); break;
+      case 'f': case 'F': toggleFullscreen(); break;
+    }
+  });
+
+  let touchX = null;
+  document.addEventListener('touchstart', (e) => { touchX = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', (e) => {
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX;
+    if (Math.abs(dx) > 50) show(current + (dx < 0 ? 1 : -1));
+    touchX = null;
+  });
+
+  document.getElementById('prev').addEventListener('click', () => show(current - 1));
+  document.getElementById('next').addEventListener('click', () => show(current + 1));
+  document.getElementById('toggle-notes').addEventListener('click', () => notesPanel.classList.toggle('open'));
+  document.getElementById('fullscreen').addEventListener('click', toggleFullscreen);
+  window.addEventListener('resize', fit);
+  window.addEventListener('hashchange', () => show(fromHash(), false));
+
+  fit();
+  show(fromHash(), false);
+})();
+</script>
+</body>
+</html>

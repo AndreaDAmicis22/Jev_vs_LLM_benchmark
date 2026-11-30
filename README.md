@@ -42,6 +42,8 @@ l'ordine canonico misura il rumore tra chiamate identiche, così da isolare il v
 
 Report completo, generato automaticamente: [reports/main/report.md](reports/main/report.md).
 Interpretazione e raccomandazioni: [docs/04-risultati-e-raccomandazioni.md](docs/04-risultati-e-raccomandazioni.md).
+Presentazione del progetto (18 slide, da zero fino alle conclusioni): [slides/index.html](slides/index.html),
+si apre con `poetry run jevbench slides` o con un doppio clic sul file.
 
 > **Stato (30/11/2026): benchmark v2 completo** con Microsoft-Decision-1, 4 scenari × 500 esempi, tutte
 > le risposte valide. Costo totale del progetto: $23,0 per 17.054 richieste, di cui $0,55 per le 8.006
@@ -111,7 +113,25 @@ poetry run jevbench run --systems msdecision --tasks intent_routing --limit 20 -
 poetry run jevbench report                      # metriche, grafici e reports/main/report.md
 poetry run jevbench classify "svegliami domani alle sette" --task intent_routing_it
 poetry run streamlit run app/streamlit_app.py   # demo interattiva
+poetry run jevbench slides                      # presentazione nel browser (--slide 10 per partire da una slide)
 ```
+
+### Presentazione
+
+[`slides/index.html`](slides/index.html) è un unico file HTML autonomo: niente build, server o
+PowerPoint. Si apre con doppio clic o con `poetry run jevbench slides`. Le slide si adattano a qualsiasi
+schermo (canvas 16:9). I font arrivano da Google Fonts; offline si usa il font di sistema.
+
+| Tasto | Azione |
+|---|---|
+| → / spazio / PagGiù | slide successiva |
+| ← / PagSu | slide precedente |
+| Home / Fine | prima / ultima slide |
+| N | note del relatore |
+| F | schermo intero |
+
+L'indirizzo riporta il numero di slide (`index.html#10`), così si può condividere un link a una slide
+precisa. Da browser, Stampa → Salva come PDF produce una pagina per slide.
 
 Preset di sistemi, calcolati sul modello di decisione scelto:
 - `main`: i cinque sistemi del confronto;
@@ -156,6 +176,7 @@ La demo Streamlit permette di:
 │   ├── report.py       # report Markdown e grafici (tema chiaro e scuro)
 │   └── cli.py          # comando `jevbench`
 ├── app/streamlit_app.py
+├── slides/index.html   # presentazione del progetto (HTML autonomo)
 ├── data/benchmark/     # 4 × 500 esempi campionati (versionati) + README con licenze
 ├── results/<run_id>/   # predizioni per esempio + manifest (versioni, prezzi, commit)
 ├── reports/<run_id>/   # report.md, summary.json, figures/

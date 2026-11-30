@@ -102,3 +102,10 @@ def test_benchmark_stops_if_check_fails(sandbox, monkeypatch):
     assert result.exit_code == 1
     assert "nothing was run" in result.output
     assert not (sandbox / "results" / "t").exists()  # nothing spent
+
+
+def test_slides_command_points_to_the_versioned_presentation():
+    result = CliRunner().invoke(cli.app, ["slides", "--slide", "3", "--no-browser"])
+    assert result.exit_code == 0, result.output
+    assert cli.SLIDES_PATH.exists()
+    assert "index.html#3" in result.output.replace("\n", "")
