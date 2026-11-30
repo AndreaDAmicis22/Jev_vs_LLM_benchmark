@@ -2,66 +2,107 @@
 
 System names:
 
-* `jev`                         -> Jev via TypeSafe API (model from JEV_MODEL)
-* `jev-perm`                    -> Jev, same Choice in 3 option orders in one request, averaged
-* `<deployment>-<effort>`       -> Foundry LLM, e.g. `gpt-5.4-none`, `gpt-5.4-medium`, `gpt-5.4-mini-none`
-* `<system>@<order>`            -> same system with the options `reversed` or `shuffled` (bias study)
+* `msdecision`, `msdecision-perm`  -> Microsoft-Decision-1 on Foundry (plain / average over 3 orders)
+* `jev`, `jev-perm`                -> Jev via the TypeSafe API (plain / average over 3 orders)
+* `<deployment>-<effort>`          -> Foundry LLM, e.g. `gpt-5.4-none`, `gpt-5.4-medium`, `gpt-5.4-mini-none`
+* `<system>@<variant>`             -> same system with the options `reversed` or `shuffled`, or a
+                                      `repeat` run in canonical order (position-bias study)
 
-Presets: `main` (systems compared in the report), `bias` (order variants), `all`.
+Presets depend on the decision model chosen for the analyses (DECISION_MODEL / --decision-model):
+`main` (systems compared in the report), `bias` (position-bias variants), `all`.
 """
 
 from __future__ import annotations
 
-from jev_benchmark.config import Settings, get_settings
+from jev_benchmark.config import DECISION_MODELS, Settings, get_settings, resolve_decision_model
 from jev_benchmark.systems.base import Classifier, Prediction
 from jev_benchmark.systems.foundry import REASONING_EFFORTS, FoundryLLMClassifier
-from jev_benchmark.systems.jev import JevClassifier, JevPermutationClassifier
-from jev_benchmark.tasks.base import ORDERS
+from jev_benchmark.systems.jev import JevClassifier
+from jev_benchmark.systems.msdecision import MSDecisionClassifier
+from jev_benchmark.tasks.base import VARIANTS
 
-MAIN_SYSTEMS = ["jev", "jev-perm", "gpt-5.4-none", "gpt-5.4-medium", "gpt-5.4-mini-none"]
-BIAS_SYSTEMS = [f"{base}@{order}" for base in ("jev", "gpt-5.4-none") for order in ORDERS[1:]]
-PRESETS = {"main": MAIN_SYSTEMS, "bias": BIAS_SYSTEMS, "all": MAIN_SYSTEMS + BIAS_SYSTEMS}
+LLM_SYSTEMS = ["gpt-5.4-none", "gpt-5.4-medium", "gpt-5.4-mini-none"]
 DEFAULT_SYSTEMS = "main"
+
+
+def main_systems(decision_model: str | None = None) -> list[str]:
+    dm = resolve_decision_model(decision_model)
+    return [dm, f"{dm}-perm", *LLM_SYSTEMS]
+
+
+def bias_systems(decision_model: str | None = None) -> list[str]:
+    dm = resolve_decision_model(decision_model)
+    return [
+        f"{dm}@reversed",
+        f"{dm}@shuffled",
+        f"{dm}@repeat",
+        "gpt-5.4-none@reversed",
+        "gpt-5.4-none@shuffled",
+    ]
+
+
+def presets(decision_model: str | None = None) -> dict[str, list[str]]:
+    main, bias = main_systems(decision_model), bias_systems(decision_model)
+    return {"main": main, "bias": bias, "all": main + bias}
+
+
+def is_decision_system(name: str) -> bool:
+    """True for the decision models and their variants (as opposed to the generative LLMs)."""
+    return name.partition("@")[0].removesuffix("-perm") in DECISION_MODELS
 
 
 def build_system(name: str, settings: Settings | None = None) -> Classifier:
     settings = settings or get_settings()
     base, _, order = name.partition("@")
     order = order or "canonical"
-    if order not in ORDERS:
-        raise ValueError(f"Unknown option order {order!r} in {name!r}: use one of {ORDERS}")
-    jev_args = (settings.typesafe_api_key.get_secret_value(), settings.jev_model)
-    if base == "jev":
-        return JevClassifier(*jev_args, order=order, base_url=settings.typesafe_base_url)
-    if base == "jev-perm":
-        if order != "canonical":
-            raise ValueError("jev-perm already averages over option orders: no @order suffix")
-        return JevPermutationClassifier(*jev_args, base_url=settings.typesafe_base_url)
+    if order not in VARIANTS:
+        raise ValueError(f"Unknown option order {order!r} in {name!r}: use one of {VARIANTS}")
+    family, perm = base.removesuffix("-perm"), base.endswith("-perm")
+    if family == "msdecision":
+        return MSDecisionClassifier(
+            settings.ms_decision_endpoint,
+            settings.ms_decision_api_key.get_secret_value(),
+            settings.ms_decision_deployment,
+            order=order,
+            perm=perm,
+        )
+    if family == "jev":
+        return JevClassifier(
+            settings.typesafe_api_key.get_secret_value(),
+            settings.jev_model,
+            order=order,
+            base_url=settings.typesafe_base_url,
+            perm=perm,
+        )
     deployment, _, effort = base.rpartition("-")
     if deployment and effort in REASONING_EFFORTS:
         return FoundryLLMClassifier(settings, reasoning_effort=effort, deployment=deployment, order=order)
     raise ValueError(
-        f"Unknown system {name!r}: use 'jev', 'jev-perm' or '<deployment>-<effort>' "
-        "(e.g. gpt-5.4-mini-none), optionally with '@reversed' or '@shuffled'"
+        f"Unknown system {name!r}: use 'msdecision', 'jev' (optionally '-perm') or "
+        "'<deployment>-<effort>' (e.g. gpt-5.4-mini-none), optionally with '@reversed', '@shuffled' "
+        "or '@repeat'"
     )
 
 
-def parse_systems(spec: str) -> list[str]:
+def parse_systems(spec: str, decision_model: str | None = None) -> list[str]:
     """Comma separated system names and/or presets (`main`, `bias`, `all`), duplicates removed."""
+    table = presets(decision_model)
     names: list[str] = []
     for item in (s.strip() for s in spec.split(",")):
         if item:
-            names.extend(PRESETS.get(item, [item]))
+            names.extend(table.get(item, [item]))
     return list(dict.fromkeys(names))
 
 
 __all__ = [
-    "BIAS_SYSTEMS",
     "DEFAULT_SYSTEMS",
-    "MAIN_SYSTEMS",
-    "PRESETS",
+    "LLM_SYSTEMS",
     "Classifier",
     "Prediction",
+    "bias_systems",
     "build_system",
+    "is_decision_system",
+    "main_systems",
     "parse_systems",
+    "presets",
 ]

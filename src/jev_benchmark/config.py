@@ -17,6 +17,15 @@ RESULTS_DIR = PROJECT_ROOT / "results"
 REPORTS_DIR = PROJECT_ROOT / "reports"
 
 
+# Decision models ("System One" style: typed questions in, probabilities out) the benchmark can use.
+# The analyses (presets, demo defaults) use DEFAULT_DECISION_MODEL unless DECISION_MODEL is set in .env
+# or --decision-model is passed on the command line. Results of the two models are never mixed: each
+# has its own system names (jev..., msdecision...).
+DECISION_MODELS = ("msdecision", "jev")
+DEFAULT_DECISION_MODEL = "msdecision"
+DECISION_MODEL_LABELS = {"msdecision": "Microsoft-Decision-1", "jev": "Jev (TypeSafe)"}
+
+
 class Settings(BaseSettings):
     """Endpoints and secrets, read from environment variables or from `.env`."""
 
@@ -29,11 +38,27 @@ class Settings(BaseSettings):
     azure_openai_api_version: str = "2025-04-01-preview"
     azure_openai_deployment: str = "gpt-5.4"
 
+    decision_model: str = DEFAULT_DECISION_MODEL
+
+    # Microsoft-Decision-1 on Foundry: resource endpoint (the portal may show it with a "/models"
+    # suffix, which is stripped), key from the deployment page, deployment name.
+    ms_decision_endpoint: str = ""
+    ms_decision_api_key: SecretStr = SecretStr("")
+    ms_decision_deployment: str = "Microsoft-Decision-1"
+
     typesafe_api_key: SecretStr = SecretStr("")
     jev_model: str = "jev-1.14.0"
     # Optional: route Jev through a compatible gateway, e.g. OpenRouter "https://openrouter.ai/api"
     # (then TYPESAFE_API_KEY is the gateway key and JEV_MODEL e.g. "jev-1.13").
     typesafe_base_url: str | None = None
+
+
+def resolve_decision_model(name: str | None = None) -> str:
+    """CLI value, else DECISION_MODEL from .env, else DEFAULT_DECISION_MODEL."""
+    model = (name or get_settings().decision_model or DEFAULT_DECISION_MODEL).strip().lower()
+    if model not in DECISION_MODELS:
+        raise ValueError(f"Unknown decision model {model!r}: use one of {DECISION_MODELS}")
+    return model
 
 
 @lru_cache(maxsize=1)
@@ -64,6 +89,15 @@ JEV_PRICING = Pricing(
     output=0.0,
     source="https://docs.typesafe.ai/models.md (accessed 2026-11-06): $42 per billion input tokens, "
     "output tokens free",
+)
+
+MS_DECISION_PRICING = Pricing(
+    input=0.042,
+    cached_input=0.042,
+    output=0.0,
+    source="https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/"
+    "introducing-microsoft-decision-1-in-microsoft-foundry-for-decision-and-classific/4562742 "
+    "(accessed 2026-11-30, US/EU Data Zone): $0.042/M input tokens, output tokens free",
 )
 
 GPT54_PRICING = Pricing(

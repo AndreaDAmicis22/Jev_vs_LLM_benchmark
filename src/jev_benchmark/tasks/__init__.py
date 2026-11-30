@@ -6,7 +6,7 @@ from collections.abc import Callable
 from types import ModuleType
 
 from jev_benchmark.tasks import intent_routing, intent_routing_it, output_quality, workflow_next_step
-from jev_benchmark.tasks.base import ORDERS, Example, Task, TaskKind
+from jev_benchmark.tasks.base import ORDERS, VARIANTS, Example, Task, TaskKind
 
 _MODULES: dict[str, ModuleType] = {
     m.TASK.name: m for m in (intent_routing, workflow_next_step, output_quality, intent_routing_it)
@@ -44,6 +44,7 @@ __all__ = [
     "BENCHMARK_SIZE",
     "ORDERS",
     "TASKS",
+    "VARIANTS",
     "Example",
     "Task",
     "TaskKind",

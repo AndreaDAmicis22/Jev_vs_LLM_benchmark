@@ -48,7 +48,11 @@ async def _attempts(system: Classifier, task: Task, example: Example, max_attemp
             return pred
         except Exception as exc:  # noqa: BLE001 - every failure must be recorded, not raised
             if attempt < max_attempts and system.is_retryable(exc):
-                await asyncio.sleep(min(30.0, 2 ** (attempt - 1)) + random.random())
+                backoff = min(30.0, 2 ** (attempt - 1)) + random.random()
+                # Rate-limited deployments (e.g. Microsoft-Decision-1: 1 request and 1,000 tokens per
+                # minute per capacity unit) tell how long to wait: honour it, capped at 2 minutes.
+                hint = getattr(system, "retry_after", lambda _exc: None)(exc)
+                await asyncio.sleep(min(120.0, max(backoff, hint or 0.0)))
                 continue
             return Prediction(
                 task=task.name,
@@ -68,7 +72,7 @@ async def run_task(
     examples: list[Example],
     out_path: Path,
     concurrency: int = 8,
-    max_attempts: int = 5,
+    max_attempts: int = 8,
     warmup: bool = True,
     on_progress: Callable[[Prediction], None] | None = None,
 ) -> list[Prediction]:

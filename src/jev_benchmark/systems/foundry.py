@@ -18,7 +18,7 @@ from openai import AsyncAzureOpenAI
 
 from jev_benchmark.config import Settings, llm_pricing
 from jev_benchmark.systems.base import Prediction
-from jev_benchmark.tasks.base import ORDERS, Example, Task, TaskKind, render_state_text
+from jev_benchmark.tasks.base import VARIANTS, Example, Task, TaskKind, render_state_text
 
 TOP_LOGPROBS = 10
 REASONING_EFFORTS = ("none", "low", "medium", "high", "xhigh")
@@ -72,8 +72,8 @@ class FoundryLLMClassifier:
     ) -> None:
         if reasoning_effort not in REASONING_EFFORTS:
             raise ValueError(f"reasoning_effort must be one of {REASONING_EFFORTS}")
-        if order not in ORDERS:
-            raise ValueError(f"Unknown option order {order!r}: use one of {ORDERS}")
+        if order not in VARIANTS:
+            raise ValueError(f"Unknown option order {order!r}: use one of {VARIANTS}")
         if not settings.azure_openai_endpoint or not settings.azure_openai_api_key.get_secret_value():
             raise RuntimeError("AZURE_OPENAI_ENDPOINT / AZURE_OPENAI_API_KEY are not set in .env")
         self.deployment = deployment or settings.azure_openai_deployment

@@ -32,6 +32,10 @@ T = TypeVar("T")
 # Option orders. "shuffled" is a different permutation for every example, drawn from SHUFFLE_SEED and
 # the example id: reproducible, and it decouples the position of an option from its identity.
 ORDERS = ("canonical", "reversed", "shuffled")
+# Run variants of the position-bias study: the three orders plus "repeat", a second independent run
+# with the canonical order. Answers that change between two identical calls are noise, not position
+# bias (Microsoft documents that ~2% of Decision-1 verdicts change on a rerun of the same call).
+VARIANTS = (*ORDERS, "repeat")
 SHUFFLE_SEED = 20261113
 
 
@@ -71,8 +75,8 @@ class Task:
             names.reverse()
         elif order == "shuffled":
             random.Random(f"{SHUFFLE_SEED}:{example_id}").shuffle(names)
-        elif order != "canonical":
-            raise ValueError(f"Unknown option order {order!r}: use one of {ORDERS}")
+        elif order not in ("canonical", "repeat"):  # "repeat" = canonical order, independent run
+            raise ValueError(f"Unknown option order {order!r}: use one of {VARIANTS}")
         return {name: self.labels[name] for name in names}
 
     @property
