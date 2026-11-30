@@ -99,9 +99,7 @@ Elementi aggiuntivi che pesano sulla scelta, oltre ai numeri:
 per scenario:*
 
 ```bash
-poetry run jevbench estimate --ms-capacity 50   # costo e tempo previsti, offline
-poetry run jevbench check --systems all    # una richiesta per sistema
-poetry run jevbench run --systems main     # Decision-1, Decision-1 perm, GPT-5.4 mini + esempi nuovi di GPT-5.4
-poetry run jevbench run --systems bias     # varianti di ordine e run ripetuto per il bias di posizione
-poetry run jevbench report
+poetry run jevbench estimate --ms-capacity 250  # costo e tempo previsti, offline
+poetry run jevbench benchmark --limit 5         # giro di prova
+poetry run jevbench benchmark                   # check -> main -> bias -> report
 ```

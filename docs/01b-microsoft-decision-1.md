@@ -58,11 +58,17 @@ Documentati: `model`, l'oggetto `answers` con le risposte indicizzate per id del
 `answers.<id>.type` e `answers.<id>.choice` per le Choice, `answers.<id>.noul` per le Noul, e la
 presenza dell'uso dei token.
 
-**Da verificare:** i nomi esatti dei campi della distribuzione (`probabilities`), della confidenza
-e dell'uso dei token (`input_tokens` o `prompt_tokens`). Il client del PoC
-([`systems/msdecision.py`](../src/jev_benchmark/systems/msdecision.py)) accetta i nomi di TypeSafe e le
-alternative più comuni. Se la risposta non contiene una distribuzione o l'uso dei token di input,
-**fallisce in modo esplicito** invece di produrre probabilità o costi inventati.
+Non documentati nel dettaglio: i nomi dei campi della distribuzione, della confidenza e dell'uso dei
+token. Il client del PoC ([`systems/msdecision.py`](../src/jev_benchmark/systems/msdecision.py)) accetta
+i nomi di TypeSafe e le alternative più comuni. **Verificato il 30/11/2026 su una domanda Choice:** il
+deployment del PoC restituisce probabilità e uso dei token nel formato atteso (`jevbench check`
+riuscito, p = 0,993, latenza 693 ms a freddo).
+
+Ogni risposta viene comunque validata: le opzioni devono essere tra quelle inviate, e i livelli di una
+Score vengono ricondotti a `0`…`4` anche se arrivano come numeri decimali o come testo del livello. Se
+una risposta non è riconducibile, la richiesta **fallisce in modo esplicito** invece di produrre
+probabilità, predizioni o costi sbagliati. `jevbench check` prova sia una Choice sia una Score prima di
+un run.
 
 ## Uso nel benchmark
 
@@ -71,13 +77,16 @@ alternative più comuni. Se la risposta non contiene una distribuzione o l'uso d
 DECISION_MODEL=msdecision
 MS_DECISION_ENDPOINT=https://<risorsa>.services.ai.azure.com   # il suffisso /models viene rimosso
 MS_DECISION_API_KEY=<chiave del deployment>
-MS_DECISION_DEPLOYMENT=Microsoft-Decision-1                    # nome in Foundry > Deployments
+MS_DECISION_DEPLOYMENT=Decision-cc-multimodale                 # colonna "Name" in Foundry > Deployments
+MS_DECISION_RPM=250                                            # quota del deployment (Edit > rate limits)
+MS_DECISION_TPM=250000
 ```
 
 ```bash
-poetry run jevbench check --systems msdecision      # 1 richiesta: rotta, chiave, deployment, campi
-poetry run jevbench estimate --ms-capacity 50        # costo e tempo minimo per la capacità del deployment
-poetry run jevbench run --systems main --concurrency 4
+poetry run jevbench check --systems msdecision       # prove Choice e Score: rotta, chiave, deployment, formati
+poetry run jevbench estimate --ms-capacity 250        # costo e tempo minimo per la capacità del deployment
+poetry run jevbench benchmark --limit 5               # giro di prova completo su pochi esempi
+poetry run jevbench benchmark                         # run completo
 ```
 
 Sistemi disponibili: `msdecision`, `msdecision-perm` (media su 3 ordini nella stessa richiesta) e le
@@ -93,12 +102,18 @@ assegnata al deployment, non dal codice. Per le circa 8.000 richieste della v2 d
 |---|---|
 | 10 unità | ~24 ore |
 | 50 unità | ~4,8 ore |
-| 300 unità | ~48 minuti |
+| **250 unità (deployment del PoC: 250.000 token e 250 richieste al minuto)** | **~57 minuti** |
 
-Il runner ritenta i `429` rispettando l'header `retry-after` del server, quindi un run lento non va
-perso. Conviene comunque aumentare la quota del deployment per la durata del benchmark e ridurre
-`--concurrency`. In produzione lo stesso calcolo dimensiona la capacità necessaria per il volume di
-decisioni previsto.
+**Come il PoC evita i 429.** Le richieste vengono cadenzate lato client
+([`ratelimit.py`](../src/jev_benchmark/ratelimit.py)) con una finestra mobile di 60 secondi, tenendosi
+all'85% della quota dichiarata in `MS_DECISION_RPM` / `MS_DECISION_TPM`:
+- i token di ogni richiesta sono stimati per eccesso (circa 3 caratteri per token) e poi corretti con
+  quelli effettivamente fatturati;
+- l'attesa del limitatore avviene prima che parta il cronometro, quindi non sporca la latenza misurata;
+- la concorrenza di default per Decision-1 è 3 richieste parallele;
+- se un 429 arriva comunque, il runner lo ritenta rispettando l'header `retry-after` del server.
+
+In produzione lo stesso calcolo dimensiona la capacità necessaria per il volume di decisioni previsto.
 
 ## Limiti e avvertenze
 

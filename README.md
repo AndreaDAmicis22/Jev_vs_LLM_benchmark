@@ -76,7 +76,8 @@ cp .env.example .env             # poi inserisci i segreti
 | `DECISION_MODEL` | `msdecision` (default) o `jev` |
 | `MS_DECISION_ENDPOINT` | endpoint della risorsa Foundry di Microsoft-Decision-1, es. `https://<risorsa>.services.ai.azure.com` (il suffisso `/models` mostrato dal portale viene rimosso) |
 | `MS_DECISION_API_KEY` | chiave dalla pagina del deployment |
-| `MS_DECISION_DEPLOYMENT` | nome del deployment, es. `Microsoft-Decision-1` |
+| `MS_DECISION_DEPLOYMENT` | nome del deployment (colonna *Name* in Foundry, es. `Decision-cc-multimodale`) |
+| `MS_DECISION_RPM`, `MS_DECISION_TPM` | quota del deployment (richieste e token al minuto) usata per cadenzare le richieste |
 | `TYPESAFE_API_KEY` | opzionale, chiave Jev da [console.typesafe.ai/keys](https://console.typesafe.ai/keys) |
 | `JEV_MODEL` | versione pinnata di Jev, es. `jev-1.14.0` |
 | `TYPESAFE_BASE_URL` | opzionale, gateway compatibile per Jev (es. OpenRouter `https://openrouter.ai/api`) |
@@ -85,10 +86,20 @@ cp .env.example .env             # poi inserisci i segreti
 
 ## Uso
 
+**Benchmark completo in un comando** (check → sistemi principali → bias di posizione → report; si
+ferma senza spendere nulla se il check fallisce, ed è riprendibile):
+
+```bash
+poetry run jevbench benchmark --limit 5         # giro di prova su 5 esempi per scenario (riutilizzati dopo)
+poetry run jevbench benchmark                   # run completo
+```
+
+Comandi singoli:
+
 ```bash
 poetry run jevbench tasks                       # elenca gli scenari
 poetry run jevbench estimate --ms-capacity 50   # stima token, costi e tempi OFFLINE (nessuna chiamata)
-poetry run jevbench check --systems all         # UNA richiesta per sistema: credenziali, deployment, logprobs
+poetry run jevbench check --systems all         # prova Choice + Score per sistema: credenziali, deployment, formati
 poetry run jevbench run --systems main          # confronto principale (riprende dagli esempi mancanti)
 poetry run jevbench run --systems bias          # varianti di ordine e ripetizione per il bias di posizione
 poetry run jevbench run --systems main --decision-model jev   # stesse analisi con Jev
@@ -105,9 +116,14 @@ Preset di sistemi, calcolati sul modello di decisione scelto:
 - `all`.
 
 Gli scenari si scelgono con `--tasks all`, `choice` o un elenco di nomi. Le varianti di ordine e `-perm`
-saltano automaticamente S3, che è una scala ordinale. Con un deployment di Decision-1 a capacità
-bassa conviene una `--concurrency` ridotta: i 429 vengono ritentati rispettando il `retry-after` del
-server.
+saltano automaticamente S3, che è una scala ordinale.
+
+**Concorrenza e quote.** La concorrenza è scelta per sistema (3 richieste parallele per
+Microsoft-Decision-1, 8 per gli altri; `--concurrency` la forza per tutti). Le richieste a Decision-1
+sono **cadenzate lato client** sotto l'85% della quota del deployment (`MS_DECISION_RPM`,
+`MS_DECISION_TPM` in `.env`, oggi 250 richieste e 250.000 token al minuto), così il run non accumula
+errori 429. Se un 429 capita comunque, viene ritentato rispettando il `retry-after` del server. Non
+lanciare due run di Decision-1 in parallelo: la quota è condivisa.
 
 ### Demo
 

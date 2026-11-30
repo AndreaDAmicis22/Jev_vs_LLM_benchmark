@@ -247,8 +247,11 @@ misurati, quindi leggermente prudente.
 poetry install --with demo,dev        # crea ./.venv
 cp .env.example .env                  # e compila i segreti
 poetry run jevbench prepare           # (opzionale) rigenera data/benchmark/ dai dataset pubblici
-poetry run jevbench estimate --ms-capacity 50   # costo e tempo previsti, offline
-poetry run jevbench check --systems all   # UNA richiesta per sistema (~$0,01): credenziali, deployment, campi
+poetry run jevbench estimate --ms-capacity 250  # costo e tempo previsti, offline
+poetry run jevbench benchmark --limit 5         # giro di prova completo su pochi esempi
+poetry run jevbench benchmark                   # check -> main -> bias -> report (riprendibile)
+# equivalente passo per passo:
+poetry run jevbench check --systems all   # prove Choice e Score per sistema: credenziali, deployment, formati
 poetry run jevbench run --systems main    # confronto principale (riprende da dove si era interrotto)
 poetry run jevbench run --systems bias    # bias di posizione: @reversed / @shuffled / @repeat
 poetry run jevbench report --run-id main
