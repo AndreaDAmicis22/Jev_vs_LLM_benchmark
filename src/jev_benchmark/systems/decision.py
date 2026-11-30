@@ -23,7 +23,7 @@ Variants (same for both models, only the transport differs):
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from statistics import fmean
 
 from jev_benchmark.config import Pricing
@@ -59,6 +59,34 @@ class DecisionAnswer:
     choice: str | None = None
     confidence: float | None = None
     score: float | None = None
+
+
+def normalize_answer(task: Task, answer: DecisionAnswer) -> DecisionAnswer:
+    """Check that an answer refers to the task's options; map ordinal keys to "0".."K-1".
+
+    A wrong key format would otherwise turn into silently wrong predictions, so anything that cannot
+    be mapped raises: the runner records the error and `jevbench check` shows it before a long run.
+    """
+    if task.kind is TaskKind.CHOICE:
+        probabilities = {k: v for k, v in answer.probabilities.items() if k in task.labels}
+        if not probabilities:
+            raise ValueError(f"probabilities keyed by unknown options: {list(answer.probabilities)[:5]}")
+        if answer.choice is not None and answer.choice not in task.labels:
+            raise ValueError(f"answer {answer.choice!r} is not an option of {task.name}")
+        return replace(answer, probabilities=probabilities)
+    by_text = {desc: str(i) for i, desc in enumerate(task.labels.values())}
+    probabilities: dict[str, float] = {}
+    for key, p in answer.probabilities.items():
+        level = key if key in task.labels else by_text.get(key)
+        if level is None:
+            try:
+                level = str(int(float(key)))
+            except ValueError:
+                level = None
+        if level not in task.labels:
+            raise ValueError(f"score level {key!r} is not one of {task.label_names}")
+        probabilities[level] = probabilities.get(level, 0.0) + p
+    return replace(answer, probabilities=probabilities)
 
 
 @dataclass
@@ -127,7 +155,7 @@ class DecisionClassifier:
             return await self._classify_perm(task, example)
         labels = task.ordered_labels(self.order, example.id)
         response = await self._send(example, {QUESTION_ID: question_payload(task, labels)})
-        answer = response.answers[QUESTION_ID]
+        answer = normalize_answer(task, response.answers[QUESTION_ID])
         probabilities = answer.probabilities
         if task.kind is TaskKind.CHOICE:
             pred = answer.choice or max(probabilities, key=probabilities.__getitem__)
@@ -156,7 +184,7 @@ class DecisionClassifier:
             for qid, order in zip(ids, PERM_ORDERS, strict=True)
         }
         response = await self._send(example, questions)
-        answers = [response.answers[qid] for qid in ids]
+        answers = [normalize_answer(task, response.answers[qid]) for qid in ids]
         per_order = [a.probabilities for a in answers]
         averaged = {label: fmean(p.get(label, 0.0) for p in per_order) for label in task.label_names}
         pred = max(task.label_names, key=averaged.__getitem__)  # ties -> canonical order

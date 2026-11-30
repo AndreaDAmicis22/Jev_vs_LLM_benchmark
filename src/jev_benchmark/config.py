@@ -45,6 +45,10 @@ class Settings(BaseSettings):
     ms_decision_endpoint: str = ""
     ms_decision_api_key: SecretStr = SecretStr("")
     ms_decision_deployment: str = "Microsoft-Decision-1"
+    # Deployment quota (Foundry > deployment > Edit: rate limits). When set, requests are paced on the
+    # client so the run stays under the quota instead of collecting 429 responses.
+    ms_decision_rpm: int | None = None
+    ms_decision_tpm: int | None = None
 
     typesafe_api_key: SecretStr = SecretStr("")
     jev_model: str = "jev-1.14.0"

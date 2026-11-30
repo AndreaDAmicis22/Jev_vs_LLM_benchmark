@@ -23,6 +23,7 @@ import time
 import httpx
 
 from jev_benchmark.config import MS_DECISION_PRICING
+from jev_benchmark.ratelimit import RateLimiter
 from jev_benchmark.systems.decision import (
     RETRYABLE_STATUS,
     DecisionAnswer,
@@ -41,6 +42,11 @@ class DecisionAPIError(Exception):
         self.status = status
         self.body = body
         self.retry_after = retry_after
+
+
+def estimate_tokens(body: dict) -> int:
+    """Conservative token estimate of a request for the rate limiter (~3 characters per token)."""
+    return len(json.dumps(body, ensure_ascii=False)) // 3 + 50
 
 
 def decision_url(endpoint: str) -> str:
@@ -120,12 +126,16 @@ class MSDecisionClassifier(DecisionClassifier):
         perm: bool = False,
         timeout: float = 60.0,
         transport: httpx.AsyncBaseTransport | None = None,
+        requests_per_minute: int | None = None,
+        tokens_per_minute: int | None = None,
     ) -> None:
         if not endpoint or not api_key:
             raise RuntimeError("MS_DECISION_ENDPOINT / MS_DECISION_API_KEY are not set in .env")
         super().__init__(order=order, perm=perm)
         self.url = decision_url(endpoint)
         self.deployment = deployment
+        # Pace requests under the deployment quota (85% of it) instead of collecting 429 responses.
+        self.limiter = RateLimiter(requests_per_minute, tokens_per_minute)
         self._client = httpx.AsyncClient(
             timeout=timeout,
             transport=transport,
@@ -138,6 +148,10 @@ class MSDecisionClassifier(DecisionClassifier):
             "provider": "Microsoft Foundry",
             "url": self.url,
             "deployment": self.deployment,
+            "client_rate_limit": {
+                "requests_per_minute": self.limiter.rpm,
+                "tokens_per_minute": self.limiter.tpm,
+            },
         }
 
     def is_retryable(self, exc: BaseException) -> bool:
@@ -150,6 +164,8 @@ class MSDecisionClassifier(DecisionClassifier):
 
     async def _send(self, example: Example, questions: dict[str, dict]) -> DecisionResponse:
         body = {"model": self.deployment, "state": example.state, "questions": questions}
+        # Waiting for the limiter happens before the timer starts: latency measures the call only.
+        slot = await self.limiter.acquire(estimate_tokens(body))
         start = time.perf_counter()
         response = await self._client.post(self.url, json=body)
         latency_ms = (time.perf_counter() - start) * 1000
@@ -161,6 +177,7 @@ class MSDecisionClassifier(DecisionClassifier):
         if missing:
             raise ValueError(f"answers missing for {sorted(missing)}: {json.dumps(data)[:300]}")
         input_tokens, output_tokens = parse_usage(data)
+        self.limiter.settle(slot, input_tokens + output_tokens)
         server = response.headers.get("x-envoy-upstream-service-time")
         return DecisionResponse(
             answers=answers,

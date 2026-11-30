@@ -69,11 +69,11 @@ def load_frame(run_id: str, task: Task, system: str) -> pd.DataFrame | None:
 
 
 def bootstrap_ci(
-    n: int, statistic: Callable[[np.ndarray], float], n_boot: int = N_BOOT, seed: int = 0
+    n: int, statistic: Callable[[np.ndarray], float], n_boot: int | None = None, seed: int = 0
 ) -> tuple[float, float]:
     """95% percentile bootstrap CI of `statistic(indices)` resampling the n examples."""
     rng = np.random.default_rng(seed)
-    values = [statistic(rng.integers(0, n, n)) for _ in range(n_boot)]
+    values = [statistic(rng.integers(0, n, n)) for _ in range(n_boot or N_BOOT)]
     lo, hi = np.nanpercentile(values, [2.5, 97.5])
     return float(lo), float(hi)
 

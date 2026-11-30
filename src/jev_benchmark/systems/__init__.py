@@ -46,6 +46,16 @@ def presets(decision_model: str | None = None) -> dict[str, list[str]]:
     return {"main": main, "bias": bias, "all": main + bias}
 
 
+def default_concurrency(name: str) -> int:
+    """Parallel requests per system when --concurrency is not given.
+
+    Microsoft-Decision-1 answers in about half a second and its deployment has a fixed per-minute
+    quota: few parallel requests plus the client-side limiter keep it below the quota. The LLMs (and
+    Jev) take longer per request and have generous quotas.
+    """
+    return 3 if name.partition("@")[0].removesuffix("-perm") == "msdecision" else 8
+
+
 def is_decision_system(name: str) -> bool:
     """True for the decision models and their variants (as opposed to the generative LLMs)."""
     return name.partition("@")[0].removesuffix("-perm") in DECISION_MODELS
@@ -65,6 +75,8 @@ def build_system(name: str, settings: Settings | None = None) -> Classifier:
             settings.ms_decision_deployment,
             order=order,
             perm=perm,
+            requests_per_minute=settings.ms_decision_rpm,
+            tokens_per_minute=settings.ms_decision_tpm,
         )
     if family == "jev":
         return JevClassifier(
@@ -101,6 +113,7 @@ __all__ = [
     "Prediction",
     "bias_systems",
     "build_system",
+    "default_concurrency",
     "is_decision_system",
     "main_systems",
     "parse_systems",
