@@ -90,6 +90,111 @@
       "limit": null,
       "concurrency": null,
       "decision_model": "msdecision"
+    },
+    {
+      "started_at": "2026-12-02T16:22:41+00:00",
+      "git_commit": "9adc03c",
+      "python": "3.13.14",
+      "host": "Windows-11-10.0.26300-SP0",
+      "tasks": {
+        "meter_reading_dispute": {
+          "dataset": "Sintetico: 40 reclami scritti a mano sul modello di un agente reale di gestione dei reclami (nessun dato reale)",
+          "n_labels": 2
+        },
+        "complaint_urgency": {
+          "dataset": "Sintetico: 40 reclami scritti a mano, 10 per livello, sul modello della gestione dei reclami di un distributore gas (nessun dato reale)",
+          "n_labels": 4
+        }
+      },
+      "systems": {
+        "msdecision": {
+          "model_family": "Microsoft-Decision-1 (Microsoft Foundry)",
+          "option_order": "canonical",
+          "pricing": {
+            "input": 0.042,
+            "cached_input": 0.042,
+            "output": 0.0,
+            "source": "https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/introducing-microsoft-decision-1-in-microsoft-foundry-for-decision-and-classific/4562742 (accessed 2026-11-30, US/EU Data Zone): $0.042/M input tokens, output tokens free"
+          },
+          "provider": "Microsoft Foundry",
+          "url": "https://foundry-cc-multimodale.services.ai.azure.com/providers/microsoft/v1/systemone",
+          "deployment": "Decision-cc-multimodale",
+          "client_rate_limit": {
+            "requests_per_minute": 212,
+            "tokens_per_minute": 212500
+          },
+          "concurrency": 3
+        },
+        "msdecision-perm": {
+          "model_family": "Microsoft-Decision-1 (Microsoft Foundry)",
+          "option_order": "average of canonical, reversed, shuffled",
+          "pricing": {
+            "input": 0.042,
+            "cached_input": 0.042,
+            "output": 0.0,
+            "source": "https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/introducing-microsoft-decision-1-in-microsoft-foundry-for-decision-and-classific/4562742 (accessed 2026-11-30, US/EU Data Zone): $0.042/M input tokens, output tokens free"
+          },
+          "provider": "Microsoft Foundry",
+          "url": "https://foundry-cc-multimodale.services.ai.azure.com/providers/microsoft/v1/systemone",
+          "deployment": "Decision-cc-multimodale",
+          "client_rate_limit": {
+            "requests_per_minute": 212,
+            "tokens_per_minute": 212500
+          },
+          "concurrency": 3
+        },
+        "gpt-5.4-none": {
+          "provider": "Microsoft Foundry (Azure OpenAI Responses API)",
+          "deployment": "gpt-5.4",
+          "api_version": "2025-04-01-preview",
+          "reasoning_effort": "none",
+          "option_order": "canonical",
+          "logprobs": true,
+          "logprobs_note": null,
+          "pricing": {
+            "input": 2.5,
+            "cached_input": 0.25,
+            "output": 15.0,
+            "source": "https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/introducing-gpt-5-4-in-microsoft-foundry/4499785 (Global Standard): $2.50/M input, $0.25/M cached input, $15.00/M output"
+          },
+          "concurrency": 8
+        },
+        "gpt-5.4-medium": {
+          "provider": "Microsoft Foundry (Azure OpenAI Responses API)",
+          "deployment": "gpt-5.4",
+          "api_version": "2025-04-01-preview",
+          "reasoning_effort": "medium",
+          "option_order": "canonical",
+          "logprobs": false,
+          "logprobs_note": null,
+          "pricing": {
+            "input": 2.5,
+            "cached_input": 0.25,
+            "output": 15.0,
+            "source": "https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/introducing-gpt-5-4-in-microsoft-foundry/4499785 (Global Standard): $2.50/M input, $0.25/M cached input, $15.00/M output"
+          },
+          "concurrency": 8
+        },
+        "gpt-5.4-mini-none": {
+          "provider": "Microsoft Foundry (Azure OpenAI Responses API)",
+          "deployment": "gpt-5.4-mini",
+          "api_version": "2025-04-01-preview",
+          "reasoning_effort": "none",
+          "option_order": "canonical",
+          "logprobs": true,
+          "logprobs_note": null,
+          "pricing": {
+            "input": 0.75,
+            "cached_input": 0.075,
+            "output": 4.5,
+            "source": "https://www.azurespeed.com/AzureAiModelPricing/Models/openai-gpt-5-4-mini (accessed 2026-11-13, Global Standard): $0.75/M input, $0.075/M cached input, $4.50/M output"
+          },
+          "concurrency": 8
+        }
+      },
+      "limit": null,
+      "concurrency": null,
+      "decision_model": "msdecision"
     }
   ]
 }

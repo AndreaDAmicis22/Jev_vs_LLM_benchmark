@@ -9,7 +9,10 @@ sistema "sa di sapere".
 
 ## Scenari e dataset
 
-Quattro scenari, tutti riconducibili a una scelta tra opzioni, su dataset pubblici con etichette umane.
+Cinque scenari, tutti riconducibili a una scelta tra opzioni, su dataset pubblici con etichette umane.
+Insieme coprono le tre primitive dei modelli di decisione: `Choice` (S1, S2, S4), `Score` (S3) e la
+domanda sì/no `Noul` (S5). S1-S4 sono il benchmark v2 del 30 novembre; S5 è stato aggiunto il 2
+dicembre con la stessa dimensione e gli stessi criteri.
 
 | | S1 · Richieste in ingresso | S2 · Passo successivo in un workflow | S3 · Qualità di un output generato | S4 · Richieste in italiano |
 |---|---|---|---|---|
@@ -68,32 +71,58 @@ Scelte specifiche:
   generico del customer service; a differenza di S1 lo scenario misura insieme due effetti, input
   italiano e istruzioni italiane, come in un deployment reale.
 
-### S5 · Decisioni di un distributore gas (suite `gas`, dati sintetici)
+### S5 · Verifica sì/no della risposta di un assistente (HaluEval QA)
 
-Tre decisioni prese dal codice di progetti reali di un distributore gas e riscritte come domande
-Choice, per provare il metodo su testi italiani di dominio. Si eseguono a parte
-(`jevbench run --tasks gas --run-id gas`), quindi il benchmark principale e il suo report non cambiano.
+| | S5 · Verifica di una risposta |
+|---|---|
+| Dataset | HaluEval QA (Li et al., EMNLP 2023; domande HotpotQA con i passaggi Wikipedia di supporto), licenza MIT |
+| Input (`state`) | conoscenza di riferimento (1-2 passaggi), domanda dell'utente, risposta dell'assistente |
+| Decisione | **sì/no**: la risposta è corretta secondo la conoscenza? |
+| Lingua | inglese |
+| Gold | ogni domanda di HaluEval ha una risposta giusta e una "allucinata", scritta da ChatGPT per essere plausibile ma sbagliata |
+| Campione | 500 domande distinte, 250 mostrate con la risposta giusta e 250 con quella allucinata (seed 42) |
+| Primitive | `Noul` (Decision-1: `noul`); l'LLM sceglie `yes` o `no` con Structured Outputs |
 
-| | S5a · Smistamento PEC di reclamo | S5b · Triage dei ticket IT | S5c · Contestazione di una lettura |
-|---|---|---|---|
-| Processo di origine | nodo che assegna il servizio a una PEC di reclamo (oggi un LLM con ragionamento esteso) | assistente IT interno che propone ambito e tipo del ticket | primo passo dell'agente che gestisce le contestazioni di lettura |
-| Stato | regole di smistamento, elenco delle società di vendita, mittente, destinatari, oggetto, testo | primo messaggio del dipendente | oggetto e testo del reclamo |
-| Opzioni | 5 servizi (cliente, tramite venditore, fatturazione venditore, calamità naturali, revisione manuale) | 6: ambito (applicativo, postazione, servizi IT) × tipo (malfunzionamento, supporto) | 2: contestazione di lettura / altro tema (la Noul resa come Choice) |
-| Casi | 50, 10 per servizio | 48, 8 per opzione | 40, 20 per opzione |
+È il caso d'uso tipico di una domanda sì/no in produzione: un **guardrail** che controlla la risposta
+di un assistente RAG prima che arrivi all'utente. Il modello di decisione restituisce P(sì); la
+decisione è sì se P(sì) ≥ 0,5 e la sua probabilità, usata per la cascata, è max(P(sì), P(no)).
+
+**Scorciatoia rimossa.** In HaluEval le risposte giuste sono brevi (mediana 2 parole), mentre il 94%
+di quelle allucinate sono frasi intere di almeno 5 parole: la sola lunghezza rivelerebbe la risposta.
+Il campione usa quindi solo le domande in cui **entrambe** le risposte hanno al massimo 4 parole (591
+su 10.000), e a tutte le risposte si toglie il punto finale (chiude il 49% delle risposte allucinate
+brevi e l'1% di quelle giuste). Ogni domanda compare una sola volta, con una sola delle due risposte.
+
+## Scenari di business (suite `business`, dati sintetici)
+
+Quattro decisioni prese dal codice di progetti reali di un distributore gas e riscritte come domande
+ai modelli di decisione, per provare il metodo su testi italiani di dominio. Coprono le stesse tre
+primitive del benchmark pubblico. Si eseguono a parte (`jevbench run --tasks business --run-id
+business`), quindi il benchmark principale e il suo report restano separati.
+
+| | BS1 · Smistamento PEC di reclamo | BS2 · Triage dei ticket IT | BS3 · Contestazione di una lettura | BS4 · Urgenza di un reclamo |
+|---|---|---|---|---|
+| Processo di origine | nodo che assegna il servizio a una PEC di reclamo (oggi un LLM con ragionamento esteso) | assistente IT interno che propone ambito e tipo del ticket | primo passo dell'agente che gestisce le contestazioni di lettura | priorità di un reclamo in arrivo; il livello massimo va al pronto intervento |
+| Stato | regole di smistamento, elenco delle società di vendita, mittente, destinatari, oggetto, testo | primo messaggio del dipendente | oggetto e testo del reclamo | testo del reclamo |
+| Primitive | `Choice`, 5 servizi (cliente, tramite venditore, fatturazione venditore, calamità naturali, revisione manuale) | `Choice`, 6: ambito (applicativo, postazione, servizi IT) × tipo (malfunzionamento, supporto) | `Noul`: sì / no | `Score`, 4 livelli: 0 nessuna urgenza, 1 bassa, 2 alta, 3 emergenza (rischio per la sicurezza) |
+| Casi | 50, 10 per servizio | 48, 8 per opzione | 40, 20 sì e 20 no | 40, 10 per livello |
 
 - **Come sono costruiti.** Casi scritti a mano, brevi, in italiano. Le regole sono una riscrittura
   semplificata di quelle reali, con nomi di servizio generici al posto dei codici interni; società di
   vendita, persone, comuni, indirizzi e numeri sono inventati. Nel repository non c'è nessun dato,
   nome o riferimento del cliente.
-- **Risposta corretta non opinabile.** In S5a l'etichetta discende dalle regole (vale la prima
+- **Risposta corretta non opinabile.** In BS1 l'etichetta discende dalle regole (vale la prima
   soddisfatta); i casi includono le trappole del processo reale: un cliente che scrive alle caselle
   riservate ai venditori, il legale di una società di vendita contro l'avvocato di un cliente,
-  riferimenti normativi che vincono su ogni altra regola. In S5c i casi negativi riprendono le
+  riferimenti normativi che vincono su ogni altra regola. In BS3 i casi negativi riprendono le
   esclusioni del prompt reale (verifica tecnica richiesta, voltura in corso, consumi alti senza una
-  lettura precisa, autoletture citate senza contestarle).
-- **Cosa misura e cosa no.** Pochi casi e puliti: S5 dice se il modello applica regole e
-  tassonomie del dominio in italiano, non quale sarà l'accuratezza sulle PEC reali (testi lunghi,
-  inoltri, allegati, firme). Per quello serve il pilota sui dati storici, dentro il tenant del cliente.
+  lettura precisa, autoletture citate senza contestarle). In BS4 le trappole sono "urgente" o
+  "emergenza" usati per una bolletta, un odore di gas già risolto in passato, un cliente senza gas
+  ma senza rischi (urgente, non emergenza) e un rischio nascosto in un reclamo che parla d'altro.
+- **Cosa misura e cosa no.** Pochi casi e puliti: i BS dicono se il modello applica regole,
+  tassonomie e scale del dominio in italiano, non quale sarà l'accuratezza sulle PEC reali (testi
+  lunghi, inoltri, allegati, firme). Per quello serve il pilota sui dati storici, dentro il tenant del
+  cliente.
 
 ## Parità delle condizioni
 
@@ -135,12 +164,14 @@ lo stesso prompt caching, ed è abbastanza capace da essere un avversario credib
 ### Qualità
 
 - **Accuratezza**: quota di decisioni uguali al gold. Le richieste fallite contano come errori.
-- **Macro-F1** (S1, S2): media non pesata dell'F1 per classe.
+- **Macro-F1** (S1, S2, S4, S5): media non pesata dell'F1 per classe. In S5 le due classi sono
+  bilanciate, quindi accuratezza e macro-F1 quasi coincidono.
 - **S3, ordinale**: accuratezza esatta, accuratezza entro ±1 livello, MAE, **QWK** (*quadratic weighted
   kappa*, la metrica standard di accordo su scale ordinali), Spearman tra il punteggio atteso e il voto
   umano, e accuratezza/F1 del gate ≥ 3. La predizione discreta di Jev è il livello **più probabile**;
   per Spearman si usa il punteggio atteso (media pesata dei livelli). Le metriche diverse
-  dall'accuratezza esatta sono calcolate sulle richieste con risposta.
+  dall'accuratezza esatta sono calcolate sulle richieste con risposta. BS4 usa le stesse metriche: lì
+  il gate ≥ 3 coincide con il riconoscimento delle **emergenze**.
 - **Incertezza statistica**: intervalli di confidenza al 95% con bootstrap percentile (2.000
   ricampionamenti). I confronti appaiati tra sistemi usano il **test di McNemar esatto**. Con 500
   esempi l'IC dell'accuratezza è di circa ±3-4 punti (era ±4-5 con i ~300 esempi della v1).
@@ -275,8 +306,9 @@ misurati, quindi leggermente prudente.
 | Bias di posizione | l'ordine canonico può avvantaggiare o svantaggiare un sistema | misurato con tre ordini più un run ripetuto per il rumore; ordine identico per tutti nel confronto principale |
 | Rate limit di Microsoft-Decision-1 (1 richiesta e 1.000 token/min per unità di capacità) | run lunghi; latenze misurate solo sul tentativo andato a buon fine, ma possibile accodamento lato servizio | aumentare temporaneamente la capacità, ridurre `--concurrency`, 429 ritentati con `retry-after` |
 | Campi della risposta di Decision-1 non tutti documentati | rischio di leggere male probabilità o token | parser che fallisce esplicitamente; verifica con `jevbench check` prima del run |
-| S4: un solo dataset italiano, dominio assistente virtuale | dice poco su testi italiani di dominio (reclami, ticket tecnici) | S5 prova il dominio su casi sintetici; l'accuratezza reale va validata sui dati del cliente |
-| S5: 138 casi sintetici scritti da chi ha costruito il benchmark | casi puliti, accuratezza al tetto per tutti i sistemi; nessuna differenza significativa rilevabile | risultati letti come prova di fattibilità; latenza, costo e confidenza restano confrontabili |
+| S4: un solo dataset italiano, dominio assistente virtuale | dice poco su testi italiani di dominio (reclami, ticket tecnici) | gli scenari di business provano il dominio su casi sintetici; l'accuratezza reale va validata sui dati del cliente |
+| S5: risposte allucinate scritte da ChatGPT, con una scorciatoia nota (lunghezza) | un sistema potrebbe riconoscere lo stile invece di verificare il fatto | solo risposte di massimo 4 parole e senza punto finale; ogni domanda compare una volta sola |
+| Scenari di business: 178 casi sintetici scritti da chi ha costruito il benchmark | casi puliti, accuratezza vicina al tetto; differenze piccole non rilevabili | risultati letti come prova di fattibilità; latenza, costo e confidenza restano confrontabili |
 | Content filter di Azure | 6 coppie S3 (jailbreak) vengono rifiutate da tutti i deployment GPT con errore 400 | escluse e sostituite, così tutti i sistemi sono valutati sugli stessi 500 esempi; il fenomeno è riportato tra i risultati |
 | Prezzi e versioni di novembre 2026 | i rapporti di costo possono cambiare | prezzi parametrizzati in [`config.py`](../src/jev_benchmark/config.py) |
 
@@ -290,7 +322,7 @@ poetry run jevbench estimate --ms-capacity 250  # costo e tempo previsti, offlin
 poetry run jevbench benchmark --limit 5         # giro di prova completo su pochi esempi
 poetry run jevbench benchmark                   # check -> main -> bias -> report (riprendibile)
 # equivalente passo per passo:
-poetry run jevbench check --systems all   # prove Choice e Score per sistema: credenziali, deployment, formati
+poetry run jevbench check --systems all   # prove Choice, sì/no e Score per sistema: credenziali, deployment, formati
 poetry run jevbench run --systems main    # confronto principale (riprende da dove si era interrotto)
 poetry run jevbench run --systems bias    # bias di posizione: @reversed / @shuffled / @repeat
 poetry run jevbench report --run-id main

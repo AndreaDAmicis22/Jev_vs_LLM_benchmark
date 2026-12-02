@@ -1,9 +1,9 @@
 {
-  "run_id": "gas",
-  "generated_at": "2026-12-02T15:16:38+00:00",
+  "run_id": "business",
+  "generated_at": "2026-12-02T16:38:33+00:00",
   "tasks": {
     "gas_pec_routing": {
-      "title": "S5a - Smistamento dei reclami PEC di un distributore gas",
+      "title": "BS1 - Smistamento dei reclami PEC di un distributore gas",
       "kind": "choice",
       "dataset": "Sintetico: 50 PEC scritte a mano sul modello di un processo reale di un distributore gas (regole semplificate e anonimizzate, nessun dato reale)",
       "systems": {
@@ -1600,7 +1600,7 @@
       }
     },
     "it_ticket_triage": {
-      "title": "S5b - Triage dei ticket del service desk IT",
+      "title": "BS2 - Triage dei ticket del service desk IT",
       "kind": "choice",
       "dataset": "Sintetico: 48 messaggi scritti a mano sul modello dell'assistente IT interno di una utility (nessun dato reale)",
       "systems": {
@@ -3119,8 +3119,8 @@
       }
     },
     "meter_reading_dispute": {
-      "title": "S5c - Il reclamo contesta una lettura del contatore?",
-      "kind": "choice",
+      "title": "BS3 - Il reclamo contesta una lettura del contatore?",
+      "kind": "binary",
       "dataset": "Sintetico: 40 reclami scritti a mano sul modello di un agente reale di gestione dei reclami (nessun dato reale)",
       "systems": {
         "msdecision": {
@@ -3143,31 +3143,31 @@
             ]
           },
           "latency": {
-            "mean_ms": 187.31395249196794,
-            "p50_ms": 176.29174992907792,
-            "p90_ms": 224.5735899778083,
-            "p95_ms": 244.83628998277706,
-            "p99_ms": 259.02170505956747,
+            "mean_ms": 184.1760000155773,
+            "p50_ms": 172.25399997550994,
+            "p90_ms": 223.88382002245635,
+            "p95_ms": 234.99100994085873,
+            "p99_ms": 304.3201140698511,
             "server_p50_ms": null
           },
           "cost": {
-            "usd_per_1k": 0.0090027,
-            "usd_total": 0.00036010800000000004,
-            "input_tokens_mean": 214.35,
+            "usd_per_1k": 0.0085827,
+            "usd_total": 0.000343308,
+            "input_tokens_mean": 204.35,
             "cached_share": 0.0,
             "output_tokens_mean": 1.0,
             "reasoning_tokens_mean": 0.0
           },
           "calibration": {
-            "ece": 0.0003033678515309557,
-            "brier": 2.688894376020342e-07,
+            "ece": 0.0006128003863293818,
+            "brier": 1.259163249662422e-06,
             "auroc_correct": null,
             "share_p_ge_099": 1.0,
             "reliability": [
               {
                 "bin": 9,
                 "n": 40,
-                "confidence": 0.999696632148469,
+                "confidence": 0.9993871996136706,
                 "accuracy": 1.0
               }
             ]
@@ -3193,31 +3193,31 @@
             ]
           },
           "latency": {
-            "mean_ms": 1571.5987175062764,
-            "p50_ms": 1200.1998499617912,
-            "p90_ms": 2282.2619500570004,
-            "p95_ms": 2725.1456100027895,
-            "p99_ms": 6729.959524010774,
+            "mean_ms": 1315.0525449920679,
+            "p50_ms": 1060.418849985581,
+            "p90_ms": 1583.1397099304015,
+            "p95_ms": 1922.4152350623544,
+            "p99_ms": 5209.886236983583,
             "server_p50_ms": null
           },
           "cost": {
-            "usd_per_1k": 1.101875,
-            "usd_total": 0.044075,
-            "input_tokens_mean": 311.75,
+            "usd_per_1k": 1.004375,
+            "usd_total": 0.040175,
+            "input_tokens_mean": 293.75,
             "cached_share": 0.0,
-            "output_tokens_mean": 21.5,
+            "output_tokens_mean": 18.0,
             "reasoning_tokens_mean": 0.0
           },
           "calibration": {
-            "ece": 5.1146906500321165e-05,
-            "brier": 6.186398894022646e-09,
+            "ece": 2.0999170577296056e-05,
+            "brier": 1.6587360976069692e-09,
             "auroc_correct": null,
             "share_p_ge_099": 1.0,
             "reliability": [
               {
                 "bin": 9,
                 "n": 40,
-                "confidence": 0.9999488530934997,
+                "confidence": 0.9999790008294227,
                 "accuracy": 1.0
               }
             ]
@@ -3243,20 +3243,20 @@
             ]
           },
           "latency": {
-            "mean_ms": 1588.4159450011794,
-            "p50_ms": 1583.8381500798278,
-            "p90_ms": 1858.429070003331,
-            "p95_ms": 1976.1649449879765,
-            "p99_ms": 2207.248718967894,
+            "mean_ms": 1853.605975001119,
+            "p50_ms": 1710.6355000287294,
+            "p90_ms": 2514.1874299850315,
+            "p95_ms": 2624.7033199470025,
+            "p99_ms": 2846.643545011757,
             "server_p50_ms": null
           },
           "cost": {
-            "usd_per_1k": 1.8079999999999998,
-            "usd_total": 0.07232,
-            "input_tokens_mean": 311.75,
+            "usd_per_1k": 1.686125,
+            "usd_total": 0.067445,
+            "input_tokens_mean": 293.75,
             "cached_share": 0.0,
-            "output_tokens_mean": 68.575,
-            "reasoning_tokens_mean": 45.125
+            "output_tokens_mean": 63.45,
+            "reasoning_tokens_mean": 43.45
           },
           "calibration": null
         },
@@ -3280,31 +3280,31 @@
             ]
           },
           "latency": {
-            "mean_ms": 1173.5912399977678,
-            "p50_ms": 1107.9063499928452,
-            "p90_ms": 1808.7276699836366,
-            "p95_ms": 1873.74786499422,
-            "p99_ms": 2046.289125069743,
+            "mean_ms": 1134.1505050048,
+            "p50_ms": 1084.5010500052013,
+            "p90_ms": 1482.3742999928072,
+            "p95_ms": 1525.7634600508027,
+            "p99_ms": 1846.696961042471,
             "server_p50_ms": null
           },
           "cost": {
-            "usd_per_1k": 0.3305625,
-            "usd_total": 0.013222499999999998,
-            "input_tokens_mean": 311.75,
+            "usd_per_1k": 0.30198749999999996,
+            "usd_total": 0.0120795,
+            "input_tokens_mean": 293.75,
             "cached_share": 0.0,
-            "output_tokens_mean": 21.5,
+            "output_tokens_mean": 18.15,
             "reasoning_tokens_mean": 0.0
           },
           "calibration": {
-            "ece": 8.231453467977268e-05,
-            "brier": 2.0925272280953868e-08,
+            "ece": 2.3372270235633152e-05,
+            "brier": 5.458035658324311e-09,
             "auroc_correct": null,
             "share_p_ge_099": 1.0,
             "reliability": [
               {
                 "bin": 9,
                 "n": 40,
-                "confidence": 0.9999176854653202,
+                "confidence": 0.9999766277297644,
                 "accuracy": 1.0
               }
             ]
@@ -3337,9 +3337,9 @@
           "parity": {
             "escalation_rate": 0.0,
             "accuracy": 1.0,
-            "usd_per_1k": 0.009002700000000002,
-            "latency_mean_ms": 187.31395249196794,
-            "latency_p95_ms": 235.26869498600718,
+            "usd_per_1k": 0.008582699999999999,
+            "latency_mean_ms": 184.1760000155773,
+            "latency_p95_ms": 232.17184001405263,
             "tau_folds": [
               0.0,
               0.0
@@ -3348,9 +3348,9 @@
           "near_parity": {
             "escalation_rate": 0.0,
             "accuracy": 1.0,
-            "usd_per_1k": 0.009002700000000002,
-            "latency_mean_ms": 187.31395249196794,
-            "latency_p95_ms": 235.26869498600718,
+            "usd_per_1k": 0.008582699999999999,
+            "latency_mean_ms": 184.1760000155773,
+            "latency_p95_ms": 232.17184001405263,
             "tau_folds": [
               0.0,
               0.0
@@ -3361,297 +3361,337 @@
               "tau": 0.0,
               "escalation_rate": 0.0,
               "accuracy": 1.0,
-              "usd_per_1k": 0.0090027,
-              "latency_mean_ms": 187.31395249196794,
-              "latency_p95_ms": 244.83628998277706
+              "usd_per_1k": 0.0085827,
+              "latency_mean_ms": 184.1760000155773,
+              "latency_p95_ms": 234.99100994085873
             },
             {
-              "tau": 0.997527376772729,
+              "tau": 0.9940889343551439,
               "escalation_rate": 0.0,
               "accuracy": 1.0,
-              "usd_per_1k": 0.0090027,
-              "latency_mean_ms": 187.31395249196794,
-              "latency_p95_ms": 244.83628998277706
+              "usd_per_1k": 0.0085827,
+              "latency_mean_ms": 184.1760000155773,
+              "latency_p95_ms": 234.99100994085873
             },
             {
-              "tau": 0.9989677691459513,
+              "tau": 0.9984988123332055,
               "escalation_rate": 0.025,
               "accuracy": 1.0,
-              "usd_per_1k": 0.03750269999999999,
-              "latency_mean_ms": 243.81985249347053,
-              "latency_p95_ms": 250.64382502459918
+              "usd_per_1k": 0.0344577,
+              "latency_mean_ms": 208.0546350160148,
+              "latency_p95_ms": 299.03517005150206
             },
             {
-              "tau": 0.9990889488600116,
+              "tau": 0.9984988176696811,
               "escalation_rate": 0.05,
               "accuracy": 1.0,
-              "usd_per_1k": 0.06450270000000001,
-              "latency_mean_ms": 275.9858599951258,
-              "latency_p95_ms": 323.9605950831868
+              "usd_per_1k": 0.0592077,
+              "latency_mean_ms": 233.85020251735114,
+              "latency_p95_ms": 348.22526008356135
             },
             {
-              "tau": 0.9992903294425947,
+              "tau": 0.9986749777945813,
               "escalation_rate": 0.075,
               "accuracy": 1.0,
-              "usd_per_1k": 0.0924402,
-              "latency_mean_ms": 309.78271249623504,
-              "latency_p95_ms": 1450.2262650639748
+              "usd_per_1k": 0.0850827,
+              "latency_mean_ms": 258.6723450163845,
+              "latency_p95_ms": 1115.415325091453
             },
             {
-              "tau": 0.999373665890713,
+              "tau": 0.9988304895824487,
               "escalation_rate": 0.1,
               "accuracy": 1.0,
-              "usd_per_1k": 0.12062769999999999,
-              "latency_mean_ms": 337.5527249969309,
-              "latency_p95_ms": 1450.2262650639748
+              "usd_per_1k": 0.11039519999999999,
+              "latency_mean_ms": 286.0953850176884,
+              "latency_p95_ms": 1172.3609149106778
             },
             {
-              "tau": 0.9994472212503942,
+              "tau": 0.9988304899943885,
               "escalation_rate": 0.125,
               "accuracy": 1.0,
-              "usd_per_1k": 0.14881519999999998,
-              "latency_mean_ms": 366.91073999681976,
-              "latency_p95_ms": 1450.2262650639748
+              "usd_per_1k": 0.13639519999999997,
+              "latency_mean_ms": 318.1794700183673,
+              "latency_p95_ms": 1203.1418250349814
             },
             {
-              "tau": 0.9995121427612441,
+              "tau": 0.9989677688050004,
               "escalation_rate": 0.15,
               "accuracy": 1.0,
-              "usd_per_1k": 0.1773152,
-              "latency_mean_ms": 400.9305349987699,
-              "latency_p95_ms": 1513.7569649727084
+              "usd_per_1k": 0.16195769999999998,
+              "latency_mean_ms": 347.52333751821425,
+              "latency_p95_ms": 1285.1612800848668
             },
             {
-              "tau": 0.9995121428192308,
+              "tau": 0.9990889488987543,
               "escalation_rate": 0.175,
               "accuracy": 1.0,
-              "usd_per_1k": 0.20594020000000002,
-              "latency_mean_ms": 425.7877074996941,
-              "latency_p95_ms": 1513.7569649727084
+              "usd_per_1k": 0.1873327,
+              "latency_mean_ms": 373.29665001889225,
+              "latency_p95_ms": 1285.1612800848668
             },
             {
-              "tau": 0.9995121428193445,
+              "tau": 0.999195913979936,
               "escalation_rate": 0.2,
               "accuracy": 1.0,
-              "usd_per_1k": 0.2342527,
-              "latency_mean_ms": 457.85144999972545,
-              "latency_p95_ms": 1513.7569649727084
+              "usd_per_1k": 0.2131452,
+              "latency_mean_ms": 393.2100725185592,
+              "latency_p95_ms": 1285.1612800848668
             },
             {
-              "tau": 0.9996200154676157,
+              "tau": 0.999290327286966,
               "escalation_rate": 0.225,
               "accuracy": 1.0,
-              "usd_per_1k": 0.2628777,
-              "latency_mean_ms": 483.58710250176955,
-              "latency_p95_ms": 1513.7569649727084
+              "usd_per_1k": 0.23870769999999997,
+              "latency_mean_ms": 424.1395775170531,
+              "latency_p95_ms": 1340.8683799847493
             },
             {
-              "tau": 0.9997040427585456,
+              "tau": 0.9992903273668983,
               "escalation_rate": 0.25,
               "accuracy": 1.0,
-              "usd_per_1k": 0.2903777,
-              "latency_mean_ms": 513.9226825005608,
-              "latency_p95_ms": 1513.7569649727084
+              "usd_per_1k": 0.2633327,
+              "latency_mean_ms": 447.3130175174447,
+              "latency_p95_ms": 1340.8683799847493
             },
             {
-              "tau": 0.9997040427937988,
+              "tau": 0.9992903296564961,
               "escalation_rate": 0.275,
               "accuracy": 1.0,
-              "usd_per_1k": 0.3166902,
-              "latency_mean_ms": 543.5970949998591,
-              "latency_p95_ms": 1513.7569649727084
+              "usd_per_1k": 0.2880202,
+              "latency_mean_ms": 467.7496500167763,
+              "latency_p95_ms": 1340.8683799847493
             },
             {
-              "tau": 0.9997388095653363,
+              "tau": 0.9993736634441724,
               "escalation_rate": 0.3,
               "accuracy": 1.0,
-              "usd_per_1k": 0.3446902,
-              "latency_mean_ms": 568.8280349975685,
-              "latency_p95_ms": 1513.7569649727084
+              "usd_per_1k": 0.3137077,
+              "latency_mean_ms": 493.9323400176363,
+              "latency_p95_ms": 1340.8683799847493
             },
             {
-              "tau": 0.9997965729776981,
+              "tau": 0.9994472182374365,
               "escalation_rate": 0.325,
               "accuracy": 1.0,
-              "usd_per_1k": 0.37137770000000003,
-              "latency_mean_ms": 600.5089049955131,
-              "latency_p95_ms": 1513.7569649727084
+              "usd_per_1k": 0.33864520000000004,
+              "latency_mean_ms": 523.0506575171603,
+              "latency_p95_ms": 1369.808610045584
             },
             {
-              "tau": 0.9997965730261801,
+              "tau": 0.9994472195289358,
               "escalation_rate": 0.35,
               "accuracy": 1.0,
-              "usd_per_1k": 0.39831520000000004,
-              "latency_mean_ms": 626.7493849940365,
-              "latency_p95_ms": 1513.7569649727084
+              "usd_per_1k": 0.3638952,
+              "latency_mean_ms": 544.8215200158302,
+              "latency_p95_ms": 1369.808610045584
             },
             {
-              "tau": 0.9998204719479936,
+              "tau": 0.9995694413106009,
+              "escalation_rate": 0.375,
+              "accuracy": 1.0,
+              "usd_per_1k": 0.3885827,
+              "latency_mean_ms": 568.8083750137594,
+              "latency_p95_ms": 1369.808610045584
+            },
+            {
+              "tau": 0.9996646487438346,
+              "escalation_rate": 0.4,
+              "accuracy": 1.0,
+              "usd_per_1k": 0.41327020000000003,
+              "latency_mean_ms": 595.0236150150886,
+              "latency_p95_ms": 1369.808610045584
+            },
+            {
+              "tau": 0.9996646488820367,
               "escalation_rate": 0.425,
               "accuracy": 1.0,
-              "usd_per_1k": 0.4806902,
-              "latency_mean_ms": 716.8150449928362,
-              "latency_p95_ms": 1541.8763151625167
+              "usd_per_1k": 0.43733269999999996,
+              "latency_mean_ms": 639.4793975166976,
+              "latency_p95_ms": 1409.5932849973901
             },
             {
-              "tau": 0.999820471990781,
+              "tau": 0.9996646498412189,
               "escalation_rate": 0.45,
               "accuracy": 1.0,
-              "usd_per_1k": 0.5076277000000001,
-              "latency_mean_ms": 742.8693149937317,
-              "latency_p95_ms": 1541.8763151625167
+              "usd_per_1k": 0.46227019999999996,
+              "latency_mean_ms": 681.750445018406,
+              "latency_p95_ms": 1604.970760107971
             },
             {
-              "tau": 0.9998204720121758,
+              "tau": 0.9997040416019093,
               "escalation_rate": 0.475,
               "accuracy": 1.0,
-              "usd_per_1k": 0.5358152,
-              "latency_mean_ms": 804.8817024944583,
-              "latency_p95_ms": 1707.4630700808461
+              "usd_per_1k": 0.4878327,
+              "latency_mean_ms": 702.1332375181373,
+              "latency_p95_ms": 1604.970760107971
             },
             {
-              "tau": 0.999841563801787,
+              "tau": 0.9997040418617471,
               "escalation_rate": 0.5,
               "accuracy": 1.0,
-              "usd_per_1k": 0.5626902,
-              "latency_mean_ms": 825.7443199952831,
-              "latency_p95_ms": 1707.4630700808461
+              "usd_per_1k": 0.5126452,
+              "latency_mean_ms": 818.6809875187464,
+              "latency_p95_ms": 1870.4208050738084
             },
             {
-              "tau": 0.999860177859073,
+              "tau": 0.9997040420186373,
               "escalation_rate": 0.525,
               "accuracy": 1.0,
-              "usd_per_1k": 0.5896901999999999,
-              "latency_mean_ms": 996.6183824959444,
-              "latency_p95_ms": 2486.0503200208764
+              "usd_per_1k": 0.5370826999999999,
+              "latency_mean_ms": 841.3059375190642,
+              "latency_p95_ms": 1870.4208050738084
             },
             {
-              "tau": 0.9998601779090622,
+              "tau": 0.9997040429817472,
               "escalation_rate": 0.55,
               "accuracy": 1.0,
-              "usd_per_1k": 0.6171276999999998,
-              "latency_mean_ms": 1025.5124249961227,
-              "latency_p95_ms": 2486.0503200208764
+              "usd_per_1k": 0.5618327,
+              "latency_mean_ms": 876.7560175183462,
+              "latency_p95_ms": 1870.4208050738084
             },
             {
-              "tau": 0.9998766054543741,
+              "tau": 0.9997388087519602,
               "escalation_rate": 0.575,
               "accuracy": 1.0,
-              "usd_per_1k": 0.6440651999999999,
-              "latency_mean_ms": 1051.8656349973753,
-              "latency_p95_ms": 2486.0503200208764
+              "usd_per_1k": 0.5878327,
+              "latency_mean_ms": 904.4222125201486,
+              "latency_p95_ms": 1870.4208050738084
             },
             {
-              "tau": 0.9998911031165856,
+              "tau": 0.999738808775969,
               "escalation_rate": 0.6,
               "accuracy": 1.0,
-              "usd_per_1k": 0.6713152,
-              "latency_mean_ms": 1079.7528149996651,
-              "latency_p95_ms": 2486.0503200208764
+              "usd_per_1k": 0.6123327,
+              "latency_mean_ms": 943.7015325180255,
+              "latency_p95_ms": 1870.4208050738084
             },
             {
-              "tau": 0.99990389753913,
+              "tau": 0.9997694924177094,
+              "escalation_rate": 0.625,
+              "accuracy": 1.0,
+              "usd_per_1k": 0.6369577,
+              "latency_mean_ms": 967.8406675171573,
+              "latency_p95_ms": 1870.4208050738084
+            },
+            {
+              "tau": 0.9997694932781737,
               "escalation_rate": 0.65,
               "accuracy": 1.0,
-              "usd_per_1k": 0.7255651999999999,
-              "latency_mean_ms": 1138.0235749995336,
-              "latency_p95_ms": 2486.0503200208764
+              "usd_per_1k": 0.6619577,
+              "latency_mean_ms": 992.7531200170051,
+              "latency_p95_ms": 1870.4208050738084
             },
             {
-              "tau": 0.9999038975620382,
+              "tau": 0.9997965720203817,
               "escalation_rate": 0.675,
               "accuracy": 1.0,
-              "usd_per_1k": 0.7533152,
-              "latency_mean_ms": 1171.8366049986798,
-              "latency_p95_ms": 2486.0503200208764
+              "usd_per_1k": 0.6875201999999999,
+              "latency_mean_ms": 1014.4473600172205,
+              "latency_p95_ms": 1870.4208050738084
             },
             {
-              "tau": 0.9999038975734921,
+              "tau": 0.9997965723284518,
               "escalation_rate": 0.7,
               "accuracy": 1.0,
-              "usd_per_1k": 0.7801902,
-              "latency_mean_ms": 1206.6715900000418,
-              "latency_p95_ms": 2486.0503200208764
+              "usd_per_1k": 0.7117702,
+              "latency_mean_ms": 1036.07504501706,
+              "latency_p95_ms": 1870.4208050738084
             },
             {
-              "tau": 0.9999038976193171,
+              "tau": 0.9998415633060547,
               "escalation_rate": 0.725,
               "accuracy": 1.0,
-              "usd_per_1k": 0.8068776999999999,
-              "latency_mean_ms": 1232.3144050023984,
-              "latency_p95_ms": 2486.0503200208764
+              "usd_per_1k": 0.7359576999999999,
+              "latency_mean_ms": 1071.496882516658,
+              "latency_p95_ms": 1870.4208050738084
             },
             {
-              "tau": 0.9999151889686975,
+              "tau": 0.9998415633729789,
               "escalation_rate": 0.75,
               "accuracy": 1.0,
-              "usd_per_1k": 0.8350652000000001,
-              "latency_mean_ms": 1256.6609400033485,
-              "latency_p95_ms": 2486.0503200208764
+              "usd_per_1k": 0.7605827000000001,
+              "latency_mean_ms": 1106.5895950159756,
+              "latency_p95_ms": 1870.4208050738084
             },
             {
-              "tau": 0.9999151889889144,
+              "tau": 0.9998415637126594,
               "escalation_rate": 0.775,
               "accuracy": 1.0,
-              "usd_per_1k": 0.8615651999999999,
-              "latency_mean_ms": 1303.9642775052926,
-              "latency_p95_ms": 2486.0503200208764
+              "usd_per_1k": 0.7848326999999998,
+              "latency_mean_ms": 1135.0714425178012,
+              "latency_p95_ms": 1870.4208050738084
             },
             {
-              "tau": 0.9999251537816229,
+              "tau": 0.9998415637180541,
               "escalation_rate": 0.8,
               "accuracy": 1.0,
-              "usd_per_1k": 0.8880027,
-              "latency_mean_ms": 1336.1191650037654,
-              "latency_p95_ms": 2486.0503200208764
+              "usd_per_1k": 0.8099577000000001,
+              "latency_mean_ms": 1162.3749750171555,
+              "latency_p95_ms": 1870.4208050738084
             },
             {
-              "tau": 0.999941708755285,
+              "tau": 0.999860177385914,
+              "escalation_rate": 0.825,
+              "accuracy": 1.0,
+              "usd_per_1k": 0.8347701999999998,
+              "latency_mean_ms": 1183.5062300175196,
+              "latency_p95_ms": 1870.4208050738084
+            },
+            {
+              "tau": 0.9998766054629801,
               "escalation_rate": 0.85,
               "accuracy": 1.0,
-              "usd_per_1k": 0.9426902000000001,
-              "latency_mean_ms": 1434.3041225045454,
-              "latency_p95_ms": 2660.959060053574
+              "usd_per_1k": 0.8592077,
+              "latency_mean_ms": 1208.3564625150757,
+              "latency_p95_ms": 1870.4208050738084
             },
             {
-              "tau": 0.9999485577679308,
+              "tau": 0.9998911030525134,
               "escalation_rate": 0.875,
               "accuracy": 1.0,
-              "usd_per_1k": 0.9710652,
-              "latency_mean_ms": 1470.3561100031948,
-              "latency_p95_ms": 2660.959060053574
+              "usd_per_1k": 0.8847701999999998,
+              "latency_mean_ms": 1238.0552825139603,
+              "latency_p95_ms": 1870.4208050738084
             },
             {
-              "tau": 0.9999485577801942,
+              "tau": 0.9999038975841731,
+              "escalation_rate": 0.9,
+              "accuracy": 1.0,
+              "usd_per_1k": 0.9102077000000001,
+              "latency_mean_ms": 1263.832662513596,
+              "latency_p95_ms": 1870.4208050738084
+            },
+            {
+              "tau": 0.9999038975943408,
               "escalation_rate": 0.925,
               "accuracy": 1.0,
-              "usd_per_1k": 1.0275027,
-              "latency_mean_ms": 1672.4616025021533,
-              "latency_p95_ms": 2905.930669995712
+              "usd_per_1k": 0.9355202,
+              "latency_mean_ms": 1290.6383650115458,
+              "latency_p95_ms": 1870.4208050738084
             },
             {
-              "tau": 0.9999546021421678,
+              "tau": 0.999933947828797,
               "escalation_rate": 0.95,
               "accuracy": 1.0,
-              "usd_per_1k": 1.0543777,
-              "latency_mean_ms": 1699.3594525003573,
-              "latency_p95_ms": 2905.930669995712
+              "usd_per_1k": 0.9612702000000001,
+              "latency_mean_ms": 1323.6070175102213,
+              "latency_p95_ms": 1870.4208050738084
             },
             {
-              "tau": 0.9999599362982518,
+              "tau": 0.9999485577799353,
               "escalation_rate": 0.975,
               "accuracy": 1.0,
-              "usd_per_1k": 1.0829402000000001,
-              "latency_mean_ms": 1720.812457500142,
-              "latency_p95_ms": 2905.930669995712
+              "usd_per_1k": 0.9870202,
+              "latency_mean_ms": 1360.2227525087073,
+              "latency_p95_ms": 1870.4208050738084
             },
             {
               "tau": 1.000000001,
               "escalation_rate": 1.0,
               "accuracy": 1.0,
-              "usd_per_1k": 1.1108776999999999,
-              "latency_mean_ms": 1758.9126699982444,
-              "latency_p95_ms": 2905.930669995712
+              "usd_per_1k": 1.0129577,
+              "latency_mean_ms": 1499.2285450076452,
+              "latency_p95_ms": 2143.928675074122
             }
           ]
         },
@@ -3662,9 +3702,9 @@
           "parity": {
             "escalation_rate": 0.0,
             "accuracy": 1.0,
-            "usd_per_1k": 0.009002700000000002,
-            "latency_mean_ms": 187.31395249196794,
-            "latency_p95_ms": 235.26869498600718,
+            "usd_per_1k": 0.008582699999999999,
+            "latency_mean_ms": 184.1760000155773,
+            "latency_p95_ms": 232.17184001405263,
             "tau_folds": [
               0.0,
               0.0
@@ -3673,9 +3713,9 @@
           "near_parity": {
             "escalation_rate": 0.0,
             "accuracy": 1.0,
-            "usd_per_1k": 0.009002700000000002,
-            "latency_mean_ms": 187.31395249196794,
-            "latency_p95_ms": 235.26869498600718,
+            "usd_per_1k": 0.008582699999999999,
+            "latency_mean_ms": 184.1760000155773,
+            "latency_p95_ms": 232.17184001405263,
             "tau_folds": [
               0.0,
               0.0
@@ -3686,297 +3726,337 @@
               "tau": 0.0,
               "escalation_rate": 0.0,
               "accuracy": 1.0,
-              "usd_per_1k": 0.0090027,
-              "latency_mean_ms": 187.31395249196794,
-              "latency_p95_ms": 244.83628998277706
+              "usd_per_1k": 0.0085827,
+              "latency_mean_ms": 184.1760000155773,
+              "latency_p95_ms": 234.99100994085873
             },
             {
-              "tau": 0.997527376772729,
+              "tau": 0.9940889343551439,
               "escalation_rate": 0.0,
               "accuracy": 1.0,
-              "usd_per_1k": 0.0090027,
-              "latency_mean_ms": 187.31395249196794,
-              "latency_p95_ms": 244.83628998277706
+              "usd_per_1k": 0.0085827,
+              "latency_mean_ms": 184.1760000155773,
+              "latency_p95_ms": 234.99100994085873
             },
             {
-              "tau": 0.9989677691459513,
+              "tau": 0.9984988123332055,
               "escalation_rate": 0.025,
               "accuracy": 1.0,
-              "usd_per_1k": 0.06262770000000001,
-              "latency_mean_ms": 228.7378974899184,
-              "latency_p95_ms": 250.64382502459918
+              "usd_per_1k": 0.0577077,
+              "latency_mean_ms": 233.29788251721766,
+              "latency_p95_ms": 299.03517005150206
             },
             {
-              "tau": 0.9990889488600116,
+              "tau": 0.9984988176696811,
               "escalation_rate": 0.05,
               "accuracy": 1.0,
-              "usd_per_1k": 0.1061277,
-              "latency_mean_ms": 265.20623499236535,
-              "latency_p95_ms": 332.56525508476966
+              "usd_per_1k": 0.1015827,
+              "latency_mean_ms": 273.00325251708273,
+              "latency_p95_ms": 380.3688050771557
             },
             {
-              "tau": 0.9992903294425947,
+              "tau": 0.9986749777945813,
               "escalation_rate": 0.075,
               "accuracy": 1.0,
-              "usd_per_1k": 0.15506520000000001,
-              "latency_mean_ms": 305.33859999268316,
-              "latency_p95_ms": 1626.3858300924762
+              "usd_per_1k": 0.15445770000000003,
+              "latency_mean_ms": 335.7325300166849,
+              "latency_p95_ms": 1773.7057499820355
             },
             {
-              "tau": 0.999373665890713,
+              "tau": 0.9988304895824487,
               "escalation_rate": 0.1,
               "accuracy": 1.0,
-              "usd_per_1k": 0.2012527,
-              "latency_mean_ms": 346.53002249251585,
-              "latency_p95_ms": 1768.4481749369295
+              "usd_per_1k": 0.19139520000000004,
+              "latency_mean_ms": 369.2054225160973,
+              "latency_p95_ms": 1773.7057499820355
             },
             {
-              "tau": 0.9994472212503942,
+              "tau": 0.9988304899943885,
               "escalation_rate": 0.125,
               "accuracy": 1.0,
-              "usd_per_1k": 0.2553152,
-              "latency_mean_ms": 395.7724174921168,
-              "latency_p95_ms": 1817.105340043781
+              "usd_per_1k": 0.24439520000000006,
+              "latency_mean_ms": 443.71902251732536,
+              "latency_p95_ms": 2150.4730001382977
             },
             {
-              "tau": 0.9995121427612441,
+              "tau": 0.9989677688050004,
               "escalation_rate": 0.15,
               "accuracy": 1.0,
-              "usd_per_1k": 0.30744020000000005,
-              "latency_mean_ms": 436.013187491335,
-              "latency_p95_ms": 1817.105340043781
+              "usd_per_1k": 0.2928327,
+              "latency_mean_ms": 502.8015925170621,
+              "latency_p95_ms": 2535.3000449773385
             },
             {
-              "tau": 0.9995121428192308,
+              "tau": 0.9990889488987543,
               "escalation_rate": 0.175,
               "accuracy": 1.0,
-              "usd_per_1k": 0.3679402,
-              "latency_mean_ms": 488.49015499290545,
-              "latency_p95_ms": 1887.0389898831484
+              "usd_per_1k": 0.35195770000000004,
+              "latency_mean_ms": 568.4027200157288,
+              "latency_p95_ms": 2694.6275749302
             },
             {
-              "tau": 0.9995121428193445,
+              "tau": 0.999195913979936,
               "escalation_rate": 0.2,
               "accuracy": 1.0,
-              "usd_per_1k": 0.4165027,
-              "latency_mean_ms": 528.2378824951593,
-              "latency_p95_ms": 1887.0389898831484
+              "usd_per_1k": 0.3871452,
+              "latency_mean_ms": 608.3523625158705,
+              "latency_p95_ms": 2694.6275749302
             },
             {
-              "tau": 0.9996200154676157,
+              "tau": 0.999290327286966,
               "escalation_rate": 0.225,
               "accuracy": 1.0,
-              "usd_per_1k": 0.4672527,
-              "latency_mean_ms": 565.3505274967756,
-              "latency_p95_ms": 1887.0389898831484
+              "usd_per_1k": 0.43333270000000007,
+              "latency_mean_ms": 658.3417575166095,
+              "latency_p95_ms": 2694.6275749302
             },
             {
-              "tau": 0.9997040427585456,
+              "tau": 0.9992903273668983,
               "escalation_rate": 0.25,
               "accuracy": 1.0,
-              "usd_per_1k": 0.5086277,
-              "latency_mean_ms": 606.1618549952982,
-              "latency_p95_ms": 1887.0389898831484
+              "usd_per_1k": 0.4737077,
+              "latency_mean_ms": 699.2784550180659,
+              "latency_p95_ms": 2694.6275749302
             },
             {
-              "tau": 0.9997040427937988,
+              "tau": 0.9992903296564961,
               "escalation_rate": 0.275,
               "accuracy": 1.0,
-              "usd_per_1k": 0.5529402,
-              "latency_mean_ms": 650.6223224947462,
-              "latency_p95_ms": 1960.6103150406848
+              "usd_per_1k": 0.5126452,
+              "latency_mean_ms": 737.833512519137,
+              "latency_p95_ms": 2694.6275749302
             },
             {
-              "tau": 0.9997388095653363,
+              "tau": 0.9993736634441724,
               "escalation_rate": 0.3,
               "accuracy": 1.0,
-              "usd_per_1k": 0.6060652000000001,
-              "latency_mean_ms": 690.0665024964837,
-              "latency_p95_ms": 1960.6103150406848
+              "usd_per_1k": 0.5548327000000001,
+              "latency_mean_ms": 777.9674675170099,
+              "latency_p95_ms": 2694.6275749302
             },
             {
-              "tau": 0.9997965729776981,
+              "tau": 0.9994472182374365,
               "escalation_rate": 0.325,
               "accuracy": 1.0,
-              "usd_per_1k": 0.6455027000000001,
-              "latency_mean_ms": 729.1761424974538,
-              "latency_p95_ms": 1960.6103150406848
+              "usd_per_1k": 0.5936452,
+              "latency_mean_ms": 818.9053100184537,
+              "latency_p95_ms": 2694.6275749302
             },
             {
-              "tau": 0.9997965730261801,
+              "tau": 0.9994472195289358,
               "escalation_rate": 0.35,
               "accuracy": 1.0,
-              "usd_per_1k": 0.6859402000000001,
-              "latency_mean_ms": 760.8128299965756,
-              "latency_p95_ms": 1960.6103150406848
+              "usd_per_1k": 0.6331452,
+              "latency_mean_ms": 857.4994100170443,
+              "latency_p95_ms": 2694.6275749302
             },
             {
-              "tau": 0.9998204719479936,
+              "tau": 0.9995694413106009,
+              "escalation_rate": 0.375,
+              "accuracy": 1.0,
+              "usd_per_1k": 0.6702077000000001,
+              "latency_mean_ms": 891.8159500142792,
+              "latency_p95_ms": 2694.6275749302
+            },
+            {
+              "tau": 0.9996646487438346,
+              "escalation_rate": 0.4,
+              "accuracy": 1.0,
+              "usd_per_1k": 0.7091451999999999,
+              "latency_mean_ms": 930.5287575145485,
+              "latency_p95_ms": 2694.6275749302
+            },
+            {
+              "tau": 0.9996646488820367,
               "escalation_rate": 0.425,
               "accuracy": 1.0,
-              "usd_per_1k": 0.8159402,
-              "latency_mean_ms": 864.2689049942419,
-              "latency_p95_ms": 1960.6103150406848
+              "usd_per_1k": 0.7489577000000001,
+              "latency_mean_ms": 980.3888075170107,
+              "latency_p95_ms": 2694.6275749302
             },
             {
-              "tau": 0.999820471990781,
+              "tau": 0.9996646498412189,
               "escalation_rate": 0.45,
               "accuracy": 1.0,
-              "usd_per_1k": 0.8552527,
-              "latency_mean_ms": 903.0298924946692,
-              "latency_p95_ms": 1960.6103150406848
+              "usd_per_1k": 0.7903952,
+              "latency_mean_ms": 1033.305105016916,
+              "latency_p95_ms": 2694.6275749302
             },
             {
-              "tau": 0.9998204720121758,
+              "tau": 0.9997040416019093,
               "escalation_rate": 0.475,
               "accuracy": 1.0,
-              "usd_per_1k": 0.9029402,
-              "latency_mean_ms": 938.3083399938187,
-              "latency_p95_ms": 1960.6103150406848
+              "usd_per_1k": 0.8440827000000002,
+              "latency_mean_ms": 1088.1824100157246,
+              "latency_p95_ms": 2694.6275749302
             },
             {
-              "tau": 0.999841563801787,
+              "tau": 0.9997040418617471,
               "escalation_rate": 0.5,
               "accuracy": 1.0,
-              "usd_per_1k": 0.9470651999999999,
-              "latency_mean_ms": 976.1810049938504,
-              "latency_p95_ms": 1960.6103150406848
+              "usd_per_1k": 0.8846452000000001,
+              "latency_mean_ms": 1152.1657700155629,
+              "latency_p95_ms": 2743.4304999420415
             },
             {
-              "tau": 0.999860177859073,
+              "tau": 0.9997040420186373,
               "escalation_rate": 0.525,
               "accuracy": 1.0,
-              "usd_per_1k": 0.9916902,
-              "latency_mean_ms": 1016.7206799931591,
-              "latency_p95_ms": 1960.6103150406848
+              "usd_per_1k": 0.9240827,
+              "latency_mean_ms": 1195.3022600151598,
+              "latency_p95_ms": 2743.4304999420415
             },
             {
-              "tau": 0.9998601779090622,
+              "tau": 0.9997040429817472,
               "escalation_rate": 0.55,
               "accuracy": 1.0,
-              "usd_per_1k": 1.0423776999999999,
-              "latency_mean_ms": 1056.7124774941476,
-              "latency_p95_ms": 1960.6103150406848
+              "usd_per_1k": 0.9649576999999999,
+              "latency_mean_ms": 1242.1286175143905,
+              "latency_p95_ms": 2743.4304999420415
             },
             {
-              "tau": 0.9998766054543741,
+              "tau": 0.9997388087519602,
               "escalation_rate": 0.575,
               "accuracy": 1.0,
-              "usd_per_1k": 1.0865652,
-              "latency_mean_ms": 1094.1559624945512,
-              "latency_p95_ms": 1960.6103150406848
+              "usd_per_1k": 1.0130827,
+              "latency_mean_ms": 1289.8703500133706,
+              "latency_p95_ms": 2743.4304999420415
             },
             {
-              "tau": 0.9998911031165856,
+              "tau": 0.999738808775969,
               "escalation_rate": 0.6,
               "accuracy": 1.0,
-              "usd_per_1k": 1.1295652,
-              "latency_mean_ms": 1135.7374649931444,
-              "latency_p95_ms": 1960.6103150406848
+              "usd_per_1k": 1.0518327000000003,
+              "latency_mean_ms": 1323.3574400132056,
+              "latency_p95_ms": 2743.4304999420415
             },
             {
-              "tau": 0.99990389753913,
+              "tau": 0.9997694924177094,
+              "escalation_rate": 0.625,
+              "accuracy": 1.0,
+              "usd_per_1k": 1.0910827,
+              "latency_mean_ms": 1364.3367900134763,
+              "latency_p95_ms": 2743.4304999420415
+            },
+            {
+              "tau": 0.9997694932781737,
               "escalation_rate": 0.65,
               "accuracy": 1.0,
-              "usd_per_1k": 1.2198152,
-              "latency_mean_ms": 1223.1264499947429,
-              "latency_p95_ms": 2143.321140005719
+              "usd_per_1k": 1.1310826999999999,
+              "latency_mean_ms": 1406.7320750153158,
+              "latency_p95_ms": 2743.4304999420415
             },
             {
-              "tau": 0.9999038975620382,
+              "tau": 0.9997965720203817,
               "escalation_rate": 0.675,
               "accuracy": 1.0,
-              "usd_per_1k": 1.2554401999999998,
-              "latency_mean_ms": 1255.1943624945125,
-              "latency_p95_ms": 2143.321140005719
+              "usd_per_1k": 1.1768952,
+              "latency_mean_ms": 1447.309937517275,
+              "latency_p95_ms": 2743.4304999420415
             },
             {
-              "tau": 0.9999038975734921,
+              "tau": 0.9997965723284518,
               "escalation_rate": 0.7,
               "accuracy": 1.0,
-              "usd_per_1k": 1.2973152,
-              "latency_mean_ms": 1301.4088674943196,
-              "latency_p95_ms": 2143.321140005719
+              "usd_per_1k": 1.2138952,
+              "latency_mean_ms": 1480.709612517967,
+              "latency_p95_ms": 2743.4304999420415
             },
             {
-              "tau": 0.9999038976193171,
+              "tau": 0.9998415633060547,
               "escalation_rate": 0.725,
               "accuracy": 1.0,
-              "usd_per_1k": 1.3240026999999999,
-              "latency_mean_ms": 1331.0494149947772,
-              "latency_p95_ms": 2143.321140005719
+              "usd_per_1k": 1.2515827,
+              "latency_mean_ms": 1541.415487517952,
+              "latency_p95_ms": 2743.4304999420415
             },
             {
-              "tau": 0.9999151889686975,
+              "tau": 0.9998415633729789,
               "escalation_rate": 0.75,
               "accuracy": 1.0,
-              "usd_per_1k": 1.3709401999999997,
-              "latency_mean_ms": 1372.8115874924697,
-              "latency_p95_ms": 2143.321140005719
+              "usd_per_1k": 1.2882076999999998,
+              "latency_mean_ms": 1607.3457250167849,
+              "latency_p95_ms": 2836.5799649851397
             },
             {
-              "tau": 0.9999151889889144,
+              "tau": 0.9998415637126594,
               "escalation_rate": 0.775,
               "accuracy": 1.0,
-              "usd_per_1k": 1.4105652,
-              "latency_mean_ms": 1418.6366149922833,
-              "latency_p95_ms": 2143.321140005719
+              "usd_per_1k": 1.3293327000000001,
+              "latency_mean_ms": 1653.641752517433,
+              "latency_p95_ms": 2836.5799649851397
             },
             {
-              "tau": 0.9999251537816229,
+              "tau": 0.9998415637180541,
               "escalation_rate": 0.8,
               "accuracy": 1.0,
-              "usd_per_1k": 1.4505027000000001,
-              "latency_mean_ms": 1475.5467799899634,
-              "latency_p95_ms": 2197.25139507791
+              "usd_per_1k": 1.3687076999999999,
+              "latency_mean_ms": 1691.3234125182498,
+              "latency_p95_ms": 2836.5799649851397
             },
             {
-              "tau": 0.999941708755285,
+              "tau": 0.999860177385914,
+              "escalation_rate": 0.825,
+              "accuracy": 1.0,
+              "usd_per_1k": 1.4115202,
+              "latency_mean_ms": 1729.0612175187562,
+              "latency_p95_ms": 2836.5799649851397
+            },
+            {
+              "tau": 0.9998766054629801,
               "escalation_rate": 0.85,
               "accuracy": 1.0,
-              "usd_per_1k": 1.5378152000000003,
-              "latency_mean_ms": 1541.6628999897512,
-              "latency_p95_ms": 2197.25139507791
+              "usd_per_1k": 1.4449577,
+              "latency_mean_ms": 1772.583562519867,
+              "latency_p95_ms": 2836.5799649851397
             },
             {
-              "tau": 0.9999485577679308,
+              "tau": 0.9998911030525134,
               "escalation_rate": 0.875,
               "accuracy": 1.0,
-              "usd_per_1k": 1.5849402,
-              "latency_mean_ms": 1574.448697490152,
-              "latency_p95_ms": 2197.25139507791
+              "usd_per_1k": 1.4903951999999998,
+              "latency_mean_ms": 1811.424290019204,
+              "latency_p95_ms": 2836.5799649851397
             },
             {
-              "tau": 0.9999485577801942,
+              "tau": 0.9999038975841731,
+              "escalation_rate": 0.9,
+              "accuracy": 1.0,
+              "usd_per_1k": 1.5229577,
+              "latency_mean_ms": 1842.04562001687,
+              "latency_p95_ms": 2836.5799649851397
+            },
+            {
+              "tau": 0.9999038975943408,
               "escalation_rate": 0.925,
               "accuracy": 1.0,
-              "usd_per_1k": 1.6860027,
-              "latency_mean_ms": 1657.9044674930628,
-              "latency_p95_ms": 2197.25139507791
+              "usd_per_1k": 1.5730202,
+              "latency_mean_ms": 1884.0581675176509,
+              "latency_p95_ms": 2836.5799649851397
             },
             {
-              "tau": 0.9999546021421678,
+              "tau": 0.999933947828797,
               "escalation_rate": 0.95,
               "accuracy": 1.0,
-              "usd_per_1k": 1.7248777,
-              "latency_mean_ms": 1698.7706274929224,
-              "latency_p95_ms": 2197.25139507791
+              "usd_per_1k": 1.6092701999999999,
+              "latency_mean_ms": 1938.9844925171928,
+              "latency_p95_ms": 2836.5799649851397
             },
             {
-              "tau": 0.9999599362982518,
+              "tau": 0.9999485577799353,
               "escalation_rate": 0.975,
               "accuracy": 1.0,
-              "usd_per_1k": 1.7695652,
-              "latency_mean_ms": 1739.072349993512,
-              "latency_p95_ms": 2197.25139507791
+              "usd_per_1k": 1.6537702000000003,
+              "latency_mean_ms": 1984.8228500166442,
+              "latency_p95_ms": 2836.5799649851397
             },
             {
               "tau": 1.000000001,
               "escalation_rate": 1.0,
               "accuracy": 1.0,
-              "usd_per_1k": 1.8170027000000002,
-              "latency_mean_ms": 1775.7298974931473,
-              "latency_p95_ms": 2197.25139507791
+              "usd_per_1k": 1.6947076999999997,
+              "latency_mean_ms": 2037.7819750166964,
+              "latency_p95_ms": 2836.5799649851397
             }
           ]
         },
@@ -3987,9 +4067,9 @@
           "parity": {
             "escalation_rate": 0.0,
             "accuracy": 1.0,
-            "usd_per_1k": 0.009002700000000002,
-            "latency_mean_ms": 187.31395249196794,
-            "latency_p95_ms": 235.26869498600718,
+            "usd_per_1k": 0.008582699999999999,
+            "latency_mean_ms": 184.1760000155773,
+            "latency_p95_ms": 232.17184001405263,
             "tau_folds": [
               0.0,
               0.0
@@ -3998,9 +4078,9 @@
           "near_parity": {
             "escalation_rate": 0.0,
             "accuracy": 1.0,
-            "usd_per_1k": 0.009002700000000002,
-            "latency_mean_ms": 187.31395249196794,
-            "latency_p95_ms": 235.26869498600718,
+            "usd_per_1k": 0.008582699999999999,
+            "latency_mean_ms": 184.1760000155773,
+            "latency_p95_ms": 232.17184001405263,
             "tau_folds": [
               0.0,
               0.0
@@ -4011,297 +4091,1696 @@
               "tau": 0.0,
               "escalation_rate": 0.0,
               "accuracy": 1.0,
-              "usd_per_1k": 0.0090027,
-              "latency_mean_ms": 187.31395249196794,
-              "latency_p95_ms": 244.83628998277706
+              "usd_per_1k": 0.0085827,
+              "latency_mean_ms": 184.1760000155773,
+              "latency_p95_ms": 234.99100994085873
             },
             {
-              "tau": 0.997527376772729,
+              "tau": 0.9940889343551439,
               "escalation_rate": 0.0,
               "accuracy": 1.0,
-              "usd_per_1k": 0.0090027,
-              "latency_mean_ms": 187.31395249196794,
-              "latency_p95_ms": 244.83628998277706
+              "usd_per_1k": 0.0085827,
+              "latency_mean_ms": 184.1760000155773,
+              "latency_p95_ms": 234.99100994085873
             },
             {
-              "tau": 0.9989677691459513,
+              "tau": 0.9984988123332055,
               "escalation_rate": 0.025,
               "accuracy": 1.0,
-              "usd_per_1k": 0.0175527,
-              "latency_mean_ms": 220.3745974926278,
-              "latency_p95_ms": 250.64382502459918
+              "usd_per_1k": 0.0163452,
+              "latency_mean_ms": 213.0338100134395,
+              "latency_p95_ms": 299.03517005150206
             },
             {
-              "tau": 0.9990889488600116,
+              "tau": 0.9984988176696811,
               "escalation_rate": 0.05,
               "accuracy": 1.0,
-              "usd_per_1k": 0.025652700000000007,
-              "latency_mean_ms": 257.5605199934216,
-              "latency_p95_ms": 328.5711000789852
+              "usd_per_1k": 0.023770200000000002,
+              "latency_mean_ms": 244.9765875149751,
+              "latency_p95_ms": 358.1836100784102
             },
             {
-              "tau": 0.9992903294425947,
+              "tau": 0.9986749777945813,
               "escalation_rate": 0.075,
               "accuracy": 1.0,
-              "usd_per_1k": 0.03403395,
-              "latency_mean_ms": 274.89040249201935,
-              "latency_p95_ms": 888.2050798682011
+              "usd_per_1k": 0.031532700000000004,
+              "latency_mean_ms": 268.042605012306,
+              "latency_p95_ms": 1111.2625748442945
             },
             {
-              "tau": 0.999373665890713,
+              "tau": 0.9988304895824487,
               "escalation_rate": 0.1,
               "accuracy": 1.0,
-              "usd_per_1k": 0.042490200000000006,
-              "latency_mean_ms": 307.42639499367215,
-              "latency_p95_ms": 1471.4724001183638
+              "usd_per_1k": 0.03912645,
+              "latency_mean_ms": 293.5721850139089,
+              "latency_p95_ms": 1211.9050050969233
             },
             {
-              "tau": 0.9994472212503942,
+              "tau": 0.9988304899943885,
               "escalation_rate": 0.125,
               "accuracy": 1.0,
-              "usd_per_1k": 0.050946450000000004,
-              "latency_mean_ms": 350.47882999351714,
-              "latency_p95_ms": 1544.5816249877678
+              "usd_per_1k": 0.04692645,
+              "latency_mean_ms": 331.5816050133435,
+              "latency_p95_ms": 1318.3189100003797
             },
             {
-              "tau": 0.9995121427612441,
+              "tau": 0.9989677688050004,
               "escalation_rate": 0.15,
               "accuracy": 1.0,
-              "usd_per_1k": 0.059496450000000006,
-              "latency_mean_ms": 387.4779524921905,
-              "latency_p95_ms": 1648.0751550348941
+              "usd_per_1k": 0.054595199999999997,
+              "latency_mean_ms": 356.6613075119676,
+              "latency_p95_ms": 1318.3189100003797
             },
             {
-              "tau": 0.9995121428192308,
+              "tau": 0.9990889488987543,
               "escalation_rate": 0.175,
               "accuracy": 1.0,
-              "usd_per_1k": 0.06808395,
-              "latency_mean_ms": 438.4187449933961,
-              "latency_p95_ms": 1666.401590034365
+              "usd_per_1k": 0.06220769999999999,
+              "latency_mean_ms": 376.2987025140319,
+              "latency_p95_ms": 1318.3189100003797
             },
             {
-              "tau": 0.9995121428193445,
+              "tau": 0.999195913979936,
               "escalation_rate": 0.2,
               "accuracy": 1.0,
-              "usd_per_1k": 0.0765777,
-              "latency_mean_ms": 476.871722494252,
-              "latency_p95_ms": 1764.5210099872197
+              "usd_per_1k": 0.06995145,
+              "latency_mean_ms": 399.308382513118,
+              "latency_p95_ms": 1318.3189100003797
             },
             {
-              "tau": 0.9996200154676157,
+              "tau": 0.999290327286966,
               "escalation_rate": 0.225,
               "accuracy": 1.0,
-              "usd_per_1k": 0.0851652,
-              "latency_mean_ms": 508.14000749378465,
-              "latency_p95_ms": 1764.5210099872197
+              "usd_per_1k": 0.0776202,
+              "latency_mean_ms": 432.8041400149232,
+              "latency_p95_ms": 1447.749970044242
             },
             {
-              "tau": 0.9997040427585456,
+              "tau": 0.9992903273668983,
               "escalation_rate": 0.25,
               "accuracy": 1.0,
-              "usd_per_1k": 0.09341520000000002,
-              "latency_mean_ms": 523.3559349930147,
-              "latency_p95_ms": 1764.5210099872197
+              "usd_per_1k": 0.0850077,
+              "latency_mean_ms": 464.11199501308147,
+              "latency_p95_ms": 1447.749970044242
             },
             {
-              "tau": 0.9997040427937988,
+              "tau": 0.9992903296564961,
               "escalation_rate": 0.275,
               "accuracy": 1.0,
-              "usd_per_1k": 0.10130895000000001,
-              "latency_mean_ms": 567.5240924931131,
-              "latency_p95_ms": 1895.4924850142559
+              "usd_per_1k": 0.09241395,
+              "latency_mean_ms": 493.25730251148343,
+              "latency_p95_ms": 1447.749970044242
             },
             {
-              "tau": 0.9997388095653363,
+              "tau": 0.9993736634441724,
               "escalation_rate": 0.3,
               "accuracy": 1.0,
-              "usd_per_1k": 0.10970895,
-              "latency_mean_ms": 589.3919949914562,
-              "latency_p95_ms": 1895.4924850142559
+              "usd_per_1k": 0.1001202,
+              "latency_mean_ms": 520.1964425126789,
+              "latency_p95_ms": 1447.749970044242
             },
             {
-              "tau": 0.9997965729776981,
+              "tau": 0.9994472182374365,
               "escalation_rate": 0.325,
               "accuracy": 1.0,
-              "usd_per_1k": 0.1177152,
-              "latency_mean_ms": 607.2825699928217,
-              "latency_p95_ms": 1895.4924850142559
+              "usd_per_1k": 0.10760144999999999,
+              "latency_mean_ms": 571.4020825136686,
+              "latency_p95_ms": 1518.961550120729
             },
             {
-              "tau": 0.9997965730261801,
+              "tau": 0.9994472195289358,
               "escalation_rate": 0.35,
               "accuracy": 1.0,
-              "usd_per_1k": 0.12579645,
-              "latency_mean_ms": 641.9946199923288,
-              "latency_p95_ms": 1895.4924850142559
+              "usd_per_1k": 0.11517645,
+              "latency_mean_ms": 595.733235013904,
+              "latency_p95_ms": 1518.961550120729
             },
             {
-              "tau": 0.9998204719479936,
+              "tau": 0.9995694413106009,
+              "escalation_rate": 0.375,
+              "accuracy": 1.0,
+              "usd_per_1k": 0.1225827,
+              "latency_mean_ms": 616.3155625137733,
+              "latency_p95_ms": 1518.961550120729
+            },
+            {
+              "tau": 0.9996646487438346,
+              "escalation_rate": 0.4,
+              "accuracy": 1.0,
+              "usd_per_1k": 0.12998895,
+              "latency_mean_ms": 637.9894975136267,
+              "latency_p95_ms": 1518.961550120729
+            },
+            {
+              "tau": 0.9996646488820367,
               "escalation_rate": 0.425,
               "accuracy": 1.0,
-              "usd_per_1k": 0.15050894999999997,
-              "latency_mean_ms": 720.8755049912725,
-              "latency_p95_ms": 1895.4924850142559
+              "usd_per_1k": 0.1372077,
+              "latency_mean_ms": 668.0399600154487,
+              "latency_p95_ms": 1518.961550120729
             },
             {
-              "tau": 0.999820471990781,
+              "tau": 0.9996646498412189,
               "escalation_rate": 0.45,
               "accuracy": 1.0,
-              "usd_per_1k": 0.15859020000000001,
-              "latency_mean_ms": 746.345722489059,
-              "latency_p95_ms": 1895.4924850142559
+              "usd_per_1k": 0.14468894999999998,
+              "latency_mean_ms": 693.2291000150144,
+              "latency_p95_ms": 1518.961550120729
             },
             {
-              "tau": 0.9998204720121758,
+              "tau": 0.9997040416019093,
               "escalation_rate": 0.475,
               "accuracy": 1.0,
-              "usd_per_1k": 0.16704645,
-              "latency_mean_ms": 766.9727199885529,
-              "latency_p95_ms": 1895.4924850142559
+              "usd_per_1k": 0.15235769999999998,
+              "latency_mean_ms": 724.0677500143647,
+              "latency_p95_ms": 1518.961550120729
             },
             {
-              "tau": 0.999841563801787,
+              "tau": 0.9997040418617471,
               "escalation_rate": 0.5,
               "accuracy": 1.0,
-              "usd_per_1k": 0.17510895,
-              "latency_mean_ms": 796.3122799876146,
-              "latency_p95_ms": 1895.4924850142559
+              "usd_per_1k": 0.15980144999999998,
+              "latency_mean_ms": 754.9651175155304,
+              "latency_p95_ms": 1518.961550120729
             },
             {
-              "tau": 0.999860177859073,
+              "tau": 0.9997040420186373,
               "escalation_rate": 0.525,
               "accuracy": 1.0,
-              "usd_per_1k": 0.18320895000000004,
-              "latency_mean_ms": 814.3711799872108,
-              "latency_p95_ms": 1895.4924850142559
+              "usd_per_1k": 0.1671327,
+              "latency_mean_ms": 779.4743050180841,
+              "latency_p95_ms": 1518.961550120729
             },
             {
-              "tau": 0.9998601779090622,
+              "tau": 0.9997040429817472,
               "escalation_rate": 0.55,
               "accuracy": 1.0,
-              "usd_per_1k": 0.1914402,
-              "latency_mean_ms": 837.2494999872288,
-              "latency_p95_ms": 1895.4924850142559
+              "usd_per_1k": 0.17455769999999998,
+              "latency_mean_ms": 800.3156500199111,
+              "latency_p95_ms": 1518.961550120729
             },
             {
-              "tau": 0.9998766054543741,
+              "tau": 0.9997388087519602,
               "escalation_rate": 0.575,
               "accuracy": 1.0,
-              "usd_per_1k": 0.19952145000000002,
-              "latency_mean_ms": 858.1006499880459,
-              "latency_p95_ms": 1895.4924850142559
+              "usd_per_1k": 0.18303270000000002,
+              "latency_mean_ms": 829.7102775191888,
+              "latency_p95_ms": 1518.961550120729
             },
             {
-              "tau": 0.9998911031165856,
+              "tau": 0.999738808775969,
               "escalation_rate": 0.6,
               "accuracy": 1.0,
-              "usd_per_1k": 0.20769645000000003,
-              "latency_mean_ms": 877.7489224885358,
-              "latency_p95_ms": 1895.4924850142559
+              "usd_per_1k": 0.19038270000000002,
+              "latency_mean_ms": 857.9245775181334,
+              "latency_p95_ms": 1518.961550120729
             },
             {
-              "tau": 0.99990389753913,
+              "tau": 0.9997694924177094,
+              "escalation_rate": 0.625,
+              "accuracy": 1.0,
+              "usd_per_1k": 0.1977702,
+              "latency_mean_ms": 884.1661325161112,
+              "latency_p95_ms": 1518.961550120729
+            },
+            {
+              "tau": 0.9997694932781737,
               "escalation_rate": 0.65,
               "accuracy": 1.0,
-              "usd_per_1k": 0.22397145,
-              "latency_mean_ms": 934.7651699878043,
-              "latency_p95_ms": 1930.4761399747804
+              "usd_per_1k": 0.2052702,
+              "latency_mean_ms": 919.8765575187281,
+              "latency_p95_ms": 1607.6196351379615
             },
             {
-              "tau": 0.9999038975620382,
+              "tau": 0.9997965720203817,
               "escalation_rate": 0.675,
               "accuracy": 1.0,
-              "usd_per_1k": 0.23229645,
-              "latency_mean_ms": 953.691039988189,
-              "latency_p95_ms": 1930.4761399747804
+              "usd_per_1k": 0.21293895,
+              "latency_mean_ms": 943.327025018516,
+              "latency_p95_ms": 1607.6196351379615
             },
             {
-              "tau": 0.9999038975734921,
+              "tau": 0.9997965723284518,
               "escalation_rate": 0.7,
               "accuracy": 1.0,
-              "usd_per_1k": 0.24035895000000002,
-              "latency_mean_ms": 982.333837490296,
-              "latency_p95_ms": 1930.4761399747804
+              "usd_per_1k": 0.22021395000000002,
+              "latency_mean_ms": 966.9894600199768,
+              "latency_p95_ms": 1607.6196351379615
             },
             {
-              "tau": 0.9999038976193171,
+              "tau": 0.9998415633060547,
               "escalation_rate": 0.725,
               "accuracy": 1.0,
-              "usd_per_1k": 0.24836520000000004,
-              "latency_mean_ms": 1000.686902491725,
-              "latency_p95_ms": 1930.4761399747804
+              "usd_per_1k": 0.2274702,
+              "latency_mean_ms": 1003.9432550198399,
+              "latency_p95_ms": 1654.7118000627956
             },
             {
-              "tau": 0.9999151889686975,
+              "tau": 0.9998415633729789,
               "escalation_rate": 0.75,
               "accuracy": 1.0,
-              "usd_per_1k": 0.25682145,
-              "latency_mean_ms": 1035.1919924927643,
-              "latency_p95_ms": 1930.4761399747804
+              "usd_per_1k": 0.2348577,
+              "latency_mean_ms": 1042.079812521115,
+              "latency_p95_ms": 1760.6709049898197
             },
             {
-              "tau": 0.9999151889889144,
+              "tau": 0.9998415637126594,
               "escalation_rate": 0.775,
               "accuracy": 1.0,
-              "usd_per_1k": 0.26477145,
-              "latency_mean_ms": 1055.2191749942722,
-              "latency_p95_ms": 1930.4761399747804
+              "usd_per_1k": 0.2421327,
+              "latency_mean_ms": 1062.630932519096,
+              "latency_p95_ms": 1760.6709049898197
             },
             {
-              "tau": 0.9999251537816229,
+              "tau": 0.9998415637180541,
               "escalation_rate": 0.8,
               "accuracy": 1.0,
-              "usd_per_1k": 0.2727027,
-              "latency_mean_ms": 1101.260814993293,
-              "latency_p95_ms": 1945.7289250625759
+              "usd_per_1k": 0.24967020000000004,
+              "latency_mean_ms": 1086.1381625174545,
+              "latency_p95_ms": 1760.6709049898197
             },
             {
-              "tau": 0.999941708755285,
+              "tau": 0.999860177385914,
+              "escalation_rate": 0.825,
+              "accuracy": 1.0,
+              "usd_per_1k": 0.25711395,
+              "latency_mean_ms": 1113.0302200181177,
+              "latency_p95_ms": 1760.6709049898197
+            },
+            {
+              "tau": 0.9998766054629801,
               "escalation_rate": 0.85,
               "accuracy": 1.0,
-              "usd_per_1k": 0.28910895,
-              "latency_mean_ms": 1163.4399624919752,
-              "latency_p95_ms": 1989.566389977699
+              "usd_per_1k": 0.26444520000000005,
+              "latency_mean_ms": 1140.8613825187786,
+              "latency_p95_ms": 1760.6709049898197
             },
             {
-              "tau": 0.9999485577679308,
+              "tau": 0.9998911030525134,
               "escalation_rate": 0.875,
               "accuracy": 1.0,
-              "usd_per_1k": 0.29762144999999995,
-              "latency_mean_ms": 1190.1924824895104,
-              "latency_p95_ms": 1989.566389977699
+              "usd_per_1k": 0.27211395000000005,
+              "latency_mean_ms": 1179.1485200199531,
+              "latency_p95_ms": 1760.6709049898197
             },
             {
-              "tau": 0.9999485577801942,
+              "tau": 0.9999038975841731,
+              "escalation_rate": 0.9,
+              "accuracy": 1.0,
+              "usd_per_1k": 0.2797452,
+              "latency_mean_ms": 1205.7903900189558,
+              "latency_p95_ms": 1760.6709049898197
+            },
+            {
+              "tau": 0.9999038975943408,
               "escalation_rate": 0.925,
               "accuracy": 1.0,
-              "usd_per_1k": 0.31455269999999996,
-              "latency_mean_ms": 1257.2328774898779,
-              "latency_p95_ms": 2051.802504976513
+              "usd_per_1k": 0.28733895000000004,
+              "latency_mean_ms": 1239.9396675202297,
+              "latency_p95_ms": 1760.6709049898197
             },
             {
-              "tau": 0.9999546021421678,
+              "tau": 0.999933947828797,
               "escalation_rate": 0.95,
               "accuracy": 1.0,
-              "usd_per_1k": 0.3226152,
-              "latency_mean_ms": 1308.5284824919654,
-              "latency_p95_ms": 2073.276649951003
+              "usd_per_1k": 0.29506395,
+              "latency_mean_ms": 1274.470132519491,
+              "latency_p95_ms": 1760.6709049898197
             },
             {
-              "tau": 0.9999599362982518,
+              "tau": 0.9999485577799353,
               "escalation_rate": 0.975,
               "accuracy": 1.0,
-              "usd_per_1k": 0.33118395,
-              "latency_mean_ms": 1340.1930899912259,
-              "latency_p95_ms": 2073.276649951003
+              "usd_per_1k": 0.30278895,
+              "latency_mean_ms": 1301.7560450185556,
+              "latency_p95_ms": 1760.6709049898197
             },
             {
               "tau": 1.000000001,
               "escalation_rate": 1.0,
               "accuracy": 1.0,
-              "usd_per_1k": 0.33956519999999996,
-              "latency_mean_ms": 1360.9051924897358,
-              "latency_p95_ms": 2073.276649951003
+              "usd_per_1k": 0.31057019999999996,
+              "latency_mean_ms": 1318.3265050203772,
+              "latency_p95_ms": 1760.6709049898197
+            }
+          ]
+        }
+      }
+    },
+    "complaint_urgency": {
+      "title": "BS4 - Urgenza di un reclamo in arrivo",
+      "kind": "ordinal",
+      "dataset": "Sintetico: 40 reclami scritti a mano, 10 per livello, sul modello della gestione dei reclami di un distributore gas (nessun dato reale)",
+      "systems": {
+        "msdecision": {
+          "models": [
+            "microsoft-decision-1"
+          ],
+          "complete": true,
+          "quality": {
+            "n": 40,
+            "errors": 0,
+            "accuracy": 0.975,
+            "accuracy_ci": [
+              0.925,
+              1.0
+            ],
+            "n_answered": 40,
+            "within1": 1.0,
+            "mae": 0.025,
+            "qwk": 0.9901960784313726,
+            "qwk_ci": [
+              0.965034965034965,
+              1.0
+            ],
+            "spearman": 0.9666114581720096,
+            "pass_accuracy": 1.0,
+            "pass_f1": 1.0,
+            "mean_pred_level": 1.475,
+            "mean_gold_level": 1.5
+          },
+          "latency": {
+            "mean_ms": 199.5950475014979,
+            "p50_ms": 185.37339998874813,
+            "p90_ms": 230.70954995928332,
+            "p95_ms": 289.81427503167646,
+            "p99_ms": 312.84278401872143,
+            "server_p50_ms": null
+          },
+          "cost": {
+            "usd_per_1k": 0.011623500000000002,
+            "usd_total": 0.00046494000000000006,
+            "input_tokens_mean": 276.75,
+            "cached_share": 0.0,
+            "output_tokens_mean": 1.0,
+            "reasoning_tokens_mean": 0.0
+          },
+          "calibration": {
+            "ece": 0.01347366816354778,
+            "brier": 0.021739620067996773,
+            "auroc_correct": 0.9743589743589743,
+            "share_p_ge_099": 0.725,
+            "reliability": [
+              {
+                "bin": 9,
+                "n": 40,
+                "confidence": 0.9884736681635478,
+                "accuracy": 0.975
+              }
+            ]
+          }
+        },
+        "gpt-5.4-none": {
+          "models": [
+            "gpt-5.4-2026-03-05"
+          ],
+          "complete": true,
+          "quality": {
+            "n": 40,
+            "errors": 0,
+            "accuracy": 0.975,
+            "accuracy_ci": [
+              0.925,
+              1.0
+            ],
+            "n_answered": 40,
+            "within1": 1.0,
+            "mae": 0.025,
+            "qwk": 0.9897959183673469,
+            "qwk_ci": [
+              0.9639724342843106,
+              1.0
+            ],
+            "spearman": 0.9977575653851117,
+            "pass_accuracy": 1.0,
+            "pass_f1": 1.0,
+            "mean_pred_level": 1.525,
+            "mean_gold_level": 1.5
+          },
+          "latency": {
+            "mean_ms": 1301.2781174998963,
+            "p50_ms": 1201.8731499556452,
+            "p90_ms": 1597.4307100754231,
+            "p95_ms": 1803.9824149280319,
+            "p99_ms": 2862.7988229563916,
+            "server_p50_ms": null
+          },
+          "cost": {
+            "usd_per_1k": 1.2296875,
+            "usd_total": 0.0491875,
+            "input_tokens_mean": 383.875,
+            "cached_share": 0.0,
+            "output_tokens_mean": 18.0,
+            "reasoning_tokens_mean": 0.0
+          },
+          "calibration": {
+            "ece": 0.01827646446575012,
+            "brier": 0.013361166134713073,
+            "auroc_correct": 1.0,
+            "share_p_ge_099": 0.975,
+            "reliability": [
+              {
+                "bin": 7,
+                "n": 1,
+                "confidence": 0.7310585786300048,
+                "accuracy": 0.0
+              },
+              {
+                "bin": 9,
+                "n": 39,
+                "confidence": 1.0,
+                "accuracy": 1.0
+              }
+            ]
+          }
+        },
+        "gpt-5.4-medium": {
+          "models": [
+            "gpt-5.4-2026-03-05"
+          ],
+          "complete": true,
+          "quality": {
+            "n": 40,
+            "errors": 0,
+            "accuracy": 0.975,
+            "accuracy_ci": [
+              0.925,
+              1.0
+            ],
+            "n_answered": 40,
+            "within1": 1.0,
+            "mae": 0.025,
+            "qwk": 0.9897959183673469,
+            "qwk_ci": [
+              0.9627791563275434,
+              1.0
+            ],
+            "spearman": 0.990495371559646,
+            "pass_accuracy": 1.0,
+            "pass_f1": 1.0,
+            "mean_pred_level": 1.525,
+            "mean_gold_level": 1.5
+          },
+          "latency": {
+            "mean_ms": 1815.7336250005756,
+            "p50_ms": 1702.98974995967,
+            "p90_ms": 2630.3804700030014,
+            "p95_ms": 2664.0944249927993,
+            "p99_ms": 2910.08516701404,
+            "server_p50_ms": null
+          },
+          "cost": {
+            "usd_per_1k": 2.0434375,
+            "usd_total": 0.0817375,
+            "input_tokens_mean": 383.875,
+            "cached_share": 0.0,
+            "output_tokens_mean": 72.25,
+            "reasoning_tokens_mean": 52.25
+          },
+          "calibration": null
+        },
+        "gpt-5.4-mini-none": {
+          "models": [
+            "gpt-5.4-mini-2026-03-17"
+          ],
+          "complete": true,
+          "quality": {
+            "n": 40,
+            "errors": 0,
+            "accuracy": 0.975,
+            "accuracy_ci": [
+              0.925,
+              1.0
+            ],
+            "n_answered": 40,
+            "within1": 1.0,
+            "mae": 0.025,
+            "qwk": 0.9901960784313726,
+            "qwk_ci": [
+              0.965034965034965,
+              1.0
+            ],
+            "spearman": 0.9756195459877682,
+            "pass_accuracy": 1.0,
+            "pass_f1": 1.0,
+            "mean_pred_level": 1.475,
+            "mean_gold_level": 1.5
+          },
+          "latency": {
+            "mean_ms": 1029.6462949947454,
+            "p50_ms": 1025.3791500581428,
+            "p90_ms": 1276.2091700336896,
+            "p95_ms": 1377.202010009205,
+            "p99_ms": 1524.6384059695993,
+            "server_p50_ms": null
+          },
+          "cost": {
+            "usd_per_1k": 0.36890625,
+            "usd_total": 0.01475625,
+            "input_tokens_mean": 383.875,
+            "cached_share": 0.0,
+            "output_tokens_mean": 18.0,
+            "reasoning_tokens_mean": 0.0
+          },
+          "calibration": {
+            "ece": 0.013139696670745871,
+            "brier": 0.0041113732360396294,
+            "auroc_correct": 1.0,
+            "share_p_ge_099": 0.95,
+            "reliability": [
+              {
+                "bin": 1,
+                "n": 1,
+                "confidence": 0.14804719803168945,
+                "accuracy": 0.0
+              },
+              {
+                "bin": 6,
+                "n": 1,
+                "confidence": 0.6224593312018546,
+                "accuracy": 1.0
+              },
+              {
+                "bin": 9,
+                "n": 38,
+                "confidence": 1.0,
+                "accuracy": 1.0
+              }
+            ]
+          }
+        }
+      },
+      "reference": "msdecision",
+      "mcnemar": {
+        "gpt-5.4-none": {
+          "a_only": 1,
+          "b_only": 1,
+          "p_value": 1.0
+        },
+        "gpt-5.4-medium": {
+          "a_only": 1,
+          "b_only": 1,
+          "p_value": 1.0
+        },
+        "gpt-5.4-mini-none": {
+          "a_only": 0,
+          "b_only": 0,
+          "p_value": 1.0
+        }
+      },
+      "cascades": {
+        "msdecision->gpt-5.4-none": {
+          "first": "msdecision",
+          "fallback": "gpt-5.4-none",
+          "signal": "confidence",
+          "parity": {
+            "escalation_rate": 0.025,
+            "accuracy": 0.975,
+            "usd_per_1k": 0.04206100000000001,
+            "latency_mean_ms": 247.0075799996266,
+            "latency_p95_ms": 320.48987751768504,
+            "tau_folds": [
+              0.0,
+              0.9060157579617542
+            ]
+          },
+          "near_parity": {
+            "escalation_rate": 0.025,
+            "accuracy": 0.975,
+            "usd_per_1k": 0.04206100000000001,
+            "latency_mean_ms": 247.0075799996266,
+            "latency_p95_ms": 320.48987751768504,
+            "tau_folds": [
+              0.0,
+              0.9060157579617542
+            ]
+          },
+          "sweep": [
+            {
+              "tau": 0.0,
+              "escalation_rate": 0.0,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.011623500000000002,
+              "latency_mean_ms": 199.5950475014979,
+              "latency_p95_ms": 289.81427503167646
+            },
+            {
+              "tau": 0.8826206353931051,
+              "escalation_rate": 0.0,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.011623500000000002,
+              "latency_mean_ms": 199.5950475014979,
+              "latency_p95_ms": 289.81427503167646
+            },
+            {
+              "tau": 0.8972066120824427,
+              "escalation_rate": 0.025,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.04206100000000001,
+              "latency_mean_ms": 247.0075799996266,
+              "latency_p95_ms": 307.14512005215505
+            },
+            {
+              "tau": 0.9060157579617542,
+              "escalation_rate": 0.05,
+              "accuracy": 1.0,
+              "usd_per_1k": 0.07274850000000001,
+              "latency_mean_ms": 273.38039749884047,
+              "latency_p95_ms": 362.80277999466955
+            },
+            {
+              "tau": 0.9441458884351297,
+              "escalation_rate": 0.075,
+              "accuracy": 1.0,
+              "usd_per_1k": 0.103061,
+              "latency_mean_ms": 300.76221500057727,
+              "latency_p95_ms": 1240.0528749858493
+            },
+            {
+              "tau": 0.9585502362769761,
+              "escalation_rate": 0.1,
+              "accuracy": 1.0,
+              "usd_per_1k": 0.13362349999999998,
+              "latency_mean_ms": 332.9775050020544,
+              "latency_p95_ms": 1313.1648200913328
+            },
+            {
+              "tau": 0.9623458657085985,
+              "escalation_rate": 0.125,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.165311,
+              "latency_mean_ms": 367.13643000402953,
+              "latency_p95_ms": 1477.0845000341067
+            },
+            {
+              "tau": 0.97103188519704,
+              "escalation_rate": 0.15,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.19624850000000002,
+              "latency_mean_ms": 403.4407875034958,
+              "latency_p95_ms": 1541.476965055335
+            },
+            {
+              "tau": 0.9782048614542541,
+              "escalation_rate": 0.175,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.22699850000000005,
+              "latency_mean_ms": 429.5129125035601,
+              "latency_p95_ms": 1541.476965055335
+            },
+            {
+              "tau": 0.9784906211588087,
+              "escalation_rate": 0.2,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.2574985,
+              "latency_mean_ms": 458.47159000404645,
+              "latency_p95_ms": 1541.476965055335
+            },
+            {
+              "tau": 0.9791018202309165,
+              "escalation_rate": 0.225,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.28862350000000003,
+              "latency_mean_ms": 481.0732325015124,
+              "latency_p95_ms": 1541.476965055335
+            },
+            {
+              "tau": 0.9828468662794139,
+              "escalation_rate": 0.25,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.3196235,
+              "latency_mean_ms": 513.8372775021708,
+              "latency_p95_ms": 1541.476965055335
+            },
+            {
+              "tau": 0.988017601900446,
+              "escalation_rate": 0.275,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.35006099999999996,
+              "latency_mean_ms": 551.6720850020647,
+              "latency_p95_ms": 1654.9644599494056
+            },
+            {
+              "tau": 0.9919840427476093,
+              "escalation_rate": 0.3,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.380936,
+              "latency_mean_ms": 582.3907350015361,
+              "latency_p95_ms": 1654.9644599494056
+            },
+            {
+              "tau": 0.9933459234770471,
+              "escalation_rate": 0.325,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.41137350000000006,
+              "latency_mean_ms": 604.9727100034943,
+              "latency_p95_ms": 1654.9644599494056
+            },
+            {
+              "tau": 0.9955777993783924,
+              "escalation_rate": 0.35,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.4428734999999999,
+              "latency_mean_ms": 642.7064500021515,
+              "latency_p95_ms": 1696.663854952203
+            },
+            {
+              "tau": 0.9963909970285666,
+              "escalation_rate": 0.375,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.4738735,
+              "latency_mean_ms": 684.1109975008294,
+              "latency_p95_ms": 1738.374289992498
+            },
+            {
+              "tau": 0.9965174010004006,
+              "escalation_rate": 0.4,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.5048735000000001,
+              "latency_mean_ms": 703.9073324995115,
+              "latency_p95_ms": 1738.374289992498
+            },
+            {
+              "tau": 0.9970483583380173,
+              "escalation_rate": 0.425,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.5358109999999999,
+              "latency_mean_ms": 733.3195974992123,
+              "latency_p95_ms": 1738.374289992498
+            },
+            {
+              "tau": 0.9976044882356013,
+              "escalation_rate": 0.45,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.566936,
+              "latency_mean_ms": 766.3010899996152,
+              "latency_p95_ms": 1738.374289992498
+            },
+            {
+              "tau": 0.997744355428444,
+              "escalation_rate": 0.475,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.598061,
+              "latency_mean_ms": 795.2337249997072,
+              "latency_p95_ms": 1738.374289992498
+            },
+            {
+              "tau": 0.9979348063170077,
+              "escalation_rate": 0.5,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.629186,
+              "latency_mean_ms": 822.5416900007986,
+              "latency_p95_ms": 1738.374289992498
+            },
+            {
+              "tau": 0.9985524438404204,
+              "escalation_rate": 0.525,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.6607485000000001,
+              "latency_mean_ms": 854.1892075008946,
+              "latency_p95_ms": 1738.374289992498
+            },
+            {
+              "tau": 0.9990973642164583,
+              "escalation_rate": 0.55,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.6911235,
+              "latency_mean_ms": 884.4113375002053,
+              "latency_p95_ms": 1738.374289992498
+            },
+            {
+              "tau": 0.9993997638401894,
+              "escalation_rate": 0.575,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.7213109999999999,
+              "latency_mean_ms": 921.1476700002095,
+              "latency_p95_ms": 1738.374289992498
+            },
+            {
+              "tau": 0.9994176501468971,
+              "escalation_rate": 0.6,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.7514360000000001,
+              "latency_mean_ms": 958.2935550017282,
+              "latency_p95_ms": 1738.374289992498
+            },
+            {
+              "tau": 0.9994610559075151,
+              "escalation_rate": 0.625,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.781686,
+              "latency_mean_ms": 985.1004950003698,
+              "latency_p95_ms": 1738.374289992498
+            },
+            {
+              "tau": 0.9994701817226851,
+              "escalation_rate": 0.65,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.8119359999999999,
+              "latency_mean_ms": 1021.0349675006,
+              "latency_p95_ms": 1738.374289992498
+            },
+            {
+              "tau": 0.999516611268444,
+              "escalation_rate": 0.675,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.8422485000000001,
+              "latency_mean_ms": 1050.9064949990716,
+              "latency_p95_ms": 1738.374289992498
+            },
+            {
+              "tau": 0.9995630505430569,
+              "escalation_rate": 0.7,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.8724360000000001,
+              "latency_mean_ms": 1073.116494997521,
+              "latency_p95_ms": 1738.374289992498
+            },
+            {
+              "tau": 0.9996660598307777,
+              "escalation_rate": 0.725,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.9023110000000001,
+              "latency_mean_ms": 1118.0943199957255,
+              "latency_p95_ms": 1835.0698250229466
+            },
+            {
+              "tau": 0.9997630533006133,
+              "escalation_rate": 0.75,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.933061,
+              "latency_mean_ms": 1145.4422874958254,
+              "latency_p95_ms": 1835.0698250229466
+            },
+            {
+              "tau": 0.9997660821468356,
+              "escalation_rate": 0.775,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.9644985,
+              "latency_mean_ms": 1232.4571774952346,
+              "latency_p95_ms": 2021.0332999238742
+            },
+            {
+              "tau": 0.9997791677177047,
+              "escalation_rate": 0.8,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.9946235,
+              "latency_mean_ms": 1260.6107724946924,
+              "latency_p95_ms": 2021.0332999238742
+            },
+            {
+              "tau": 0.9998146230305861,
+              "escalation_rate": 0.825,
+              "accuracy": 0.975,
+              "usd_per_1k": 1.0262485,
+              "latency_mean_ms": 1288.6884699953953,
+              "latency_p95_ms": 2021.0332999238742
+            },
+            {
+              "tau": 0.9998217338470919,
+              "escalation_rate": 0.85,
+              "accuracy": 0.975,
+              "usd_per_1k": 1.0567485,
+              "latency_mean_ms": 1323.2461474952288,
+              "latency_p95_ms": 2021.0332999238742
+            },
+            {
+              "tau": 0.9998373495190055,
+              "escalation_rate": 0.875,
+              "accuracy": 0.975,
+              "usd_per_1k": 1.0871235,
+              "latency_mean_ms": 1351.3242199958768,
+              "latency_p95_ms": 2021.0332999238742
+            },
+            {
+              "tau": 0.9998774744464435,
+              "escalation_rate": 0.9,
+              "accuracy": 0.975,
+              "usd_per_1k": 1.1187485000000001,
+              "latency_mean_ms": 1381.617074998212,
+              "latency_p95_ms": 2021.0332999238742
+            },
+            {
+              "tau": 0.9998818421157761,
+              "escalation_rate": 0.925,
+              "accuracy": 0.975,
+              "usd_per_1k": 1.1493735,
+              "latency_mean_ms": 1405.723079998279,
+              "latency_p95_ms": 2021.0332999238742
+            },
+            {
+              "tau": 0.9999236771055378,
+              "escalation_rate": 0.95,
+              "accuracy": 0.975,
+              "usd_per_1k": 1.1798735,
+              "latency_mean_ms": 1434.8399324982893,
+              "latency_p95_ms": 2021.0332999238742
+            },
+            {
+              "tau": 0.9999262934798674,
+              "escalation_rate": 0.975,
+              "accuracy": 0.975,
+              "usd_per_1k": 1.2107485000000002,
+              "latency_mean_ms": 1461.1005949991522,
+              "latency_p95_ms": 2021.0332999238742
+            },
+            {
+              "tau": 1.000000001,
+              "escalation_rate": 1.0,
+              "accuracy": 0.975,
+              "usd_per_1k": 1.241311,
+              "latency_mean_ms": 1500.8731650013942,
+              "latency_p95_ms": 2021.0332999238742
+            }
+          ]
+        },
+        "msdecision->gpt-5.4-medium": {
+          "first": "msdecision",
+          "fallback": "gpt-5.4-medium",
+          "signal": "confidence",
+          "parity": {
+            "escalation_rate": 0.025,
+            "accuracy": 0.975,
+            "usd_per_1k": 0.06081099999999999,
+            "latency_mean_ms": 237.73683750187047,
+            "latency_p95_ms": 311.21913501992873,
+            "tau_folds": [
+              0.0,
+              0.9060157579617542
+            ]
+          },
+          "near_parity": {
+            "escalation_rate": 0.025,
+            "accuracy": 0.975,
+            "usd_per_1k": 0.06081099999999999,
+            "latency_mean_ms": 237.73683750187047,
+            "latency_p95_ms": 311.21913501992873,
+            "tau_folds": [
+              0.0,
+              0.9060157579617542
+            ]
+          },
+          "sweep": [
+            {
+              "tau": 0.0,
+              "escalation_rate": 0.0,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.011623500000000002,
+              "latency_mean_ms": 199.5950475014979,
+              "latency_p95_ms": 289.81427503167646
+            },
+            {
+              "tau": 0.8826206353931051,
+              "escalation_rate": 0.0,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.011623500000000002,
+              "latency_mean_ms": 199.5950475014979,
+              "latency_p95_ms": 289.81427503167646
+            },
+            {
+              "tau": 0.8972066120824427,
+              "escalation_rate": 0.025,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.060811000000000004,
+              "latency_mean_ms": 237.73683750187047,
+              "latency_p95_ms": 307.14512005215505
+            },
+            {
+              "tau": 0.9060157579617542,
+              "escalation_rate": 0.05,
+              "accuracy": 1.0,
+              "usd_per_1k": 0.1136235,
+              "latency_mean_ms": 280.7815775013296,
+              "latency_p95_ms": 386.0133299953265
+            },
+            {
+              "tau": 0.9441458884351297,
+              "escalation_rate": 0.075,
+              "accuracy": 1.0,
+              "usd_per_1k": 0.21106100000000003,
+              "latency_mean_ms": 351.11056250170805,
+              "latency_p95_ms": 1710.994694993132
+            },
+            {
+              "tau": 0.9585502362769761,
+              "escalation_rate": 0.1,
+              "accuracy": 1.0,
+              "usd_per_1k": 0.2573735,
+              "latency_mean_ms": 392.29579500097316,
+              "latency_p95_ms": 1836.3325649464966
+            },
+            {
+              "tau": 0.9623458657085985,
+              "escalation_rate": 0.125,
+              "accuracy": 1.0,
+              "usd_per_1k": 0.322061,
+              "latency_mean_ms": 452.56618250277825,
+              "latency_p95_ms": 1937.3599749931582
+            },
+            {
+              "tau": 0.97103188519704,
+              "escalation_rate": 0.15,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.42049849999999994,
+              "latency_mean_ms": 518.9724050025688,
+              "latency_p95_ms": 2593.916270049521
+            },
+            {
+              "tau": 0.9782048614542541,
+              "escalation_rate": 0.175,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.4662485,
+              "latency_mean_ms": 585.0584300031187,
+              "latency_p95_ms": 2818.8065400288906
+            },
+            {
+              "tau": 0.9784906211588087,
+              "escalation_rate": 0.2,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.5421235,
+              "latency_mean_ms": 659.3597825034522,
+              "latency_p95_ms": 2863.275019964203
+            },
+            {
+              "tau": 0.9791018202309165,
+              "escalation_rate": 0.225,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.5874984999999999,
+              "latency_mean_ms": 700.6559950037627,
+              "latency_p95_ms": 2863.275019964203
+            },
+            {
+              "tau": 0.9828468662794139,
+              "escalation_rate": 0.25,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.6492485,
+              "latency_mean_ms": 757.4895800033119,
+              "latency_p95_ms": 2863.275019964203
+            },
+            {
+              "tau": 0.988017601900446,
+              "escalation_rate": 0.275,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.691686,
+              "latency_mean_ms": 790.0629000010667,
+              "latency_p95_ms": 2863.275019964203
+            },
+            {
+              "tau": 0.9919840427476093,
+              "escalation_rate": 0.3,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.7536860000000001,
+              "latency_mean_ms": 853.1138774997089,
+              "latency_p95_ms": 2863.275019964203
+            },
+            {
+              "tau": 0.9933459234770471,
+              "escalation_rate": 0.325,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.8069985000000001,
+              "latency_mean_ms": 903.4513224993134,
+              "latency_p95_ms": 2863.275019964203
+            },
+            {
+              "tau": 0.9955777993783924,
+              "escalation_rate": 0.35,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.8594984999999999,
+              "latency_mean_ms": 939.8151974979555,
+              "latency_p95_ms": 2863.275019964203
+            },
+            {
+              "tau": 0.9963909970285666,
+              "escalation_rate": 0.375,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.9144985000000001,
+              "latency_mean_ms": 997.4892924976302,
+              "latency_p95_ms": 2863.275019964203
+            },
+            {
+              "tau": 0.9965174010004006,
+              "escalation_rate": 0.4,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.9661235000000001,
+              "latency_mean_ms": 1040.505559995654,
+              "latency_p95_ms": 2863.275019964203
+            },
+            {
+              "tau": 0.9970483583380173,
+              "escalation_rate": 0.425,
+              "accuracy": 0.975,
+              "usd_per_1k": 1.022186,
+              "latency_mean_ms": 1075.7684774958761,
+              "latency_p95_ms": 2863.275019964203
+            },
+            {
+              "tau": 0.9976044882356013,
+              "escalation_rate": 0.45,
+              "accuracy": 0.975,
+              "usd_per_1k": 1.075436,
+              "latency_mean_ms": 1141.4917099958984,
+              "latency_p95_ms": 2863.275019964203
+            },
+            {
+              "tau": 0.997744355428444,
+              "escalation_rate": 0.475,
+              "accuracy": 0.975,
+              "usd_per_1k": 1.134686,
+              "latency_mean_ms": 1193.9594749972457,
+              "latency_p95_ms": 2863.275019964203
+            },
+            {
+              "tau": 0.9979348063170077,
+              "escalation_rate": 0.5,
+              "accuracy": 0.975,
+              "usd_per_1k": 1.1883110000000001,
+              "latency_mean_ms": 1237.1766824973747,
+              "latency_p95_ms": 2863.275019964203
+            },
+            {
+              "tau": 0.9985524438404204,
+              "escalation_rate": 0.525,
+              "accuracy": 0.975,
+              "usd_per_1k": 1.2461235000000002,
+              "latency_mean_ms": 1274.4259074970614,
+              "latency_p95_ms": 2863.275019964203
+            },
+            {
+              "tau": 0.9990973642164583,
+              "escalation_rate": 0.55,
+              "accuracy": 0.975,
+              "usd_per_1k": 1.2892485,
+              "latency_mean_ms": 1312.9980299971066,
+              "latency_p95_ms": 2863.275019964203
+            },
+            {
+              "tau": 0.9993997638401894,
+              "escalation_rate": 0.575,
+              "accuracy": 0.975,
+              "usd_per_1k": 1.3333109999999997,
+              "latency_mean_ms": 1345.5262574978406,
+              "latency_p95_ms": 2863.275019964203
+            },
+            {
+              "tau": 0.9994176501468971,
+              "escalation_rate": 0.6,
+              "accuracy": 0.975,
+              "usd_per_1k": 1.3739359999999998,
+              "latency_mean_ms": 1384.1499024973018,
+              "latency_p95_ms": 2863.275019964203
+            },
+            {
+              "tau": 0.9994610559075151,
+              "escalation_rate": 0.625,
+              "accuracy": 0.975,
+              "usd_per_1k": 1.417686,
+              "latency_mean_ms": 1413.5035199986305,
+              "latency_p95_ms": 2863.275019964203
+            },
+            {
+              "tau": 0.9994701817226851,
+              "escalation_rate": 0.65,
+              "accuracy": 0.975,
+              "usd_per_1k": 1.460311,
+              "latency_mean_ms": 1450.6644500012044,
+              "latency_p95_ms": 2863.275019964203
+            },
+            {
+              "tau": 0.999516611268444,
+              "escalation_rate": 0.675,
+              "accuracy": 0.975,
+              "usd_per_1k": 1.5018734999999999,
+              "latency_mean_ms": 1477.7892550016986,
+              "latency_p95_ms": 2863.275019964203
+            },
+            {
+              "tau": 0.9995630505430569,
+              "escalation_rate": 0.7,
+              "accuracy": 0.975,
+              "usd_per_1k": 1.548186,
+              "latency_mean_ms": 1515.012752500479,
+              "latency_p95_ms": 2863.275019964203
+            },
+            {
+              "tau": 0.9996660598307777,
+              "escalation_rate": 0.725,
+              "accuracy": 0.975,
+              "usd_per_1k": 1.5889359999999997,
+              "latency_mean_ms": 1552.6059775002068,
+              "latency_p95_ms": 2863.275019964203
+            },
+            {
+              "tau": 0.9997630533006133,
+              "escalation_rate": 0.75,
+              "accuracy": 0.975,
+              "usd_per_1k": 1.633561,
+              "latency_mean_ms": 1587.2181799990358,
+              "latency_p95_ms": 2863.275019964203
+            },
+            {
+              "tau": 0.9997660821468356,
+              "escalation_rate": 0.775,
+              "accuracy": 0.975,
+              "usd_per_1k": 1.6799985,
+              "latency_mean_ms": 1637.3520549968816,
+              "latency_p95_ms": 2863.275019964203
+            },
+            {
+              "tau": 0.9997791677177047,
+              "escalation_rate": 0.8,
+              "accuracy": 0.975,
+              "usd_per_1k": 1.7202484999999998,
+              "latency_mean_ms": 1680.3922574967146,
+              "latency_p95_ms": 2863.275019964203
+            },
+            {
+              "tau": 0.9998146230305861,
+              "escalation_rate": 0.825,
+              "accuracy": 0.975,
+              "usd_per_1k": 1.7747485,
+              "latency_mean_ms": 1723.3201399969403,
+              "latency_p95_ms": 2863.275019964203
+            },
+            {
+              "tau": 0.9998217338470919,
+              "escalation_rate": 0.85,
+              "accuracy": 0.975,
+              "usd_per_1k": 1.8146234999999997,
+              "latency_mean_ms": 1761.5202899993164,
+              "latency_p95_ms": 2863.275019964203
+            },
+            {
+              "tau": 0.9998373495190055,
+              "escalation_rate": 0.875,
+              "accuracy": 0.975,
+              "usd_per_1k": 1.8528734999999998,
+              "latency_mean_ms": 1803.7418949970743,
+              "latency_p95_ms": 2863.275019964203
+            },
+            {
+              "tau": 0.9998774744464435,
+              "escalation_rate": 0.9,
+              "accuracy": 0.975,
+              "usd_per_1k": 1.8916235,
+              "latency_mean_ms": 1833.3991099993,
+              "latency_p95_ms": 2863.275019964203
+            },
+            {
+              "tau": 0.9998818421157761,
+              "escalation_rate": 0.925,
+              "accuracy": 0.975,
+              "usd_per_1k": 1.9297484999999999,
+              "latency_mean_ms": 1860.4199549998157,
+              "latency_p95_ms": 2863.275019964203
+            },
+            {
+              "tau": 0.9999236771055378,
+              "escalation_rate": 0.95,
+              "accuracy": 0.975,
+              "usd_per_1k": 1.9759985000000002,
+              "latency_mean_ms": 1904.8134400014533,
+              "latency_p95_ms": 2863.275019964203
+            },
+            {
+              "tau": 0.9999262934798674,
+              "escalation_rate": 0.975,
+              "accuracy": 0.975,
+              "usd_per_1k": 2.0154984999999996,
+              "latency_mean_ms": 1959.4298275012989,
+              "latency_p95_ms": 2863.275019964203
+            },
+            {
+              "tau": 1.000000001,
+              "escalation_rate": 1.0,
+              "accuracy": 0.975,
+              "usd_per_1k": 2.0550609999999994,
+              "latency_mean_ms": 2015.3286725020735,
+              "latency_p95_ms": 2863.275019964203
+            }
+          ]
+        },
+        "msdecision->gpt-5.4-mini-none": {
+          "first": "msdecision",
+          "fallback": "gpt-5.4-mini-none",
+          "signal": "confidence",
+          "parity": {
+            "escalation_rate": 0.0,
+            "accuracy": 0.975,
+            "usd_per_1k": 0.0116235,
+            "latency_mean_ms": 199.5950475014979,
+            "latency_p95_ms": 263.3739675366087,
+            "tau_folds": [
+              0.0,
+              0.0
+            ]
+          },
+          "near_parity": {
+            "escalation_rate": 0.0,
+            "accuracy": 0.975,
+            "usd_per_1k": 0.0116235,
+            "latency_mean_ms": 199.5950475014979,
+            "latency_p95_ms": 263.3739675366087,
+            "tau_folds": [
+              0.0,
+              0.0
+            ]
+          },
+          "sweep": [
+            {
+              "tau": 0.0,
+              "escalation_rate": 0.0,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.011623500000000002,
+              "latency_mean_ms": 199.5950475014979,
+              "latency_p95_ms": 289.81427503167646
+            },
+            {
+              "tau": 0.8826206353931051,
+              "escalation_rate": 0.0,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.011623500000000002,
+              "latency_mean_ms": 199.5950475014979,
+              "latency_p95_ms": 289.81427503167646
+            },
+            {
+              "tau": 0.8972066120824427,
+              "escalation_rate": 0.025,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.020754750000000002,
+              "latency_mean_ms": 222.10672250075731,
+              "latency_p95_ms": 307.14512005215505
+            },
+            {
+              "tau": 0.9060157579617542,
+              "escalation_rate": 0.05,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.029961,
+              "latency_mean_ms": 249.010835000081,
+              "latency_p95_ms": 354.75309999310196
+            },
+            {
+              "tau": 0.9441458884351297,
+              "escalation_rate": 0.075,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.039054750000000006,
+              "latency_mean_ms": 268.72976000013296,
+              "latency_p95_ms": 1002.0578300231134
+            },
+            {
+              "tau": 0.9585502362769761,
+              "escalation_rate": 0.1,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.0482235,
+              "latency_mean_ms": 297.3104550008429,
+              "latency_p95_ms": 1084.7690699505615
+            },
+            {
+              "tau": 0.9623458657085985,
+              "escalation_rate": 0.125,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.05772975,
+              "latency_mean_ms": 317.33858000079636,
+              "latency_p95_ms": 1084.7690699505615
+            },
+            {
+              "tau": 0.97103188519704,
+              "escalation_rate": 0.15,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.067011,
+              "latency_mean_ms": 349.1130725014955,
+              "latency_p95_ms": 1261.4378149854017
+            },
+            {
+              "tau": 0.9782048614542541,
+              "escalation_rate": 0.175,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.07623600000000001,
+              "latency_mean_ms": 376.10495499975514,
+              "latency_p95_ms": 1261.4378149854017
+            },
+            {
+              "tau": 0.9784906211588087,
+              "escalation_rate": 0.2,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.08538600000000002,
+              "latency_mean_ms": 401.8570175016066,
+              "latency_p95_ms": 1261.4378149854017
+            },
+            {
+              "tau": 0.9791018202309165,
+              "escalation_rate": 0.225,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.0947235,
+              "latency_mean_ms": 421.39796250266954,
+              "latency_p95_ms": 1261.4378149854017
+            },
+            {
+              "tau": 0.9828468662794139,
+              "escalation_rate": 0.25,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.10402349999999999,
+              "latency_mean_ms": 438.69457250111736,
+              "latency_p95_ms": 1261.4378149854017
+            },
+            {
+              "tau": 0.988017601900446,
+              "escalation_rate": 0.275,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.11315474999999998,
+              "latency_mean_ms": 473.0879550013924,
+              "latency_p95_ms": 1335.664825001731
+            },
+            {
+              "tau": 0.9919840427476093,
+              "escalation_rate": 0.3,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.12241725000000002,
+              "latency_mean_ms": 495.3770075022476,
+              "latency_p95_ms": 1335.664825001731
+            },
+            {
+              "tau": 0.9933459234770471,
+              "escalation_rate": 0.325,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.1315485,
+              "latency_mean_ms": 523.2230275025358,
+              "latency_p95_ms": 1335.664825001731
+            },
+            {
+              "tau": 0.9955777993783924,
+              "escalation_rate": 0.35,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.14099850000000003,
+              "latency_mean_ms": 552.6393200008897,
+              "latency_p95_ms": 1367.3922599409705
+            },
+            {
+              "tau": 0.9963909970285666,
+              "escalation_rate": 0.375,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.1502985,
+              "latency_mean_ms": 577.3236950015416,
+              "latency_p95_ms": 1367.3922599409705
+            },
+            {
+              "tau": 0.9965174010004006,
+              "escalation_rate": 0.4,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.1595985,
+              "latency_mean_ms": 600.5932375002885,
+              "latency_p95_ms": 1367.3922599409705
+            },
+            {
+              "tau": 0.9970483583380173,
+              "escalation_rate": 0.425,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.16887975000000002,
+              "latency_mean_ms": 632.1707374998368,
+              "latency_p95_ms": 1474.6267699985763
+            },
+            {
+              "tau": 0.9976044882356013,
+              "escalation_rate": 0.45,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.17821725,
+              "latency_mean_ms": 661.4601099980064,
+              "latency_p95_ms": 1474.6267699985763
+            },
+            {
+              "tau": 0.997744355428444,
+              "escalation_rate": 0.475,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.18755475000000002,
+              "latency_mean_ms": 687.3689624975668,
+              "latency_p95_ms": 1474.6267699985763
+            },
+            {
+              "tau": 0.9979348063170077,
+              "escalation_rate": 0.5,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.19689225000000002,
+              "latency_mean_ms": 716.5231999970274,
+              "latency_p95_ms": 1474.6267699985763
+            },
+            {
+              "tau": 0.9985524438404204,
+              "escalation_rate": 0.525,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.20636100000000004,
+              "latency_mean_ms": 756.5503024961799,
+              "latency_p95_ms": 1571.0563700355124
+            },
+            {
+              "tau": 0.9990973642164583,
+              "escalation_rate": 0.55,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.21547350000000004,
+              "latency_mean_ms": 778.502309997566,
+              "latency_p95_ms": 1571.0563700355124
+            },
+            {
+              "tau": 0.9993997638401894,
+              "escalation_rate": 0.575,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.22452975,
+              "latency_mean_ms": 800.4623949964298,
+              "latency_p95_ms": 1571.0563700355124
+            },
+            {
+              "tau": 0.9994176501468971,
+              "escalation_rate": 0.6,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.23356725,
+              "latency_mean_ms": 825.9792899974855,
+              "latency_p95_ms": 1571.0563700355124
+            },
+            {
+              "tau": 0.9994610559075151,
+              "escalation_rate": 0.625,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.24264224999999998,
+              "latency_mean_ms": 846.2665224971715,
+              "latency_p95_ms": 1571.0563700355124
+            },
+            {
+              "tau": 0.9994701817226851,
+              "escalation_rate": 0.65,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.25171725,
+              "latency_mean_ms": 872.5995299988426,
+              "latency_p95_ms": 1571.0563700355124
+            },
+            {
+              "tau": 0.999516611268444,
+              "escalation_rate": 0.675,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.260811,
+              "latency_mean_ms": 902.6557224977296,
+              "latency_p95_ms": 1571.0563700355124
+            },
+            {
+              "tau": 0.9995630505430569,
+              "escalation_rate": 0.7,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.26986725,
+              "latency_mean_ms": 924.2606624990003,
+              "latency_p95_ms": 1571.0563700355124
+            },
+            {
+              "tau": 0.9996660598307777,
+              "escalation_rate": 0.725,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.27882975,
+              "latency_mean_ms": 944.6364774979884,
+              "latency_p95_ms": 1571.0563700355124
+            },
+            {
+              "tau": 0.9997630533006133,
+              "escalation_rate": 0.75,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.28805475,
+              "latency_mean_ms": 977.7183375001187,
+              "latency_p95_ms": 1571.0563700355124
+            },
+            {
+              "tau": 0.9997660821468356,
+              "escalation_rate": 0.775,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.29748600000000003,
+              "latency_mean_ms": 1012.8450749994954,
+              "latency_p95_ms": 1602.4230250040996
+            },
+            {
+              "tau": 0.9997791677177047,
+              "escalation_rate": 0.8,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.3065235,
+              "latency_mean_ms": 1042.8218099987134,
+              "latency_p95_ms": 1602.4230250040996
+            },
+            {
+              "tau": 0.9998146230305861,
+              "escalation_rate": 0.825,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.31601100000000004,
+              "latency_mean_ms": 1062.8992799989646,
+              "latency_p95_ms": 1602.4230250040996
+            },
+            {
+              "tau": 0.9998217338470919,
+              "escalation_rate": 0.85,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.32516100000000003,
+              "latency_mean_ms": 1093.0084224994062,
+              "latency_p95_ms": 1602.4230250040996
+            },
+            {
+              "tau": 0.9998373495190055,
+              "escalation_rate": 0.875,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.3342735,
+              "latency_mean_ms": 1117.7449749986408,
+              "latency_p95_ms": 1602.4230250040996
+            },
+            {
+              "tau": 0.9998774744464435,
+              "escalation_rate": 0.9,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.34376100000000004,
+              "latency_mean_ms": 1137.1188449964393,
+              "latency_p95_ms": 1602.4230250040996
+            },
+            {
+              "tau": 0.9998818421157761,
+              "escalation_rate": 0.925,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.3529485,
+              "latency_mean_ms": 1156.710722495336,
+              "latency_p95_ms": 1602.4230250040996
+            },
+            {
+              "tau": 0.9999236771055378,
+              "escalation_rate": 0.95,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.3620985,
+              "latency_mean_ms": 1177.6969724945957,
+              "latency_p95_ms": 1602.4230250040996
+            },
+            {
+              "tau": 0.9999262934798674,
+              "escalation_rate": 0.975,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.371361,
+              "latency_mean_ms": 1206.8408399936743,
+              "latency_p95_ms": 1602.4230250040996
+            },
+            {
+              "tau": 1.000000001,
+              "escalation_rate": 1.0,
+              "accuracy": 0.975,
+              "usd_per_1k": 0.38052975,
+              "latency_mean_ms": 1229.2413424962433,
+              "latency_p95_ms": 1602.4230250040996
             }
           ]
         }

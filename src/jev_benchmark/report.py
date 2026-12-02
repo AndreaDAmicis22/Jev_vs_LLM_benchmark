@@ -916,7 +916,8 @@ def render_markdown(summary: dict) -> str:
                 "",
                 "*Esatta* conta le richieste fallite come errori; le altre metriche sono calcolate sulle "
                 "richieste con risposta. Spearman usa il punteggio atteso (media pesata dei livelli) quando "
-                "disponibile. *Gate ≥3*: decisione binaria accetta/rifiuta (helpfulness ≥ 3).",
+                "disponibile. *Gate ≥3*: decisione binaria sul livello ≥ 3 (S3: risposta accettabile, "
+                "helpfulness ≥ 3; BS4: emergenza da passare al pronto intervento).",
                 "",
             ]
         if entry.get("mcnemar"):
@@ -1041,7 +1042,8 @@ def render_markdown(summary: dict) -> str:
             "",
             _picture("tradeoff", "Accuratezza vs costo"),
             "",
-            f"{dm} risponde a tutte le richieste; quelle con probabilità (scenari Choice) o confidenza (S3) sotto la "
+            f"{dm} risponde a tutte le richieste; quelle con probabilità della risposta (scenari Choice e sì/no) o "
+            "confidenza (scenari Score) sotto la "
             "soglia τ vengono inoltrate all'LLM. Per la variante *media su 3 ordini* viene inoltrata anche ogni "
             "richiesta su cui i tre ordini delle opzioni non concordano. Il punto operativo è la soglia più bassa che "
             "raggiunge l'accuratezza dell'LLM da solo (o -2 punti), scelta con *2-fold cross-fitting* (si sceglie "

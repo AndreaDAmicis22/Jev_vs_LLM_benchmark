@@ -49,7 +49,8 @@ opzioni predefinite, giudizio di qualità).
 - `score`: `criteria` è una lista di livelli dal più basso al più alto, e la risposta restituisce un
   punteggio pesato, le probabilità per livello e una confidenza;
 - `noul`: sì/no, `criteria` opzionale con chiavi `true`/`false`, e la risposta restituisce la probabilità
-  del sì;
+  del sì (`answers.<id>.noul`, un numero tra 0 e 1, senza distribuzione né confidenza: il PoC ricava
+  la confidenza come |2p − 1|). Verificato dal vivo il 2 dicembre 2026 con S5 e BS3;
 - gli id delle domande (`intent`) non sono visti dal modello: servono solo a ritrovare le risposte.
 
 ## Formato della risposta

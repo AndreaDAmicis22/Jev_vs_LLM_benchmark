@@ -71,6 +71,10 @@ body { background: #0B141E; overflow: hidden; font-family: var(--sans); -webkit-
 .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 32px; }
 .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
 .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; }
+.grid5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 24px; }
+.grid5 .scard { padding: 28px 24px; }
+.grid5 .scard-title { font-size: 27px; }
+.prim-use { font-size: 22px; font-weight: 600; color: var(--ink); border-top: 2px solid var(--line); padding-top: 12px; }
 .card, .card-blue, .scard { background: var(--card); border: 2px solid var(--line); border-radius: 20px; padding: 40px; display: flex; flex-direction: column; gap: 16px; }
 .card-blue { border: 3px solid var(--blue); }
 .scard { padding: 32px; gap: 12px; }
@@ -270,12 +274,12 @@ td.ko { color: var(--med); font-weight: 600; }
     <div class="pipe-box in3"><p class="pipe-title">Scelta + probabilità</p><p class="pipe-text">Es. card_arrival con p = 0,993, più la distribuzione su tutte le opzioni: dice quanto è sicuro.</p></div>
   </div>
   <div class="grid3 in4">
-    <div class="scard"><p class="card-tag">choice</p><p class="card-text">Una opzione tra N. Routing, classificazione, passo successivo.</p></div>
-    <div class="scard"><p class="card-tag">score</p><p class="card-text">Un livello su una scala ordinata. Voti di qualità, priorità, gravità.</p></div>
-    <div class="scard"><p class="card-tag">noul</p><p class="card-text">Sì o no, con la probabilità del sì. Filtri, gate, controlli.</p></div>
+    <div class="scard"><p class="card-tag">choice</p><p class="card-text">Una opzione tra N. Routing, classificazione, passo successivo.</p><p class="prim-use">Provata in S1, S2, S4 · BS1, BS2</p></div>
+    <div class="scard"><p class="card-tag">score</p><p class="card-text">Un livello su una scala ordinata. Voti di qualità, priorità, gravità.</p><p class="prim-use">Provata in S3 · BS4</p></div>
+    <div class="scard"><p class="card-tag">noul</p><p class="card-text">Sì o no, con la probabilità del sì. Filtri, gate, controlli.</p><p class="prim-use">Provata in S5 · BS3</p></div>
   </div>
   <div class="footer"><span>Modello di decisione o LLM generativo? · Benchmark su Microsoft Foundry</span><span class="pg"></span></div>
-  <aside class="notes">Differenza chiave con un LLM: l’LLM genera token uno alla volta e la risposta va poi validata; la sua confidenza non è nativa, si ricava dai logprob e solo senza reasoning. Il modello di decisione invece restituisce direttamente una distribuzione di probabilità sulle opzioni. Tre primitive: choice, score e noul.</aside>
+  <aside class="notes">Differenza chiave con un LLM: l’LLM genera token uno alla volta e la risposta va poi validata; la sua confidenza non è nativa, si ricava dai logprob e solo senza reasoning. Il modello di decisione invece restituisce direttamente una distribuzione di probabilità sulle opzioni. Tre primitive: choice, score e noul. Il benchmark le prova tutte e tre, sia sui dataset pubblici (S1-S5) sia sugli scenari di business del distributore gas (BS1-BS4).</aside>
 </section>
 
 <!-- 4 -->
@@ -340,16 +344,17 @@ td.ko { color: var(--med); font-weight: 600; }
 <!-- 6 -->
 <section class="slide">
   <p class="eyebrow">Come abbiamo misurato</p>
-  <h2 class="title">Quattro scenari, 500 casi ciascuno</h2>
-  <div class="grid4">
-    <div class="scard in"><p class="card-tag">S1 · Banking77</p><h3 class="scard-title">Richieste in ingresso</h3><p class="card-num">77</p><p class="card-text">intent bancari. Instradare il messaggio di un cliente.</p><p class="scard-meta">Inglese</p></div>
-    <div class="scard in2"><p class="card-tag">S2 · ABCD</p><h3 class="scard-title">Passo successivo nel workflow</h3><p class="card-num">30</p><p class="card-text">azioni. Data la procedura (SOP) e la conversazione, cosa fa l’agente adesso?</p><p class="scard-meta">Inglese</p></div>
-    <div class="scard in3"><p class="card-tag">S3 · HelpSteer2</p><h3 class="scard-title">Qualità di un output generato</h3><p class="card-num">0–4</p><p class="card-text">livelli di utilità. Un modello giudica la risposta di un LLM.</p><p class="scard-meta">Inglese</p></div>
-    <div class="scard in4"><p class="card-tag">S4 · MASSIVE it-IT</p><h3 class="scard-title">Richieste in italiano</h3><p class="card-num">60</p><p class="card-text">intent di un assistente virtuale. Testi localizzati da madrelingua.</p><p class="scard-meta">Italiano</p></div>
+  <h2 class="title">Cinque scenari pubblici, 500 casi ciascuno</h2>
+  <div class="grid5">
+    <div class="scard in"><p class="card-tag">S1 · Banking77</p><h3 class="scard-title">Richieste in ingresso</h3><p class="card-num">77</p><p class="card-text">intent bancari. Instradare il messaggio di un cliente.</p><p class="scard-meta">choice · inglese</p></div>
+    <div class="scard in2"><p class="card-tag">S2 · ABCD</p><h3 class="scard-title">Passo successivo nel workflow</h3><p class="card-num">30</p><p class="card-text">azioni. Data la procedura (SOP) e la conversazione, cosa fa l’agente adesso?</p><p class="scard-meta">choice · inglese</p></div>
+    <div class="scard in3"><p class="card-tag">S3 · HelpSteer2</p><h3 class="scard-title">Qualità di un output generato</h3><p class="card-num">0–4</p><p class="card-text">livelli di utilità. Un modello giudica la risposta di un LLM.</p><p class="scard-meta">score · inglese</p></div>
+    <div class="scard in4"><p class="card-tag">S4 · MASSIVE it-IT</p><h3 class="scard-title">Richieste in italiano</h3><p class="card-num">60</p><p class="card-text">intent di un assistente virtuale. Testi localizzati da madrelingua.</p><p class="scard-meta">choice · italiano</p></div>
+    <div class="scard in4"><p class="card-tag">S5 · HaluEval</p><h3 class="scard-title">Verifica di una risposta</h3><p class="card-num">sì/no</p><p class="card-text">La risposta di un assistente è corretta secondo i documenti? Un controllo anti-allucinazioni.</p><p class="scard-meta">noul · inglese</p></div>
   </div>
   <p class="small">Dataset pubblici con etichette umane e licenze aperte. Campioni bilanciati tra le classi e identici per tutti i sistemi, quindi il confronto è appaiato, caso per caso.</p>
   <div class="footer"><span>Modello di decisione o LLM generativo? · Benchmark su Microsoft Foundry</span><span class="pg"></span></div>
-  <aside class="notes">I quattro scenari coprono i tre casi d’uso del brief più uno in italiano, richiesto in revisione. S2 è il più difficile: bisogna capire a che punto della procedura si trova la conversazione. S3 è ordinale e si valuta anche come quality gate binario (accetta se il voto è almeno 3). In S4 testi, istruzioni e opzioni sono in italiano, come in un deployment reale. Le prossime quattro slide mostrano un caso vero per ogni scenario.</aside>
+  <aside class="notes">I quattro scenari coprono i tre casi d’uso del brief più uno in italiano, richiesto in revisione. S2 è il più difficile: bisogna capire a che punto della procedura si trova la conversazione. S3 è ordinale e si valuta anche come quality gate binario (accetta se il voto è almeno 3). In S4 testi, istruzioni e opzioni sono in italiano, come in un deployment reale. S5, aggiunto dopo, prova la terza primitiva, il sì/no: controllare se la risposta di un assistente è corretta secondo i documenti di riferimento, il tipico guardrail di un chatbot. Le prossime cinque slide mostrano un caso vero per ogni scenario.</aside>
 </section>
 
 <!-- S1 -->

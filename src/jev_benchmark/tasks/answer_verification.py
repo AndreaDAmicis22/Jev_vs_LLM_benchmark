@@ -14,6 +14,10 @@ hallucinated ones are full sentences of 5+ words): only questions whose two answ
 4 words, and the final period is dropped from every answer (it ends 49% of the short hallucinated
 answers and 1% of the right ones). From that pool, 500 distinct questions, drawn with a fixed seed;
 250 are shown with the right answer and 250 with the hallucinated one, so each question appears once.
+
+One harmless question (about a Kinks album, "Schoolboys in Disgrace") is rejected by the default Azure
+content filter on every GPT-5.4 deployment (HTTP 400): it is replaced IN PLACE by the next question of
+the seeded order, with the same kind of answer shown, so the other 499 examples stay exactly the same.
 """
 
 from __future__ import annotations
@@ -26,6 +30,9 @@ from jev_benchmark.tasks.base import Example, Task, TaskKind, download
 
 HALUEVAL_QA_URL = "https://raw.githubusercontent.com/RUCAIBox/HaluEval/main/data/qa_data.json"
 MAX_ANSWER_WORDS = 4
+# HaluEval QA rows whose prompt the Azure OpenAI content filter rejects on every GPT-5.4 deployment
+# (false positive, see the module docstring and docs/03-metodologia.md).
+CONTENT_FILTERED_ROWS = frozenset({8667})
 
 ANSWERS: dict[str, str] = {
     "yes": (
@@ -80,7 +87,14 @@ def prepare(total: int = 500, seed: int = 42) -> list[Example]:
     rng.shuffle(pool)
     if total > len(pool):
         raise ValueError(f"Cannot sample {total} questions: only {len(pool)} have short answers")
-    picked = pool[:total]
+    picked, spares = pool[:total], iter(pool[total:])
+    # Replace filtered rows in place: positions, and so the answer shown for every other row, do not move.
+    picked = [
+        next(r for r in spares if r[0] not in CONTENT_FILTERED_ROWS)
+        if i in CONTENT_FILTERED_ROWS
+        else (i, row)
+        for i, row in picked
+    ]
     shown = ["right"] * (total // 2) + ["hallucinated"] * (total // 2)
     rng.shuffle(shown)
     examples = [

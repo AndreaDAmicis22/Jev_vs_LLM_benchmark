@@ -8,6 +8,7 @@ import pytest
 
 from jev_benchmark.runner import load_predictions, results_path
 from jev_benchmark.tasks import BENCHMARK_SIZE, SUITES, TASKS, TaskKind, get_preparer, resolve_tasks
+from jev_benchmark.tasks.answer_verification import CONTENT_FILTERED_ROWS as FILTERED_QA_ROWS
 from jev_benchmark.tasks.answer_verification import MAX_ANSWER_WORDS
 from jev_benchmark.tasks.base import balanced_quotas, render_state_text, stratified_sample
 from jev_benchmark.tasks.gas_pec_routing import BILLING, DISASTERS
@@ -16,9 +17,11 @@ from jev_benchmark.tasks.output_quality import CONTENT_FILTERED_ROWS, render_pro
 MAIN = [m.TASK.name for m in SUITES["main"]]
 BUSINESS = [m.TASK.name for m in SUITES["business"]]
 
-# Pairs dropped from S3 because the Azure content filter blocks them: their old predictions are kept
-# in the results as evidence, and the metrics ignore them (they align to the current set).
-EXCLUDED_IDS = {f"helpsteer2-val-{row:04d}" for row in CONTENT_FILTERED_ROWS}
+# Items dropped from S3 and S5 because the Azure content filter blocks them: their old predictions are
+# kept in the results as evidence, and the metrics ignore them (they align to the current set).
+EXCLUDED_IDS = {f"helpsteer2-val-{row:04d}" for row in CONTENT_FILTERED_ROWS} | {
+    f"halueval-qa-{row:05d}" for row in FILTERED_QA_ROWS
+}
 
 N_OPTIONS = {
     "intent_routing": 77,
@@ -146,6 +149,7 @@ def test_answer_verification_set_is_balanced_and_length_controlled():
     answers = [ex.state["assistant_answer"] for ex in examples]
     assert all(len(a.split()) <= MAX_ANSWER_WORDS and not a.endswith(".") for a in answers)
     assert all(str(ex.meta["row"]) in ex.id and ex.meta["shown"] not in ex.id for ex in examples)
+    assert not EXCLUDED_IDS & {ex.id for ex in examples}
 
 
 def test_workflow_examples():

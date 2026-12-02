@@ -1,6 +1,6 @@
 # Risultati del benchmark · run `main`
 
-> Generato da `jevbench report` il 2026-11-30T18:26:32+00:00 (UTC). Modelli effettivamente serviti: `gpt-5.4-2026-03-05`, `gpt-5.4-mini-2026-03-17`, `microsoft-decision-1`.
+> Generato da `jevbench report` il 2026-12-02T16:31:18+00:00 (UTC). Modelli effettivamente serviti: `gpt-5.4-2026-03-05`, `gpt-5.4-mini-2026-03-17`, `microsoft-decision-1`.
 > Metodologia, limiti e interpretazione: [docs/03-metodologia.md](../../docs/03-metodologia.md) e [docs/04-risultati-e-raccomandazioni.md](../../docs/04-risultati-e-raccomandazioni.md).
 
 ## Sintesi
@@ -26,6 +26,10 @@
 | S4 · Richieste in italiano | GPT-5.4 · reasoning none | 83.4% [80.0–86.6] | macro-F1 0.836 | 1,073 | 1,626 | $1.15 |
 | S4 · Richieste in italiano | GPT-5.4 · reasoning medium | 83.6% [80.2–86.8] | macro-F1 0.836 | 1,485 | 3,437 | $2.27 |
 | S4 · Richieste in italiano | GPT-5.4 mini · reasoning none | 81.8% [78.2–85.2] | macro-F1 0.821 | 1,139 | 1,566 | $0.445 |
+| S5 · Verifica risposta (sì/no) | Microsoft-Decision-1 | 95.8% [94.0–97.4] | macro-F1 0.958 | 177 | 257 | $0.010 |
+| S5 · Verifica risposta (sì/no) | GPT-5.4 · reasoning none | 95.4% [93.6–97.2] | macro-F1 0.954 | 1,048 | 1,632 | $0.985 |
+| S5 · Verifica risposta (sì/no) | GPT-5.4 · reasoning medium | 96.2% [94.4–97.8] | macro-F1 0.962 | 1,990 | 4,207 | $2.26 |
+| S5 · Verifica risposta (sì/no) | GPT-5.4 mini · reasoning none | 93.8% [91.6–95.8] | macro-F1 0.938 | 1,017 | 1,627 | $0.296 |
 
 ## Qualità
 
@@ -84,7 +88,7 @@ Dataset: HelpSteer2 (NVIDIA, Wang et al. 2024), split validation, CC BY 4.0. Opz
 | GPT-5.4 · reasoning medium | 500/500 | 41.8% | 82.6% | 0.80 | 0.597 [0.538–0.655] | 0.621 | 71.2% | 0.611 | 1.83 (2.17) |
 | GPT-5.4 mini · reasoning none | 500/500 | 31.6% | 80.6% | 0.91 | 0.564 [0.502–0.620] | 0.578 | 69.4% | 0.633 | 2.06 (2.17) |
 
-*Esatta* conta le richieste fallite come errori; le altre metriche sono calcolate sulle richieste con risposta. Spearman usa il punteggio atteso (media pesata dei livelli) quando disponibile. *Gate ≥3*: decisione binaria accetta/rifiuta (helpfulness ≥ 3).
+*Esatta* conta le richieste fallite come errori; le altre metriche sono calcolate sulle richieste con risposta. Spearman usa il punteggio atteso (media pesata dei livelli) quando disponibile. *Gate ≥3*: decisione binaria sul livello ≥ 3 (S3: risposta accettabile, helpfulness ≥ 3; BS4: emergenza da passare al pronto intervento).
 
 Test di McNemar esatto (stessi esempi):
 
@@ -115,6 +119,25 @@ Test di McNemar esatto (stessi esempi):
 | Microsoft-Decision-1 vs GPT-5.4 · reasoning medium | 28 | 11 | 0.00948 |
 | Microsoft-Decision-1 vs GPT-5.4 mini · reasoning none | 33 | 7 | 4.23e-05 |
 
+### S5 - Verifica della risposta di un assistente (sì/no)
+
+Dataset: HaluEval QA (Li et al., EMNLP 2023, su HotpotQA/Wikipedia), MIT; risposte di massimo 4 parole, metà giuste e metà allucinate. Opzioni: 2.
+
+| Sistema | n | errori API | Accuratezza | IC 95% | Macro-F1 | IC 95% |
+|---|---|---|---|---|---|---|
+| Microsoft-Decision-1 | 500 | 0 | 95.8% | [94.0–97.4] | 0.958 | [0.940–0.974] |
+| GPT-5.4 · reasoning none | 500 | 0 | 95.4% | [93.6–97.2] | 0.954 | [0.936–0.972] |
+| GPT-5.4 · reasoning medium | 500 | 0 | 96.2% | [94.4–97.8] | 0.962 | [0.944–0.978] |
+| GPT-5.4 mini · reasoning none | 500 | 0 | 93.8% | [91.6–95.8] | 0.938 | [0.916–0.958] |
+
+Test di McNemar esatto (stessi esempi):
+
+| Confronto | Solo Microsoft-Decision-1 corretto | Solo l'altro sistema corretto | p-value |
+|---|---|---|---|
+| Microsoft-Decision-1 vs GPT-5.4 · reasoning none | 7 | 5 | 0.774 |
+| Microsoft-Decision-1 vs GPT-5.4 · reasoning medium | 6 | 8 | 0.791 |
+| Microsoft-Decision-1 vs GPT-5.4 mini · reasoning none | 14 | 4 | 0.0309 |
+
 <picture><source media="(prefers-color-scheme: dark)" srcset="figures/confusion-dark.png"><img alt="Matrici di confusione S3" src="figures/confusion-light.png"></picture>
 
 ## Latenza
@@ -142,6 +165,10 @@ Test di McNemar esatto (stessi esempi):
 | S4 · Richieste in italiano | GPT-5.4 · reasoning none | 1,144 | 1,073 | 1,380 | 1,626 | 3,023 | – |
 | S4 · Richieste in italiano | GPT-5.4 · reasoning medium | 1,764 | 1,485 | 2,565 | 3,437 | 5,619 | – |
 | S4 · Richieste in italiano | GPT-5.4 mini · reasoning none | 1,182 | 1,139 | 1,483 | 1,566 | 2,919 | – |
+| S5 · Verifica risposta (sì/no) | Microsoft-Decision-1 | 190 | 177 | 235 | 257 | 316 | – |
+| S5 · Verifica risposta (sì/no) | GPT-5.4 · reasoning none | 1,130 | 1,048 | 1,387 | 1,632 | 3,383 | – |
+| S5 · Verifica risposta (sì/no) | GPT-5.4 · reasoning medium | 2,304 | 1,990 | 3,560 | 4,207 | 6,198 | – |
+| S5 · Verifica risposta (sì/no) | GPT-5.4 mini · reasoning none | 1,133 | 1,017 | 1,516 | 1,627 | 3,648 | – |
 
 Latenze in millisecondi, misurate lato client sul tentativo andato a buon fine (connessioni già aperte da una richiesta di warm-up). *Server p50* è il tempo di elaborazione dichiarato dal gateway TypeSafe (`x-envoy-upstream-service-time`); Azure non espone un equivalente.
 
@@ -168,6 +195,10 @@ Latenze in millisecondi, misurate lato client sul tentativo andato a buon fine (
 | S4 · Richieste in italiano | GPT-5.4 · reasoning none | $1.15 | 1,579 | 87% | 19 | 0 | $0.573 |
 | S4 · Richieste in italiano | GPT-5.4 · reasoning medium | $2.27 | 1,579 | 84% | 87 | 66 | $1.13 |
 | S4 · Richieste in italiano | GPT-5.4 mini · reasoning none | $0.445 | 1,579 | 77% | 19 | 0 | $0.223 |
+| S5 · Verifica risposta (sì/no) | Microsoft-Decision-1 | $0.010 | 239 | 0% | 1 | 0 | $0.00503 |
+| S5 · Verifica risposta (sì/no) | GPT-5.4 · reasoning none | $0.985 | 298 | 0% | 16 | 0 | $0.492 |
+| S5 · Verifica risposta (sì/no) | GPT-5.4 · reasoning medium | $2.26 | 298 | 0% | 101 | 83 | $1.13 |
+| S5 · Verifica risposta (sì/no) | GPT-5.4 mini · reasoning none | $0.296 | 298 | 0% | 16 | 0 | $0.148 |
 
 Prezzi applicati: Microsoft-Decision-1 0.042 $/M token input, output gratuito ([fonte](https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/introducing-microsoft-decision-1-in-microsoft-foundry-for-decision-and-classific/4562742)); Jev 0.042 $/M token input, output gratuito ([fonte](https://docs.typesafe.ai/models.md)); GPT-5.4 2.5 $/M input, 0.25 $/M input in cache, 15.0 $/M output ([fonte](https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/introducing-gpt-5-4-in-microsoft-foundry/4499785)); GPT-5.4 mini 0.75 $/M input, 0.075 $/M in cache, 4.5 $/M output ([fonte](https://www.azurespeed.com/AzureAiModelPricing/Models/openai-gpt-5-4-mini)). I token dei modelli di decisione e di GPT-5.4 sono contati da tokenizer diversi.
 
@@ -194,6 +225,9 @@ Prezzi applicati: Microsoft-Decision-1 0.042 $/M token input, output gratuito ([
 | S4 · Richieste in italiano | Microsoft-Decision-1 · media su 3 ordini | 0.070 | 0.084 | 0.867 | 68% |
 | S4 · Richieste in italiano | GPT-5.4 · reasoning none | 0.149 | 0.147 | 0.770 | 90% |
 | S4 · Richieste in italiano | GPT-5.4 mini · reasoning none | 0.157 | 0.152 | 0.798 | 85% |
+| S5 · Verifica risposta (sì/no) | Microsoft-Decision-1 | 0.020 | 0.035 | 0.907 | 76% |
+| S5 · Verifica risposta (sì/no) | GPT-5.4 · reasoning none | 0.043 | 0.042 | 0.720 | 98% |
+| S5 · Verifica risposta (sì/no) | GPT-5.4 mini · reasoning none | 0.049 | 0.053 | 0.908 | 92% |
 
 La probabilità usata è quella assegnata alla risposta scelta: per i modelli di decisione la `probabilities[choice]`, per GPT-5.4 senza reasoning la probabilità della sequenza di token della label (logprobs). Con reasoning attivo l'API non restituisce logprobs.
 
@@ -201,7 +235,7 @@ La probabilità usata è quella assegnata alla risposta scelta: per i modelli di
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="figures/tradeoff-dark.png"><img alt="Accuratezza vs costo" src="figures/tradeoff-light.png"></picture>
 
-Microsoft-Decision-1 risponde a tutte le richieste; quelle con probabilità (scenari Choice) o confidenza (S3) sotto la soglia τ vengono inoltrate all'LLM. Per la variante *media su 3 ordini* viene inoltrata anche ogni richiesta su cui i tre ordini delle opzioni non concordano. Il punto operativo è la soglia più bassa che raggiunge l'accuratezza dell'LLM da solo (o -2 punti), scelta con *2-fold cross-fitting* (si sceglie τ su metà degli esempi e si misura sull'altra metà).
+Microsoft-Decision-1 risponde a tutte le richieste; quelle con probabilità della risposta (scenari Choice e sì/no) o confidenza (scenari Score) sotto la soglia τ vengono inoltrate all'LLM. Per la variante *media su 3 ordini* viene inoltrata anche ogni richiesta su cui i tre ordini delle opzioni non concordano. Il punto operativo è la soglia più bassa che raggiunge l'accuratezza dell'LLM da solo (o -2 punti), scelta con *2-fold cross-fitting* (si sceglie τ su metà degli esempi e si misura sull'altra metà).
 
 | Scenario | Cascata | Obiettivo | τ (fold 1, 2) | Inoltrate all'LLM | Accuratezza | USD / 1.000 richieste | Latenza media ms |
 |---|---|---|---|---|---|---|---|
@@ -247,6 +281,12 @@ Microsoft-Decision-1 risponde a tutte le richieste; quelle con probabilità (sce
 | S4 · Richieste in italiano | Microsoft-Decision-1 · media su 3 ordini → GPT-5.4 · reasoning medium | LLM - 2 punti | 0.000, 0.000 | 0% | 86.8% (LLM 83.6%) | $0.140 (LLM $2.27) | 301 (LLM 1,764) |
 | S4 · Richieste in italiano | Microsoft-Decision-1 · media su 3 ordini → GPT-5.4 mini · reasoning none | parità con LLM | 0.000, 0.000 | 0% | 86.8% (LLM 81.8%) | $0.140 (LLM $0.445) | 301 (LLM 1,182) |
 | S4 · Richieste in italiano | Microsoft-Decision-1 · media su 3 ordini → GPT-5.4 mini · reasoning none | LLM - 2 punti | 0.000, 0.000 | 0% | 86.8% (LLM 81.8%) | $0.140 (LLM $0.445) | 301 (LLM 1,182) |
+| S5 · Verifica risposta (sì/no) | Microsoft-Decision-1 → GPT-5.4 · reasoning none | parità con LLM | 0.000, 0.000 | 0% | 95.8% (LLM 95.4%) | $0.010 (LLM $0.985) | 190 (LLM 1,130) |
+| S5 · Verifica risposta (sì/no) | Microsoft-Decision-1 → GPT-5.4 · reasoning none | LLM - 2 punti | 0.000, 0.000 | 0% | 95.8% (LLM 95.4%) | $0.010 (LLM $0.985) | 190 (LLM 1,130) |
+| S5 · Verifica risposta (sì/no) | Microsoft-Decision-1 → GPT-5.4 · reasoning medium | parità con LLM | 0.000, 0.818 | 2% | 96.4% (LLM 96.2%) | $0.067 (LLM $2.26) | 248 (LLM 2,304) |
+| S5 · Verifica risposta (sì/no) | Microsoft-Decision-1 → GPT-5.4 · reasoning medium | LLM - 2 punti | 0.000, 0.000 | 0% | 95.8% (LLM 96.2%) | $0.010 (LLM $2.26) | 190 (LLM 2,304) |
+| S5 · Verifica risposta (sì/no) | Microsoft-Decision-1 → GPT-5.4 mini · reasoning none | parità con LLM | 0.000, 0.000 | 0% | 95.8% (LLM 93.8%) | $0.010 (LLM $0.296) | 190 (LLM 1,133) |
+| S5 · Verifica risposta (sì/no) | Microsoft-Decision-1 → GPT-5.4 mini · reasoning none | LLM - 2 punti | 0.000, 0.000 | 0% | 95.8% (LLM 93.8%) | $0.010 (LLM $0.296) | 190 (LLM 1,133) |
 
 ## Bias di posizione (ordine delle opzioni)
 
