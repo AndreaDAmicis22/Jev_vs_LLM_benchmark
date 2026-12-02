@@ -159,7 +159,7 @@ schermo (canvas 16:9). I font arrivano da Google Fonts; offline si usa il font d
 L'indirizzo riporta il numero di slide (`index.html#10`), così si può condividere un link a una slide
 precisa. Da browser, Stampa → Salva come PDF produce una pagina per slide.
 
-Nella stessa cartella c'è anche la versione PowerPoint:
+Nella stessa cartella c'è anche la versione PowerPoint, con le stesse 25 slide e le note del relatore:
 [`slides/Modello di decisione o LLM generativo.pptx`](<slides/Modello di decisione o LLM generativo.pptx>).
 
 Preset di sistemi, calcolati sul modello di decisione scelto:
