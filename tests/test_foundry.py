@@ -30,6 +30,13 @@ def test_ordinal_schema_uses_integer_levels():
     assert fmt["schema"]["properties"]["score"] == {"type": "integer", "enum": [0, 1, 2, 3, 4]}
 
 
+def test_yes_no_schema_is_an_enum_of_the_two_labels():
+    task = get_task("answer_verification")
+    fmt = build_response_format(task)
+    assert fmt["schema"]["properties"]["label"] == {"type": "string", "enum": ["yes", "no"]}
+    assert "Choose exactly one label" in build_system_prompt(task)
+
+
 def test_system_prompt_contains_same_instructions_and_descriptions():
     task = get_task("intent_routing")
     prompt = build_system_prompt(task)

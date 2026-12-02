@@ -1,4 +1,4 @@
-"""S5b - Triage of the tickets opened through an IT service-desk chatbot (synthetic data).
+"""BS2 - Triage of the tickets opened through an IT service-desk chatbot (synthetic data).
 
 Modelled on the internal IT assistant of a utility company: from the employee's first message the
 chatbot proposes the scope of the ticket (business application, workplace device, cross-cutting IT
@@ -42,7 +42,7 @@ SCOPES: dict[str, str] = {
 
 TASK = Task(
     name="it_ticket_triage",
-    title="S5b - Triage dei ticket del service desk IT",
+    title="BS2 - Triage dei ticket del service desk IT",
     kind=TaskKind.CHOICE,
     instructions=(
         "Un dipendente scrive all'assistente virtuale del service desk IT per aprire un ticket. In base al "

@@ -155,7 +155,13 @@ Il run è costato $0,78 per 552 richieste (di cui $0,003 per Decision-1). Numeri
 > diventa **GPT-5.4 mini**, l'alternativa più economica che funziona, e si aggiungono i criteri sul
 > bias di posizione. Revisione del 30 novembre 2026, ancora prima di qualsiasi risultato: i criteri si
 > applicano al modello di decisione selezionato, di default **Microsoft-Decision-1** (sotto "il
-> modello"); il bias si valuta al netto del rumore tra chiamate identiche.
+> modello"); il bias si valuta al netto del rumore tra chiamate identiche. Revisione del 2 dicembre
+> 2026, prima di eseguire il nuovo scenario: **S5** (verifica sì/no di una risposta, primitiva `noul`,
+> 500 esempi HaluEval QA) entra nel benchmark principale con **gli stessi criteri della tabella
+> principale** (accuratezza e McNemar contro mini, cascata con soglia sulla probabilità della risposta
+> scelta, max(P(sì), P(no))). I criteri sul bias di posizione non si applicano: una domanda sì/no non
+> ha un ordine delle opzioni. Gli scenari di business BS1-BS4 (casi sintetici, 40-50 per scenario)
+> restano esplorativi e non rientrano nei criteri.
 
 Per ogni scenario si confronta il modello (o la sua variante `-perm`, se migliora in modo
 significativo) con:

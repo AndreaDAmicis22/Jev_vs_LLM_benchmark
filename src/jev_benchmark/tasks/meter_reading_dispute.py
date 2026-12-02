@@ -1,9 +1,10 @@
-"""S5c - Is this complaint a dispute of a specific meter reading? (synthetic data)
+"""BS3 - Is this complaint a dispute of a specific meter reading? (synthetic data, yes/no)
 
 Modelled on the first step of a real complaint-handling agent of a gas distributor: before working a
 complaint automatically, the agent decides whether it disputes ONE reading recorded by the distributor
 (a value or a date the writer considers wrong, whatever the kind of reading: estimated, remote, switching,
-change of tenant, self-reading) or something else. It is a yes/no gate; here it is a two-option Choice.
+change of tenant, self-reading) or something else. It is a yes/no gate, asked with the native yes/no
+primitive of the decision models (`Noul`): the model returns P(yes).
 
 The traps are the ones the real prompt warns about: high bills or high consumption in general without a
 specific reading, requests for a technical check of the meter, a change of tenant still in progress,
@@ -16,14 +17,15 @@ import random
 
 from jev_benchmark.tasks.base import Example, Task, TaskKind
 
+# Yes first: the two answers of the Noul ("true", "false").
 ANSWERS: dict[str, str] = {
-    "contestazione_lettura": (
-        "Sì: chi scrive indica come errato un valore o una data di lettura specifica registrata dal "
+    "si": (
+        "Chi scrive indica come errato un valore o una data di lettura specifica registrata dal "
         "distributore (stimata, telelettura, ordinaria, di switching, di voltura, autolettura), anche "
         "con parole non tecniche."
     ),
-    "altro_tema": (
-        "No: il reclamo riguarda altro, per esempio importi o tariffe senza contestare una lettura, "
+    "no": (
+        "Il reclamo riguarda altro, per esempio importi o tariffe senza contestare una lettura, "
         "consumi alti in generale, richiesta di verifica tecnica del contatore, voltura o allacciamento "
         "in corso, guasti, appuntamenti, informazioni."
     ),
@@ -31,8 +33,8 @@ ANSWERS: dict[str, str] = {
 
 TASK = Task(
     name="meter_reading_dispute",
-    title="S5c - Il reclamo contesta una lettura del contatore?",
-    kind=TaskKind.CHOICE,
+    title="BS3 - Il reclamo contesta una lettura del contatore?",
+    kind=TaskKind.BINARY,
     instructions=(
         "È arrivato un reclamo a un distributore gas. Il reclamo contesta una specifica lettura del "
         "contatore registrata dal distributore, cioè un valore o una data di lettura che chi scrive "
@@ -46,7 +48,7 @@ TASK = Task(
 )
 
 COMPLAINTS: dict[str, list[tuple[str, str]]] = {
-    "contestazione_lettura": [
+    "si": [
         (
             "Lettura stimata errata",
             "In bolletta c'è una lettura stimata di 4.512 mc al 31 marzo, ma oggi il mio "
@@ -147,7 +149,7 @@ COMPLAINTS: dict[str, list[tuple[str, str]]] = {
             "12.540. Correggete per favore.",
         ),
     ],
-    "altro_tema": [
+    "no": [
         (
             "Bolletta troppo alta",
             "Ho ricevuto una bolletta di 600 euro, molto più alta dell'anno scorso. Chiedo "

@@ -8,12 +8,13 @@ import pytest
 
 from jev_benchmark.runner import load_predictions, results_path
 from jev_benchmark.tasks import BENCHMARK_SIZE, SUITES, TASKS, TaskKind, get_preparer, resolve_tasks
+from jev_benchmark.tasks.answer_verification import MAX_ANSWER_WORDS
 from jev_benchmark.tasks.base import balanced_quotas, render_state_text, stratified_sample
 from jev_benchmark.tasks.gas_pec_routing import BILLING, DISASTERS
 from jev_benchmark.tasks.output_quality import CONTENT_FILTERED_ROWS, render_prompt
 
 MAIN = [m.TASK.name for m in SUITES["main"]]
-GAS = [m.TASK.name for m in SUITES["gas"]]
+BUSINESS = [m.TASK.name for m in SUITES["business"]]
 
 # Pairs dropped from S3 because the Azure content filter blocks them: their old predictions are kept
 # in the results as evidence, and the metrics ignore them (they align to the current set).
@@ -24,12 +25,19 @@ N_OPTIONS = {
     "workflow_next_step": 30,
     "output_quality": 5,
     "intent_routing_it": 60,
+    "answer_verification": 2,
     "gas_pec_routing": 5,
     "it_ticket_triage": 6,
     "meter_reading_dispute": 2,
+    "complaint_urgency": 4,
 }
-# Synthetic S5 sets: every case written by hand, the same number per option.
-GAS_SIZE = {"gas_pec_routing": 50, "it_ticket_triage": 48, "meter_reading_dispute": 40}
+# Synthetic business sets: every case written by hand, the same number per option.
+BUSINESS_SIZE = {
+    "gas_pec_routing": 50,
+    "it_ticket_triage": 48,
+    "meter_reading_dispute": 40,
+    "complaint_urgency": 40,
+}
 
 
 @pytest.mark.parametrize("name", list(TASKS))
@@ -38,7 +46,7 @@ def test_benchmark_set_is_valid(name):
     assert len(task.labels) == N_OPTIONS[name]
     assert all(desc.strip() for desc in task.labels.values())
     examples = task.load()
-    assert len(examples) == GAS_SIZE.get(name, BENCHMARK_SIZE)
+    assert len(examples) == BUSINESS_SIZE.get(name, BENCHMARK_SIZE)
     assert len({ex.id for ex in examples}) == len(examples)
     assert {ex.label for ex in examples} <= set(task.labels)
     assert all(ex.state and all(v.strip() for v in ex.state.values()) for ex in examples)
@@ -67,7 +75,7 @@ def test_quasi_balanced_when_classes_are_rare():
 def test_saved_results_match_the_current_benchmark_examples(name):
     """Results of earlier runs stay valid only if their examples are still in the set, unchanged."""
     examples = {ex.id: ex for ex in TASKS[name].load()}
-    folder = results_path("gas" if name in GAS else "main", name, "x").parent
+    folder = results_path("business" if name in BUSINESS else "main", name, "x").parent
     for path in folder.glob("*.jsonl") if folder.exists() else []:
         for pred in load_predictions(path):
             if pred.example_id in EXCLUDED_IDS:
@@ -116,10 +124,28 @@ def test_stratified_sample_exclusion_replaces_only_the_excluded_items():
     assert set(base) - dropped <= set(redrawn)
 
 
-def test_ordinal_levels_are_consecutive_integers():
-    task = TASKS["output_quality"]
+@pytest.mark.parametrize("name", ["output_quality", "complaint_urgency"])
+def test_ordinal_levels_are_consecutive_integers(name):
+    task = TASKS[name]
     assert task.kind is TaskKind.ORDINAL
     assert task.label_names == [str(i) for i in range(len(task.labels))]
+
+
+@pytest.mark.parametrize("name", ["answer_verification", "meter_reading_dispute"])
+def test_yes_no_tasks_list_yes_first(name):
+    task = TASKS[name]
+    assert task.kind is TaskKind.BINARY and task.kind.categorical
+    assert task.yes_no == tuple(task.label_names) and task.label_names[0] in ("yes", "si")
+
+
+def test_answer_verification_set_is_balanced_and_length_controlled():
+    examples = TASKS["answer_verification"].load()
+    assert Counter(ex.label for ex in examples) == {"yes": 250, "no": 250}
+    assert len({ex.meta["row"] for ex in examples}) == 500  # every question appears once
+    assert all(set(ex.state) == {"knowledge", "question", "assistant_answer"} for ex in examples)
+    answers = [ex.state["assistant_answer"] for ex in examples]
+    assert all(len(a.split()) <= MAX_ANSWER_WORDS and not a.endswith(".") for a in answers)
+    assert all(str(ex.meta["row"]) in ex.id and ex.meta["shown"] not in ex.id for ex in examples)
 
 
 def test_workflow_examples():
@@ -153,11 +179,13 @@ def test_repeat_variant_uses_the_canonical_order():
 
 def test_suites_keep_the_main_benchmark_separate():
     assert [t.name for t in resolve_tasks("all")] == MAIN
-    assert [t.name for t in resolve_tasks("gas")] == GAS
-    assert all(t.name in MAIN for t in resolve_tasks("choice"))
+    assert [t.name for t in resolve_tasks("business")] == BUSINESS
+    assert all(t.name in MAIN and t.kind is TaskKind.CHOICE for t in resolve_tasks("choice"))
+    for suite in (MAIN, BUSINESS):  # each suite covers the three primitives
+        assert {TASKS[n].kind for n in suite} == set(TaskKind)
 
 
-@pytest.mark.parametrize("name", GAS)
+@pytest.mark.parametrize("name", BUSINESS)
 def test_synthetic_sets_are_balanced_and_match_their_source(name):
     examples = TASKS[name].load()
     counts = Counter(ex.label for ex in examples)

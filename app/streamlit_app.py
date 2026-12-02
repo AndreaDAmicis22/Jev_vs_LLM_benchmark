@@ -77,7 +77,7 @@ async def classify_all(names: list[str], task: Task, example: Example) -> dict[s
 
 def signal_of(task: Task, pred: Prediction) -> float | None:
     """Same escalation signal used in the benchmark cascade."""
-    return pred.p_pred if task.kind is TaskKind.CHOICE else pred.confidence
+    return pred.p_pred if task.kind.categorical else pred.confidence
 
 
 # --- sidebar --------------------------------------------------------------------------------------

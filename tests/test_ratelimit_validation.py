@@ -110,6 +110,15 @@ def test_normalize_score_rejects_out_of_range_levels():
         normalize_answer(get_task("output_quality"), DecisionAnswer(probabilities={"5": 1.0}))
 
 
+def test_normalize_noul_maps_true_false_to_the_task_labels():
+    task = get_task("meter_reading_dispute")
+    out = normalize_answer(task, DecisionAnswer(probabilities={"true": 0.3, "false": 0.7}, choice="false"))
+    assert out.probabilities == {"si": 0.3, "no": 0.7} and out.choice == "no"
+    assert out.confidence == pytest.approx(0.4)
+    with pytest.raises(ValueError, match="unknown keys"):
+        normalize_answer(task, DecisionAnswer(probabilities={"maybe": 1.0}))
+
+
 def test_default_concurrency():
     assert default_concurrency("msdecision") == default_concurrency("msdecision-perm@shuffled") == 3
     assert default_concurrency("gpt-5.4-none") == default_concurrency("jev") == 8

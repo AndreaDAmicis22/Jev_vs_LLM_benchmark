@@ -1,4 +1,4 @@
-"""S5a - Routing of complaint PEC emails at a gas distributor (synthetic data).
+"""BS1 - Routing of complaint PEC emails at a gas distributor (synthetic data).
 
 Modelled on a real process of an Italian gas distribution company: every certified email (PEC) that
 reaches the complaints inbox is assigned to a "service" by written rules that look at who sent it, to
@@ -88,7 +88,7 @@ NORDEST = "Nordest Energie Domestiche S.r.l. <servizioclienti@pec.nordestenergie
 
 TASK = Task(
     name="gas_pec_routing",
-    title="S5a - Smistamento dei reclami PEC di un distributore gas",
+    title="BS1 - Smistamento dei reclami PEC di un distributore gas",
     kind=TaskKind.CHOICE,
     instructions=(
         "Una PEC è arrivata a un distributore gas. Applica le regole di smistamento nell'ordine indicato "

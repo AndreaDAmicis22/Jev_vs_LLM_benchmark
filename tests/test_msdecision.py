@@ -124,6 +124,40 @@ async def test_score_with_alternative_field_names():
     assert pred.model == "Microsoft-Decision-1"  # falls back to the deployment name
 
 
+@pytest.mark.parametrize(("p_yes", "gold", "pred"), [(0.83, "yes", "yes"), (0.2, "yes", "no")])
+async def test_noul_request_and_parsing(p_yes, gold, pred):
+    task = get_task("answer_verification")
+    example = Example(id="q", label=gold, state={"knowledge": "k", "question": "q", "assistant_answer": "a"})
+    captured: list = []
+
+    def respond(body):
+        return httpx.Response(
+            200,
+            json={"answers": {QUESTION_ID: {"type": "noul", "noul": p_yes}}, "usage": {"input_tokens": 120}},
+        )
+
+    clf = _client(respond, captured)
+    result = await clf.classify(task, example)
+    await clf.aclose()
+    question = captured[0]["body"]["questions"][QUESTION_ID]
+    assert question == {
+        "type": "noul",
+        "instructions": task.instructions,
+        "criteria": {"true": task.labels["yes"], "false": task.labels["no"]},
+    }
+    assert result.pred == pred and result.correct is (pred == gold)
+    assert result.probabilities == pytest.approx({"yes": p_yes, "no": 1 - p_yes})
+    assert result.p_pred == pytest.approx(max(p_yes, 1 - p_yes))
+    assert result.confidence == pytest.approx(abs(2 * p_yes - 1))
+
+
+def test_noul_has_no_option_order_variants():
+    task = get_task("answer_verification")
+    assert _client(lambda b: None, []).supports(task)
+    assert not _client(lambda b: None, [], order="reversed").supports(task)
+    assert not _client(lambda b: None, [], perm=True).supports(task)
+
+
 async def test_permutation_variant_sends_three_orders_in_one_request():
     task = get_task("workflow_next_step")
     labels = task.label_names

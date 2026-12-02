@@ -37,14 +37,14 @@ DecisionOpt = Annotated[
 ]
 
 
-TASKS_HELP = "'all' (S1-S4), 'gas' (S5, synthetic), 'choice' or comma separated task names"
+TASKS_HELP = "'all' (S1-S5), 'business' (BS1-BS4, synthetic), 'choice' or comma separated task names"
 
 
 @app.command()
 def prepare(
     tasks: Annotated[str, typer.Option(help=TASKS_HELP)] = "all",
     size: Annotated[
-        int, typer.Option(help="Examples per scenario (the synthetic S5 sets are always whole)")
+        int, typer.Option(help="Examples per scenario (the synthetic BS sets are always whole)")
     ] = (BENCHMARK_SIZE),
     seed: Annotated[int, typer.Option(help="Sampling seed")] = 42,
 ) -> None:
@@ -63,8 +63,8 @@ def prepare(
         )
 
 
-# Probes of `check`: one Choice question (S1) and, where supported, one Score question (S3), so that
-# both answer formats are verified before a long run.
+# Probes of `check`: one Choice question (S1), one yes/no question (S5) and, where supported, one Score
+# question (S3), so that the three answer formats are verified before a long run.
 PROBES = [
     (
         "intent_routing",
@@ -72,6 +72,18 @@ PROBES = [
             id="check-choice",
             label="card_arrival",
             state={"customer_message": "My new card still hasn't arrived"},
+        ),
+    ),
+    (
+        "answer_verification",
+        Example(
+            id="check-noul",
+            label="yes",
+            state={
+                "knowledge": "Paris is the capital and largest city of France.",
+                "question": "What is the capital of France?",
+                "assistant_answer": "Paris",
+            },
         ),
     ),
     (
@@ -154,7 +166,8 @@ def check(
     systems: Annotated[str, typer.Option(help="Systems or presets (main, bias, all)")] = DEFAULT_SYSTEMS,
     decision_model: DecisionOpt = None,
 ) -> None:
-    """Send a Choice and a Score probe to every system: credentials, deployments, answer formats (~$0.02)."""
+    """Send a Choice, a yes/no and a Score probe to every system: credentials, deployments, answer
+    formats (~$0.02)."""
     ok = asyncio.run(_check_systems(parse_systems(systems, decision_model)))
     if not ok:
         raise typer.Exit(code=1)

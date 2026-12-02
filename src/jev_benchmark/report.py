@@ -57,9 +57,11 @@ SHORT_TITLES = {
     "workflow_next_step": "S2 · Passo successivo workflow",
     "output_quality": "S3 · Qualità output generato",
     "intent_routing_it": "S4 · Richieste in italiano",
-    "gas_pec_routing": "S5a · Smistamento PEC reclami",
-    "it_ticket_triage": "S5b · Triage ticket IT",
-    "meter_reading_dispute": "S5c · Contestazione lettura",
+    "answer_verification": "S5 · Verifica risposta (sì/no)",
+    "gas_pec_routing": "BS1 · Smistamento PEC reclami",
+    "it_ticket_triage": "BS2 · Triage ticket IT",
+    "meter_reading_dispute": "BS3 · Contestazione lettura (sì/no)",
+    "complaint_urgency": "BS4 · Urgenza reclamo (0-3)",
 }
 
 # Reference categorical palette, colour fixed per entity (never by rank): Microsoft-Decision-1 =
@@ -159,7 +161,7 @@ def dm_label(systems) -> str:
 
 
 def run_tasks(run_id: str) -> list:
-    """Scenarios with a results folder in this run (results/main holds S1-S4, results/gas holds S5)."""
+    """Scenarios with a results folder in this run (results/main: S1-S5, results/business: BS1-BS4)."""
     return [task for task in TASKS.values() if (RESULTS_DIR / run_id / task.name).exists()]
 
 
@@ -861,7 +863,7 @@ def render_markdown(summary: dict) -> str:
             continue
         task = TASKS[name]
         lines += [f"### {task.title}", "", f"Dataset: {task.dataset}. Opzioni: {len(task.labels)}.", ""]
-        if task.kind is TaskKind.CHOICE:
+        if task.kind.categorical:
             rows = [
                 [
                     label(s),

@@ -6,6 +6,8 @@ from collections.abc import Callable
 from types import ModuleType
 
 from jev_benchmark.tasks import (
+    answer_verification,
+    complaint_urgency,
     gas_pec_routing,
     intent_routing,
     intent_routing_it,
@@ -16,19 +18,20 @@ from jev_benchmark.tasks import (
 )
 from jev_benchmark.tasks.base import ORDERS, VARIANTS, Example, Task, TaskKind
 
-# "main": the benchmark v2 on public datasets (S1-S4, 500 examples each). "gas": S5, the use cases of a
-# gas distributor on synthetic, hand-written data, run separately (results/gas) so that the main run and
-# its report stay as they are.
+# "main": the benchmark on public datasets (S1-S5, 500 examples each), run "main". "business": the
+# business scenarios BS1-BS4, decisions of a gas distributor on synthetic, hand-written data, run
+# separately (run "business") so that the two analyses and their reports stay apart. Each suite covers
+# the three primitives of the decision models: Choice, Score and the yes/no Noul.
 SUITES: dict[str, tuple[ModuleType, ...]] = {
-    "main": (intent_routing, workflow_next_step, output_quality, intent_routing_it),
-    "gas": (gas_pec_routing, it_ticket_triage, meter_reading_dispute),
+    "main": (intent_routing, workflow_next_step, output_quality, intent_routing_it, answer_verification),
+    "business": (gas_pec_routing, it_ticket_triage, meter_reading_dispute, complaint_urgency),
 }
 
 _MODULES: dict[str, ModuleType] = {m.TASK.name: m for suite in SUITES.values() for m in suite}
 
 TASKS: dict[str, Task] = {name: m.TASK for name, m in _MODULES.items()}
 
-# Examples per scenario of the current benchmark version (v2). v1 used 308 / 300 / 300.
+# Examples per public scenario (benchmark v2; S5 added later with the same size). v1 used 308 / 300 / 300.
 BENCHMARK_SIZE = 500
 
 
@@ -49,8 +52,8 @@ def suite_tasks(suite: str) -> list[Task]:
 
 
 def resolve_tasks(spec: str) -> list[Task]:
-    """`"all"` (the main benchmark, S1-S4), `"gas"` (S5), `"choice"` (the Choice scenarios of the main
-    benchmark, used by the position-bias study) or comma separated names."""
+    """`"all"` (the main benchmark, S1-S5), `"business"` (BS1-BS4), `"choice"` (the Choice scenarios of
+    the main benchmark, used by the position-bias study) or comma separated names."""
     key = spec.strip().lower()
     if key in ("all", "main"):
         return suite_tasks("main")

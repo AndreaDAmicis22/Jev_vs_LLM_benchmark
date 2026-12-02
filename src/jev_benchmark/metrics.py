@@ -14,7 +14,7 @@ from scipy.stats import binomtest, spearmanr
 from sklearn.metrics import cohen_kappa_score, f1_score, roc_auc_score
 
 from jev_benchmark.runner import load_predictions, results_path
-from jev_benchmark.tasks import Task, TaskKind
+from jev_benchmark.tasks import Task
 from jev_benchmark.tasks.output_quality import PASS_THRESHOLD
 
 N_BOOT = 2000
@@ -101,7 +101,7 @@ def quality(df: pd.DataFrame, task: Task) -> dict:
         "accuracy": float(correct.mean()),
         "accuracy_ci": bootstrap_ci(n, lambda idx: correct[idx].mean()),
     }
-    if task.kind is TaskKind.CHOICE:
+    if task.kind.categorical:  # CHOICE and BINARY (yes/no)
 
         def macro_f1(idx: np.ndarray) -> float:
             # Average over the classes present in this (re)sample, gold or predicted: with few examples
@@ -226,10 +226,11 @@ def cost(df: pd.DataFrame) -> dict:
 
 
 def default_signal(task: Task, system: str = "jev") -> str:
-    """TypeSafe guidance: threshold the probability of the chosen option for Choice questions,
-    and the (ordinal-aware) confidence for Score questions. For the `-perm` variants (jev-perm,
-    msdecision-perm), disagreement between the three option orders also counts as uncertainty."""
-    if task.kind is not TaskKind.CHOICE:
+    """TypeSafe guidance: threshold the probability of the chosen option for Choice questions (for
+    yes/no Noul questions it is max(P(yes), P(no))), and the (ordinal-aware) confidence for Score
+    questions. For the `-perm` variants (jev-perm, msdecision-perm), disagreement between the three
+    option orders also counts as uncertainty."""
+    if not task.kind.categorical:
         return "confidence"
     return "p_pred_agree" if system.endswith("-perm") else "p_pred"
 

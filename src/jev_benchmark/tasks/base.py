@@ -3,7 +3,8 @@
 A `Task` holds everything that defines the decision: the question (`instructions`) and the ordered
 set of options with their descriptions (`labels`). Both systems receive exactly the same text:
 
-* Jev gets `instructions` + `labels` as a `Choice`/`Score` question and the example `state` as JSON.
+* Jev gets `instructions` + `labels` as a `Choice`/`Score`/`Noul` question and the example `state` as
+  JSON.
 * The LLM gets `instructions` + `labels` in the system prompt and the same `state` rendered as
   XML-tagged sections in the user message; its answer is constrained by a JSON schema enum.
 
@@ -44,6 +45,12 @@ class TaskKind(StrEnum):
 
     CHOICE = "choice"  # one option out of N            -> Jev `Choice`
     ORDINAL = "ordinal"  # ordered levels "0".."K-1"     -> Jev `Score`
+    BINARY = "binary"  # yes / no (first label = yes)   -> Jev `Noul`
+
+    @property
+    def categorical(self) -> bool:
+        """Labels are names to pick (CHOICE, BINARY), not the levels of a scale (ORDINAL)."""
+        return self is not TaskKind.ORDINAL
 
 
 class Example(BaseModel):
@@ -63,6 +70,18 @@ class Task:
     instructions: str
     labels: dict[str, str]
     dataset: str
+
+    def __post_init__(self) -> None:
+        if self.kind is TaskKind.BINARY and len(self.labels) != 2:
+            raise ValueError(f"{self.name}: a yes/no task needs exactly two labels, yes first")
+
+    @property
+    def yes_no(self) -> tuple[str, str]:
+        """BINARY tasks: (yes label, no label), i.e. the `true` and `false` answers of a Noul."""
+        if self.kind is not TaskKind.BINARY:
+            raise ValueError(f"{self.name} is not a yes/no task")
+        yes, no = self.labels
+        return yes, no
 
     @property
     def label_names(self) -> list[str]:

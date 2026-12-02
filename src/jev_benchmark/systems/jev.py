@@ -11,6 +11,7 @@ import time
 from typesafe_sdk import (
     AsyncTypeSafeClient,
     Choice,
+    Noul,
     RetryPolicy,
     Score,
     TypeSafeAPIConnectionError,
@@ -29,6 +30,7 @@ from jev_benchmark.systems.decision import (
     DecisionClassifier,
     DecisionResponse,
     choice_confidence,
+    noul_answer,
     question_payload,
 )
 from jev_benchmark.tasks.base import Example, Task
@@ -43,11 +45,16 @@ __all__ = [
 ]
 
 
-def build_question(task: Task, labels: dict[str, str] | None = None) -> Choice | Score:
+QUESTION_TYPES = {"choice": Choice, "score": Score, "noul": Noul}
+
+
+def build_question(task: Task, labels: dict[str, str] | None = None) -> Choice | Score | Noul:
     """SDK question object for `question_payload` (options in presentation order)."""
-    payload = question_payload(task, labels)
-    cls = Choice if payload["type"] == "choice" else Score
-    return cls(instructions=payload["instructions"], criteria=payload["criteria"])
+    return _sdk_question(question_payload(task, labels))
+
+
+def _sdk_question(q: dict) -> Choice | Score | Noul:
+    return QUESTION_TYPES[q["type"]](instructions=q["instructions"], criteria=q["criteria"])
 
 
 class JevClassifier(DecisionClassifier):
@@ -100,17 +107,15 @@ class JevClassifier(DecisionClassifier):
         return isinstance(exc, TypeSafeAPIError) and getattr(exc, "status", None) in RETRYABLE_STATUS
 
     async def _send(self, example: Example, questions: dict[str, dict]) -> DecisionResponse:
-        sdk_questions = {
-            qid: (Choice if q["type"] == "choice" else Score)(
-                instructions=q["instructions"], criteria=q["criteria"]
-            )
-            for qid, q in questions.items()
-        }
+        sdk_questions = {qid: _sdk_question(q) for qid, q in questions.items()}
         start = time.perf_counter()
         response = await self._client.system_one(state=example.state, questions=sdk_questions)
         latency_ms = (time.perf_counter() - start) * 1000
         answers = {}
         for qid, a in response.answers.items():
+            if getattr(a, "type", None) == "noul":  # only P(yes) on the wire
+                answers[qid] = noul_answer(a.noul)
+                continue
             probabilities = {str(k): float(v) for k, v in a.probabilities.items()}
             answers[qid] = DecisionAnswer(
                 probabilities=probabilities,

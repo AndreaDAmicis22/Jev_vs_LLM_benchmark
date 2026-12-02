@@ -30,6 +30,7 @@ from jev_benchmark.systems.decision import (
     DecisionClassifier,
     DecisionResponse,
     choice_confidence,
+    noul_answer,
 )
 from jev_benchmark.tasks.base import Example
 
@@ -89,10 +90,7 @@ def _probabilities(raw: dict) -> dict[str, float]:
 def parse_answer(raw: dict) -> DecisionAnswer:
     kind = raw.get("type")
     if kind == "noul":
-        p = float(raw["noul"])
-        return DecisionAnswer(
-            probabilities={"true": p, "false": 1 - p}, choice="true" if p >= 0.5 else "false"
-        )
+        return noul_answer(raw["noul"])
     probabilities = _probabilities(raw)
     confidence = raw.get("confidence")
     return DecisionAnswer(

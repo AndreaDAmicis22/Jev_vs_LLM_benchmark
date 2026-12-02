@@ -3,13 +3,15 @@
 Both models take a `state` plus typed questions and answer with a probability distribution over the
 options; their request format is the same:
 
-    {"model": ..., "state": {...}, "questions": {"<id>": {"type": "choice" | "score",
+    {"model": ..., "state": {...}, "questions": {"<id>": {"type": "choice" | "score" | "noul",
                                                          "instructions": "...", "criteria": ...}}}
 
 Mapping of the benchmark onto the primitives:
 
 * CHOICE tasks  -> `choice` question, criteria = {label: description}
 * ORDINAL tasks -> `score` question, criteria = [level_0, level_1, ...]
+* BINARY tasks  -> `noul` question, criteria = {"true": yes description, "false": no description};
+  the answer is P(yes), mapped back to the two labels of the task.
 
 Variants (same for both models, only the transport differs):
 
@@ -40,6 +42,10 @@ def question_payload(task: Task, labels: dict[str, str] | None = None) -> dict:
     labels = task.labels if labels is None else labels
     if task.kind is TaskKind.CHOICE:
         return {"type": "choice", "instructions": task.instructions, "criteria": dict(labels)}
+    if task.kind is TaskKind.BINARY:
+        yes, no = task.yes_no  # a Noul has no option order: always yes = true, no = false
+        criteria = {"true": task.labels[yes], "false": task.labels[no]}
+        return {"type": "noul", "instructions": task.instructions, "criteria": criteria}
     return {"type": "score", "instructions": task.instructions, "criteria": list(labels.values())}
 
 
@@ -61,6 +67,17 @@ class DecisionAnswer:
     score: float | None = None
 
 
+def noul_answer(p_yes: float) -> DecisionAnswer:
+    """A `noul` answer (only P(yes) on the wire), keyed "true"/"false" until `normalize_answer`."""
+    p = max(0.0, min(1.0, float(p_yes)))
+    probabilities = {"true": p, "false": 1 - p}
+    return DecisionAnswer(
+        probabilities=probabilities,
+        choice="true" if p >= 0.5 else "false",
+        confidence=choice_confidence(probabilities),  # = |2p - 1|
+    )
+
+
 def normalize_answer(task: Task, answer: DecisionAnswer) -> DecisionAnswer:
     """Check that an answer refers to the task's options; map ordinal keys to "0".."K-1".
 
@@ -74,6 +91,16 @@ def normalize_answer(task: Task, answer: DecisionAnswer) -> DecisionAnswer:
         if answer.choice is not None and answer.choice not in task.labels:
             raise ValueError(f"answer {answer.choice!r} is not an option of {task.name}")
         return replace(answer, probabilities=probabilities)
+    if task.kind is TaskKind.BINARY:
+        yes, no = task.yes_no
+        to_label = {"true": yes, "false": no, yes: yes, no: no}
+        unknown = [k for k in answer.probabilities if k not in to_label]
+        if unknown or (answer.choice is not None and answer.choice not in to_label):
+            raise ValueError(f"yes/no answer with unknown keys: {unknown or answer.choice!r}")
+        probabilities = {to_label[k]: v for k, v in answer.probabilities.items()}
+        choice = to_label[answer.choice] if answer.choice is not None else None
+        confidence = answer.confidence if answer.confidence is not None else choice_confidence(probabilities)
+        return replace(answer, probabilities=probabilities, choice=choice, confidence=confidence)
     by_text = {desc: str(i) for i, desc in enumerate(task.labels.values())}
     probabilities: dict[str, float] = {}
     for key, p in answer.probabilities.items():
@@ -157,7 +184,7 @@ class DecisionClassifier:
         response = await self._send(example, {QUESTION_ID: question_payload(task, labels)})
         answer = normalize_answer(task, response.answers[QUESTION_ID])
         probabilities = answer.probabilities
-        if task.kind is TaskKind.CHOICE:
+        if task.kind.categorical:
             pred = answer.choice or max(probabilities, key=probabilities.__getitem__)
             expected = None
         else:

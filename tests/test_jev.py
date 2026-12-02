@@ -110,6 +110,28 @@ async def test_score_request_and_parsing():
     assert set(pred.probabilities) == {"0", "1", "2", "3", "4"}
 
 
+async def test_noul_request_and_parsing():
+    task = get_task("meter_reading_dispute")
+    example = Example(
+        id="z", label="si", state={"oggetto": "Lettura", "testo_reclamo": "La lettura è errata"}
+    )
+    captured: list = []
+    body = {
+        "model": "jev-1.14.0",
+        "answers": {QUESTION_ID: {"type": "noul", "noul": 0.9}},
+        "usage": {"input_tokens": 150, "output_tokens": 0},
+    }
+    jev = _client_with(body, captured)
+    pred = await jev.classify(task, example)
+    await jev.aclose()
+
+    question = captured[0]["body"]["questions"][QUESTION_ID]
+    assert question["type"] == "noul"
+    assert question["criteria"] == {"true": task.labels["si"], "false": task.labels["no"]}
+    assert pred.pred == "si" and pred.correct
+    assert pred.p_pred == pytest.approx(0.9) and pred.confidence == pytest.approx(0.8)
+
+
 def test_missing_key_is_reported():
     with pytest.raises(RuntimeError, match="TYPESAFE_API_KEY"):
         JevClassifier(api_key="", model="jev-1.14.0")

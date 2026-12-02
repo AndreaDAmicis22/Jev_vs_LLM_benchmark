@@ -25,14 +25,14 @@ REASONING_EFFORTS = ("none", "low", "medium", "high", "xhigh")
 
 
 def answer_field(task: Task) -> str:
-    return "label" if task.kind is TaskKind.CHOICE else "score"
+    return "label" if task.kind.categorical else "score"
 
 
 def build_system_prompt(task: Task, labels: dict[str, str] | None = None) -> str:
     """`labels` are the options in presentation order (default: canonical)."""
     labels = task.labels if labels is None else labels
     options = "\n".join(f"- {name}: {description}" for name, description in labels.items())
-    header = "Choose exactly one label from this list:" if task.kind is TaskKind.CHOICE else "Use this scale:"
+    header = "Choose exactly one label from this list:" if task.kind.categorical else "Use this scale:"
     return (
         f"{task.instructions}\n\n{header}\n{options}\n\n"
         "The input to evaluate is in the user message. Reply only with the JSON object required by "
@@ -43,7 +43,7 @@ def build_system_prompt(task: Task, labels: dict[str, str] | None = None) -> str
 def build_response_format(task: Task, labels: dict[str, str] | None = None) -> dict:
     labels = task.labels if labels is None else labels
     field = answer_field(task)
-    if task.kind is TaskKind.CHOICE:
+    if task.kind.categorical:
         prop = {"type": "string", "enum": list(labels)}
     else:
         prop = {"type": "integer", "enum": [int(level) for level in task.label_names]}
@@ -166,9 +166,12 @@ class FoundryLLMClassifier:
         if tokens:
             span = _value_span("".join(t.token for t in tokens), field)
             if span:
-                if task.kind is TaskKind.CHOICE:
+                if task.kind.categorical:
                     logprob = sum(t.logprob for t in _tokens_in_span(tokens, span))
                     p_pred = min(1.0, math.exp(logprob))  # API logprobs can round to tiny positives
+                    if task.kind is TaskKind.BINARY:  # two options: the other one gets the rest
+                        other = next(name for name in task.label_names if name != pred)
+                        probabilities = {pred: p_pred, other: 1 - p_pred}
                 else:
                     probabilities = _level_distribution(tokens, span, task.label_names)
                     p_pred = probabilities.get(pred)
