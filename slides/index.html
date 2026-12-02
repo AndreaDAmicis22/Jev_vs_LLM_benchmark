@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Modello di decisione o LLM generativo?</title>
-<meta name="description" content="Benchmark Microsoft-Decision-1 vs GPT-5.4 e GPT-5.4 mini su Microsoft Foundry: 4 scenari pubblici con 2.000 casi e 3 decisioni di un distributore gas.">
+<meta name="description" content="Benchmark Microsoft-Decision-1 vs GPT-5.4 e GPT-5.4 mini su Microsoft Foundry: 5 scenari pubblici con 2.500 casi e 4 decisioni di un distributore gas.">
 <!-- Fonts are optional: offline the deck falls back to the system sans-serif. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -73,8 +73,8 @@ body { background: #0B141E; overflow: hidden; font-family: var(--sans); -webkit-
 .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; }
 .grid5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 24px; }
 .grid5 .scard { padding: 28px 24px; }
-.grid5 .scard-title { font-size: 27px; }
-.prim-use { font-size: 22px; font-weight: 600; color: var(--ink); border-top: 2px solid var(--line); padding-top: 12px; }
+.grid5 .scard-title { font-size: 27px; min-height: 2.5em; }
+.prim-use { text-transform: none; letter-spacing: 0; color: var(--ink); font-weight: 600; }
 .card, .card-blue, .scard { background: var(--card); border: 2px solid var(--line); border-radius: 20px; padding: 40px; display: flex; flex-direction: column; gap: 16px; }
 .card-blue { border: 3px solid var(--blue); }
 .scard { padding: 32px; gap: 12px; }
@@ -142,6 +142,10 @@ td.ok { color: var(--blue-deep); font-weight: 600; }
 .bar { width: 64px; border-radius: 6px 6px 0 0; transform-origin: bottom; }
 .glabels { display: flex; gap: 72px; }
 .glabel { width: 292px; text-align: center; font-size: 24px; font-weight: 600; }
+.c4 .col, .c4 .bar { width: 52px; }
+.c4 .group { gap: 10px; }
+.c4 .chart, .c4 .glabels { gap: 28px; }
+.c4 .glabel { width: 238px; font-size: 22px; }
 
 /* Horizontal bars */
 .hpanel { display: flex; flex-direction: column; gap: 16px; }
@@ -242,7 +246,7 @@ td.ko { color: var(--med); font-weight: 600; }
   <div class="cover-band"></div>
   <p class="eyebrow in">PoC · Microsoft Foundry · novembre 2026</p>
   <h1 class="display in2">Modello di decisione<br>o LLM generativo?</h1>
-  <p class="lead in3">Microsoft-Decision-1 contro GPT-5.4 e GPT-5.4 mini, su 4 scenari di classificazione con 2.000 casi etichettati e su 3 decisioni di un distributore gas: qualità, latenza, costo e affidabilità della confidenza.</p>
+  <p class="lead in3">Microsoft-Decision-1 contro GPT-5.4 e GPT-5.4 mini, su 5 scenari pubblici con 2.500 casi etichettati e su 4 decisioni di un distributore gas: qualità, latenza, costo e affidabilità della confidenza.</p>
   <div class="cover-meta in4"><p>Benchmark “Jev vs LLM generativo”</p><p>2 dicembre 2026</p></div>
   <aside class="notes">Obiettivo del PoC: capire se un modello di decisione, cioè un modello che sceglie tra opzioni predefinite e restituisce probabilità invece di generare testo, può sostituire o affiancare un LLM generativo su Microsoft Foundry. Il progetto nasce con Jev di TypeSafe; il modello effettivamente misurato è Microsoft-Decision-1, che ha la stessa interfaccia e gira su Foundry.</aside>
 </section>
@@ -274,9 +278,9 @@ td.ko { color: var(--med); font-weight: 600; }
     <div class="pipe-box in3"><p class="pipe-title">Scelta + probabilità</p><p class="pipe-text">Es. card_arrival con p = 0,993, più la distribuzione su tutte le opzioni: dice quanto è sicuro.</p></div>
   </div>
   <div class="grid3 in4">
-    <div class="scard"><p class="card-tag">choice</p><p class="card-text">Una opzione tra N. Routing, classificazione, passo successivo.</p><p class="prim-use">Provata in S1, S2, S4 · BS1, BS2</p></div>
-    <div class="scard"><p class="card-tag">score</p><p class="card-text">Un livello su una scala ordinata. Voti di qualità, priorità, gravità.</p><p class="prim-use">Provata in S3 · BS4</p></div>
-    <div class="scard"><p class="card-tag">noul</p><p class="card-text">Sì o no, con la probabilità del sì. Filtri, gate, controlli.</p><p class="prim-use">Provata in S5 · BS3</p></div>
+    <div class="scard"><p class="card-tag">choice <span class="prim-use">· in S1, S2, S4 · BS1, BS2</span></p><p class="card-text">Una opzione tra N. Routing, classificazione, passo successivo.</p></div>
+    <div class="scard"><p class="card-tag">score <span class="prim-use">· in S3 · BS4</span></p><p class="card-text">Un livello su una scala ordinata. Voti di qualità, priorità, gravità.</p></div>
+    <div class="scard"><p class="card-tag">noul <span class="prim-use">· in S5 · BS3</span></p><p class="card-text">Sì o no, con la probabilità del sì. Filtri, gate, controlli.</p></div>
   </div>
   <div class="footer"><span>Modello di decisione o LLM generativo? · Benchmark su Microsoft Foundry</span><span class="pg"></span></div>
   <aside class="notes">Differenza chiave con un LLM: l’LLM genera token uno alla volta e la risposta va poi validata; la sua confidenza non è nativa, si ricava dai logprob e solo senza reasoning. Il modello di decisione invece restituisce direttamente una distribuzione di probabilità sulle opzioni. Tre primitive: choice, score e noul. Il benchmark le prova tutte e tre, sia sui dataset pubblici (S1-S5) sia sugli scenari di business del distributore gas (BS1-BS4).</aside>
@@ -293,7 +297,7 @@ td.ko { color: var(--med); font-weight: 600; }
     <tr><td>Formato delle domande</td><td>choice / score / noul</td><td>Identico</td></tr>
     <tr><td>Prezzo</td><td>$0,042 per milione di token di input, output gratuito</td><td>Identico</td></tr>
     <tr><td>Contratto</td><td>Account TypeSafe separato</td><td>Contratto Azure esistente</td></tr>
-    <tr class="hl"><td>Nel PoC</td><td>Integrato ma non misurato: nessuna chiave API disponibile</td><td>Misurato: 8.006 richieste, tutte riuscite al primo tentativo</td></tr>
+    <tr class="hl"><td>Nel PoC</td><td>Integrato ma non misurato: nessuna chiave API disponibile</td><td>Misurato: 8.507 richieste, nessun errore</td></tr>
   </table>
   <p class="small in2">Nel codice il modello si sceglie con un flag (DECISION_MODEL = msdecision o jev): stesse analisi, risultati sempre separati. Le conclusioni che seguono valgono per Microsoft-Decision-1.</p>
   <div class="footer"><span>Modello di decisione o LLM generativo? · Benchmark su Microsoft Foundry</span><span class="pg"></span></div>
@@ -354,7 +358,7 @@ td.ko { color: var(--med); font-weight: 600; }
   </div>
   <p class="small">Dataset pubblici con etichette umane e licenze aperte. Campioni bilanciati tra le classi e identici per tutti i sistemi, quindi il confronto è appaiato, caso per caso.</p>
   <div class="footer"><span>Modello di decisione o LLM generativo? · Benchmark su Microsoft Foundry</span><span class="pg"></span></div>
-  <aside class="notes">I quattro scenari coprono i tre casi d’uso del brief più uno in italiano, richiesto in revisione. S2 è il più difficile: bisogna capire a che punto della procedura si trova la conversazione. S3 è ordinale e si valuta anche come quality gate binario (accetta se il voto è almeno 3). In S4 testi, istruzioni e opzioni sono in italiano, come in un deployment reale. S5, aggiunto dopo, prova la terza primitiva, il sì/no: controllare se la risposta di un assistente è corretta secondo i documenti di riferimento, il tipico guardrail di un chatbot. Le prossime cinque slide mostrano un caso vero per ogni scenario.</aside>
+  <aside class="notes">I primi quattro scenari coprono i tre casi d’uso del brief più uno in italiano, richiesto in revisione. S2 è il più difficile: bisogna capire a che punto della procedura si trova la conversazione. S3 è ordinale e si valuta anche come quality gate binario (accetta se il voto è almeno 3). In S4 testi, istruzioni e opzioni sono in italiano, come in un deployment reale. S5, aggiunto dopo, prova la terza primitiva, il sì/no: controllare se la risposta di un assistente è corretta secondo i documenti di riferimento, il tipico guardrail di un chatbot. Le prossime cinque slide mostrano un caso vero per ogni scenario.</aside>
 </section>
 
 <!-- S1 -->
@@ -473,6 +477,33 @@ Sistema:   Ricerca nelle FAQ in corso…</p>
   <aside class="notes">Una richiesta vera del dataset MASSIVE, locale italiano. Le descrizioni delle 60 opzioni sono state scritte in italiano partendo solo dalla parte di addestramento del dataset, quindi senza guardare i casi di test. Sui 500 casi di S4: Decision-1 87,0%, mini 81,8%, GPT-5.4 none 83,4%, medium 83,6%.</aside>
 </section>
 
+<!-- S5 -->
+<section class="slide tight">
+  <p class="eyebrow">Gli scenari · S5 · HaluEval</p>
+  <h2 class="title">S5 · Controllare la risposta di un assistente</h2>
+  <div class="sc-grid">
+    <div class="sc-side in">
+      <div class="sc-block"><p class="sc-h">Cosa simula</p><p class="sc-text">Il controllo automatico (<i>guardrail</i>) di un chatbot che risponde partendo da documenti: dati i documenti, la domanda e la risposta, <b>la risposta è corretta?</b> Una decisione sì o no, prima di mostrarla all’utente.</p></div>
+      <div class="sc-block"><p class="sc-h">Perché è interessante</p><p class="sc-text">Prova la terza primitiva, il <b>sì/no (noul)</b>: il modello restituisce la probabilità del sì. Metà delle risposte sono allucinazioni plausibili scritte da un LLM.</p></div>
+      <p class="sc-meta">500 casi · sì/no · noul · inglese</p>
+    </div>
+    <div class="card ex in2">
+      <p class="card-tag">Esempio reale · caso halueval-qa-03509, tradotto</p>
+      <p class="quote" style="font-size:24px">Documenti: Idrissa Ouédraogo è un regista del Burkina Faso; Jerry Paris era un attore e regista americano.<br>Domanda: che mestiere hanno in comune?<br>Risposta dell’assistente: “Attore e regista”</p>
+      <p class="answer">Risposta corretta: <b>no</b>. In comune c’è solo “regista”: Ouédraogo non è un attore.</p>
+      <table class="compact">
+        <tr><th style="width:30%">Sistema</th><th style="width:36%">Risposta</th><th style="width:18%">Probabilità</th><th style="width:16%">Tempo</th></tr>
+        <tr class="hl"><td>Decision-1</td><td class="ok">✓ no</td><td>0,95</td><td>0,17 s</td></tr>
+        <tr><td>GPT-5.4 mini</td><td class="ko">✗ sì</td><td>0,99</td><td>0,91 s</td></tr>
+        <tr><td>GPT-5.4 none</td><td class="ok">✓ no</td><td>1,00</td><td>0,87 s</td></tr>
+        <tr><td>GPT-5.4 medium</td><td class="ok">✓ no</td><td>n.d.</td><td>1,45 s</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="footer"><span>Modello di decisione o LLM generativo? · Benchmark su Microsoft Foundry</span><span class="pg"></span></div>
+  <aside class="notes">Un caso vero di HaluEval, tradotto. La risposta sembra giusta perché Jerry Paris era attore e regista, ma la domanda chiede che cosa abbiano in comune i due: solo il mestiere di regista. GPT-5.4 mini accetta la risposta allucinata con probabilità 0,99; Decision-1 la rifiuta con 0,95. Per evitare una scorciatoia nota del dataset (le risposte allucinate erano quasi sempre frasi lunghe) abbiamo usato solo domande con risposte di massimo 4 parole. Sui 500 casi di S5: Decision-1 95,8%, mini 93,8%, GPT-5.4 none 95,4%, medium 96,2%.</aside>
+</section>
+
 <!-- 7 -->
 <section class="slide">
   <p class="eyebrow">Come abbiamo misurato</p>
@@ -520,20 +551,20 @@ Sistema:   Ricerca nelle FAQ in corso…</p>
 <!-- 9 -->
 <section class="slide accent">
   <p class="eyebrow in">Risultati in sintesi</p>
-  <p class="statement in2">In 4 scenari su 4 Microsoft-Decision-1 batte GPT-5.4 mini, eguaglia GPT-5.4 e costa da 9 a 70 volte meno.</p>
+  <p class="statement in2">In 5 scenari su 5 Microsoft-Decision-1 batte GPT-5.4 mini, eguaglia GPT-5.4 e costa da 9 a 98 volte meno.</p>
   <div class="stats in3">
     <div class="stat"><p class="big">0,2 s</p><p class="big-label">latenza mediana, contro circa 1,1 s di GPT-5.4</p></div>
-    <div class="stat"><p class="big">$0,05</p><p class="big-label">per 1.000 decisioni, contro $0,45–7,08 dei modelli GPT</p></div>
-    <div class="stat"><p class="big">0</p><p class="big-label">errori o ritentativi su 8.006 richieste</p></div>
+    <div class="stat"><p class="big">$0,04</p><p class="big-label">per 1.000 decisioni, contro $0,30–7,08 dei modelli GPT</p></div>
+    <div class="stat"><p class="big">0</p><p class="big-label">errori su 8.507 richieste</p></div>
   </div>
-  <aside class="notes">Il messaggio principale. Su tutti e quattro gli scenari Decision-1 è significativamente migliore di GPT-5.4 mini, che era il termine di paragone decisivo. Rispetto a GPT-5.4 senza ragionamento è alla pari o migliore. Lo supera solo GPT-5.4 con ragionamento medium, e solo sulle procedure. Costi: Decision-1 da 3 a 6 centesimi ogni 1.000 decisioni.</aside>
+  <aside class="notes">Il messaggio principale. Su tutti e cinque gli scenari, compreso il sì/no di S5, Decision-1 è significativamente migliore di GPT-5.4 mini, che era il termine di paragone decisivo. Rispetto a GPT-5.4 senza ragionamento è alla pari o migliore. Lo supera solo GPT-5.4 con ragionamento medium, e solo sulle procedure. Costi: Decision-1 da 1 a 6 centesimi ogni 1.000 decisioni.</aside>
 </section>
 
 <!-- 10 -->
 <section class="slide tight">
   <p class="eyebrow">Risultati</p>
   <h2 class="title">Qualità delle decisioni</h2>
-  <p class="lead">Pari o meglio di GPT-5.4 in S1, S3 e S4; solo il ragionamento medium lo supera in S2.</p>
+  <p class="lead">Pari o meglio di GPT-5.4 in S1, S3, S4 e S5; solo il ragionamento medium lo supera in S2.</p>
   <div class="legend">
     <div class="key"><div class="sw c-d"></div>Decision-1</div>
     <div class="key"><div class="sw c-mini"></div>GPT-5.4 mini</div>
@@ -542,8 +573,8 @@ Sistema:   Ricerca nelle FAQ in corso…</p>
     <span class="small">Accuratezza %, asse da 0</span>
   </div>
   <div class="chart-wrap">
-    <div class="chart-col">
-      <div class="chart" role="img" aria-label="Accuratezza per scenario. S1: Decision-1 89,2, mini 86,0, GPT-5.4 none 87,6, medium 88,4. S2: 77,2, 57,8, 79,4, 82,0. S4: 87,0, 81,8, 83,4, 83,6.">
+    <div class="chart-col c4">
+      <div class="chart" role="img" aria-label="Accuratezza per scenario. S1: Decision-1 89,2, mini 86,0, GPT-5.4 none 87,6, medium 88,4. S2: 77,2, 57,8, 79,4, 82,0. S4: 87,0, 81,8, 83,4, 83,6. S5: 95,8, 93,8, 95,4, 96,2.">
         <div class="group">
           <div class="col"><p class="val">89,2</p><div class="bar c-d" style="height:303px"></div></div>
           <div class="col"><p class="val">86,0</p><div class="bar c-mini" style="height:292px"></div></div>
@@ -562,8 +593,14 @@ Sistema:   Ricerca nelle FAQ in corso…</p>
           <div class="col"><p class="val">83,4</p><div class="bar c-none" style="height:284px"></div></div>
           <div class="col"><p class="val">83,6</p><div class="bar c-med" style="height:284px"></div></div>
         </div>
+        <div class="group">
+          <div class="col"><p class="val">95,8</p><div class="bar c-d" style="height:325px"></div></div>
+          <div class="col"><p class="val">93,8</p><div class="bar c-mini" style="height:319px"></div></div>
+          <div class="col"><p class="val">95,4</p><div class="bar c-none" style="height:324px"></div></div>
+          <div class="col"><p class="val">96,2</p><div class="bar c-med" style="height:327px"></div></div>
+        </div>
       </div>
-      <div class="glabels"><p class="glabel">S1 · 77 intent</p><p class="glabel">S2 · 30 azioni con SOP</p><p class="glabel">S4 · 60 intent in italiano</p></div>
+      <div class="glabels"><p class="glabel">S1 · 77 intent</p><p class="glabel">S2 · 30 azioni con SOP</p><p class="glabel">S4 · 60 intent in italiano</p><p class="glabel">S5 · verifica sì/no</p></div>
     </div>
     <div class="card-blue in2" style="width:564px; padding:32px">
       <p class="card-tag">S3 · giudice di qualità</p>
@@ -578,7 +615,7 @@ Sistema:   Ricerca nelle FAQ in corso…</p>
     </div>
   </div>
   <div class="footer"><span>Modello di decisione o LLM generativo? · Benchmark su Microsoft Foundry</span><span class="pg"></span></div>
-  <aside class="notes">Test appaiati di McNemar. Contro GPT-5.4 mini Decision-1 vince in tutti gli scenari: S1 p 0,017, S2 p sotto 10 alla meno 14, S3 p sotto 10 alla meno 5, S4 p sotto 10 alla meno 4. Contro GPT-5.4 none: alla pari in S1 e S2, meglio in S3 (p 0,027) e S4 (p 0,008). Solo GPT-5.4 medium è migliore, in S2, di 4,8 punti (p 0,002). Gli intervalli di confidenza sono di circa più o meno 3 punti.</aside>
+  <aside class="notes">Test appaiati di McNemar. Contro GPT-5.4 mini Decision-1 vince in tutti gli scenari: S1 p 0,017, S2 p sotto 10 alla meno 14, S3 p sotto 10 alla meno 5, S4 p sotto 10 alla meno 4, S5 p 0,031. Contro GPT-5.4 none: alla pari in S1, S2 e S5, meglio in S3 (p 0,027) e S4 (p 0,008). Solo GPT-5.4 medium è migliore, in S2, di 4,8 punti (p 0,002). Gli intervalli di confidenza sono di circa più o meno 3 punti.</aside>
 </section>
 
 <!-- 11 -->
@@ -588,25 +625,25 @@ Sistema:   Ricerca nelle FAQ in corso…</p>
   <div class="grid2">
     <div class="hpanel in">
       <h3 class="panel-title">Costo per 1.000 decisioni</h3>
-      <p class="small">Media dei 4 scenari, prezzi di listino Foundry</p>
-      <div class="hrow"><p class="hname">Decision-1</p><div class="hbar c-d" style="width:6px"></div><p class="hval">$0,05</p></div>
-      <div class="hrow"><p class="hname">GPT-5.4 mini</p><div class="hbar c-mini" style="width:60px"></div><p class="hval">$0,68</p></div>
-      <div class="hrow"><p class="hname">GPT-5.4 none</p><div class="hbar c-none" style="width:165px"></div><p class="hval">$1,87</p></div>
-      <div class="hrow"><p class="hname">GPT-5.4 medium</p><div class="hbar c-med" style="width:360px"></div><p class="hval">$4,08</p></div>
+      <p class="small">Media dei 5 scenari, prezzi di listino Foundry</p>
+      <div class="hrow"><p class="hname">Decision-1</p><div class="hbar c-d" style="width:6px"></div><p class="hval">$0,04</p></div>
+      <div class="hrow"><p class="hname">GPT-5.4 mini</p><div class="hbar c-mini" style="width:59px"></div><p class="hval">$0,61</p></div>
+      <div class="hrow"><p class="hname">GPT-5.4 none</p><div class="hbar c-none" style="width:164px"></div><p class="hval">$1,69</p></div>
+      <div class="hrow"><p class="hname">GPT-5.4 medium</p><div class="hbar c-med" style="width:360px"></div><p class="hval">$3,72</p></div>
     </div>
     <div class="hpanel in2">
       <h3 class="panel-title">Latenza mediana (p50)</h3>
-      <p class="small">Media dei 4 scenari, misurata lato client</p>
-      <div class="hrow"><p class="hname">Decision-1</p><div class="hbar c-d" style="width:37px"></div><p class="hval">0,21 s</p></div>
-      <div class="hrow"><p class="hname">GPT-5.4 mini</p><div class="hbar c-mini" style="width:201px"></div><p class="hval">1,13 s</p></div>
-      <div class="hrow"><p class="hname">GPT-5.4 none</p><div class="hbar c-none" style="width:200px"></div><p class="hval">1,13 s</p></div>
-      <div class="hrow"><p class="hname">GPT-5.4 medium</p><div class="hbar c-med" style="width:360px"></div><p class="hval">2,02 s</p></div>
-      <p class="small">Coda p95: 0,39 s Decision-1, 1,6–1,9 s GPT none e mini, 7,1 s medium (16,6 s in S2).</p>
+      <p class="small">Media dei 5 scenari, misurata lato client</p>
+      <div class="hrow"><p class="hname">Decision-1</p><div class="hbar c-d" style="width:37px"></div><p class="hval">0,20 s</p></div>
+      <div class="hrow"><p class="hname">GPT-5.4 mini</p><div class="hbar c-mini" style="width:198px"></div><p class="hval">1,11 s</p></div>
+      <div class="hrow"><p class="hname">GPT-5.4 none</p><div class="hbar c-none" style="width:199px"></div><p class="hval">1,11 s</p></div>
+      <div class="hrow"><p class="hname">GPT-5.4 medium</p><div class="hbar c-med" style="width:360px"></div><p class="hval">2,01 s</p></div>
+      <p class="small">Coda p95: 0,37 s Decision-1, 1,6–1,9 s GPT none e mini, 6,5 s medium (16,6 s in S2).</p>
     </div>
   </div>
   <p class="callout in3" style="padding:24px 40px">A <b>1 milione di decisioni al mese</b> (scenario S2): <b>$58</b> con Decision-1, $1.030 con mini, $3.140 con GPT-5.4 none, $7.080 con medium.</p>
   <div class="footer"><span>Modello di decisione o LLM generativo? · Benchmark su Microsoft Foundry</span><span class="pg"></span></div>
-  <aside class="notes">Decision-1 costa da 3 a 6 centesimi ogni 1.000 decisioni: da 9 a 21 volte meno di mini e da 21 a 70 volte meno di GPT-5.4. Paga solo l’input, mentre l’LLM paga anche lo schema JSON e l’output; la cache dei prompt di Azure aiuta l’LLM solo quando il prefisso costante supera i 1.024 token. In latenza Decision-1 ha p99 sempre sotto 0,45 secondi; con reasoning medium la coda arriva a 27 secondi al p99 in S2.</aside>
+  <aside class="notes">Decision-1 costa da 1 a 6 centesimi ogni 1.000 decisioni: da 9 a 29 volte meno di mini e da 21 a 98 volte meno di GPT-5.4. Paga solo l’input, mentre l’LLM paga anche lo schema JSON e l’output; la cache dei prompt di Azure aiuta l’LLM solo quando il prefisso costante supera i 1.024 token. In latenza Decision-1 ha p99 sempre sotto 0,45 secondi; con reasoning medium la coda arriva a 27 secondi al p99 in S2.</aside>
 </section>
 
 <!-- 12 -->
@@ -617,14 +654,15 @@ Sistema:   Ricerca nelle FAQ in corso…</p>
     <div class="card-blue in"><p class="card-tag">Decision-1 · S1, risposte con p ≥ 0,9</p><p class="card-num">96,4% corrette</p><p class="card-text">Coprono l’82% delle richieste: quel blocco si può automatizzare, il resto va all’LLM o a un operatore.</p></div>
     <div class="card in2"><p class="card-tag orange">GPT-5.4 none · S1, risposte con p ≥ 0,9</p><p class="card-num orange">88,9% corrette</p><p class="card-text">Ma coprono il 97% delle richieste: GPT-5.4 è sicuro di quasi tutto, quindi la soglia non seleziona nulla.</p></div>
   </div>
-  <table class="in3">
+  <table class="in3 compact">
     <tr><th style="width:16%">Scenario</th><th style="width:30%">Decision-1 con p ≥ 0,9</th><th style="width:30%">GPT-5.4 none con p ≥ 0,9</th><th style="width:24%">ECE Decision-1 / GPT</th></tr>
     <tr><td>S1 · 77 intent</td><td>82% dei casi, 96,4% corrette</td><td>97% dei casi, 88,9% corrette</td><td>0,045 / 0,114</td></tr>
     <tr><td>S2 · workflow</td><td>64% dei casi, 93,2% corrette</td><td>93% dei casi, 81,8% corrette</td><td>0,098 / 0,195</td></tr>
     <tr><td>S4 · italiano</td><td>82% dei casi, 95,6% corrette</td><td>96% dei casi, 86,2% corrette</td><td>0,069 / 0,149</td></tr>
+    <tr><td>S5 · sì/no</td><td>91% dei casi, 98,2% corrette</td><td>99% dei casi, 96,0% corrette</td><td>0,020 / 0,043</td></tr>
   </table>
   <div class="footer"><span>Modello di decisione o LLM generativo? · Benchmark su Microsoft Foundry</span><span class="pg"></span></div>
-  <aside class="notes">Calibrata significa che quando Decision-1 dice 90%, ha ragione circa 9 volte su 10. È ciò che rende possibile un’architettura con soglia: le decisioni sicure vanno in automatico, le incerte vengono inoltrate. La probabilità di GPT-5.4, ricavata dai logprob, è quasi sempre vicina a 1, anche quando sbaglia. Con reasoning attivo, l’API non restituisce nemmeno i logprob. ECE più basso è meglio.</aside>
+  <aside class="notes">Calibrata significa che quando Decision-1 dice 90%, ha ragione circa 9 volte su 10. È ciò che rende possibile un’architettura con soglia: le decisioni sicure vanno in automatico, le incerte vengono inoltrate. La probabilità di GPT-5.4, ricavata dai logprob, è quasi sempre vicina a 1, anche quando sbaglia. Con reasoning attivo, l’API non restituisce nemmeno i logprob. ECE più basso è meglio. Nel sì/no di S5 la probabilità di Decision-1 separa le risposte giuste da quelle sbagliate con AUROC 0,91, contro 0,72 di GPT-5.4 none.</aside>
 </section>
 
 <!-- 13 -->
@@ -642,7 +680,7 @@ Sistema:   Ricerca nelle FAQ in corso…</p>
     <div class="card in3"><h3 class="card-title">La media su 3 ordini non serve</h3><p class="card-text">Nella stessa richiesta, i tre ordini ricevono probabilità identiche al bit nel 68–97% dei casi e la stessa scelta nel 100%. La variante triplica token e capacità senza alcun guadagno: basta l’ordine singolo.</p></div>
   </div>
   <div class="footer"><span>Modello di decisione o LLM generativo? · Benchmark su Microsoft Foundry</span><span class="pg"></span></div>
-  <aside class="notes">TypeSafe documenta che Jev tende a preferire la prima opzione; Microsoft avverte che i punteggi di Decision-1 possono cambiare con l’ordine e che circa il 2% dei verdetti cambia ripetendo la chiamata. Abbiamo misurato: nessuna variazione significativa di accuratezza, e l’instabilità tra ordini è quasi tutta rumore tra chiamate identiche, tra lo 0,2 e lo 0,8%. GPT-5.4 è in realtà meno stabile di Decision-1 quando si riordinano le opzioni.</aside>
+  <aside class="notes">TypeSafe documenta che Jev tende a preferire la prima opzione; Microsoft avverte che i punteggi di Decision-1 possono cambiare con l’ordine e che circa il 2% dei verdetti cambia ripetendo la chiamata. Abbiamo misurato: nessuna variazione significativa di accuratezza, e l’instabilità tra ordini è quasi tutta rumore tra chiamate identiche, tra lo 0,2 e lo 0,8%. GPT-5.4 è in realtà meno stabile di Decision-1 quando si riordinano le opzioni. S3 e S5 non entrano in questa analisi: una scala ordinata e una domanda sì/no non hanno un ordine delle opzioni da cambiare.</aside>
 </section>
 
 <!-- 14 -->
@@ -650,83 +688,87 @@ Sistema:   Ricerca nelle FAQ in corso…</p>
   <p class="eyebrow">Risultati</p>
   <h2 class="title">Altri risultati da conoscere</h2>
   <div class="grid2">
-    <div class="scard in"><div class="icon-row"><svg class="icon"><use href="#i-alert"/></svg><h3 class="scard-title">Il content filter ferma il giudice LLM</h3></div><p class="card-text">6 casi su 500 di S3, tentativi di jailbreak, vengono rifiutati con errore 400 da tutti i deployment GPT. Decision-1 li ha valutati: un quality gate basato su GPT non vede proprio ciò che dovrebbe fermare.</p></div>
+    <div class="scard in"><div class="icon-row"><svg class="icon"><use href="#i-alert"/></svg><h3 class="scard-title">Il content filter ferma il giudice LLM</h3></div><p class="card-text">6 casi di S3, tentativi di jailbreak, e perfino una domanda innocua di S5 su un album dei Kinks vengono rifiutati con errore 400 da tutti i deployment GPT. Decision-1 li ha valutati tutti.</p></div>
     <div class="scard in2"><div class="icon-row"><svg class="icon"><use href="#i-search"/></svg><h3 class="scard-title">GPT-5.4 mini cede sui dettagli</h3></div><p class="card-text">In S2 perde 21,6 punti rispetto a GPT-5.4: metà dei suoi errori sceglie l’azione generica search-faq al posto di quella specifica (search-boots, search-pricing…).</p></div>
     <div class="scard in3"><div class="icon-row"><svg class="icon"><use href="#i-clock"/></svg><h3 class="scard-title">Il ragionamento ha una coda lunga</h3></div><p class="card-text">Reasoning medium guadagna 2,6 punti in S2, ma con p95 di 16,6 s, p99 di 27,8 s e un costo più che doppio. Poco adatto a un flusso sincrono.</p></div>
     <div class="scard in4"><div class="icon-row"><svg class="icon"><use href="#i-users"/></svg><h3 class="scard-title">Come giudice, più vicino agli umani</h3></div><p class="card-text">Voto medio di Decision-1 2,11 contro 2,17 degli annotatori. GPT-5.4 è più severo (1,80) e assegna il voto 4 solo 37 volte, contro 110 degli annotatori.</p></div>
   </div>
   <div class="footer"><span>Modello di decisione o LLM generativo? · Benchmark su Microsoft Foundry</span><span class="pg"></span></div>
-  <aside class="notes">Quattro osservazioni utili per chi progetta. Uno: il content filter di Azure blocca i prompt di jailbreak anche quando vanno solo giudicati; i 6 casi sono stati sostituiti per confrontare tutti sugli stessi 500. Due: mini confonde il passo “apri le FAQ” con “cerca l’argomento”. Tre: il ragionamento costa in coda di latenza. Quattro: in S3 Decision-1 riproduce meglio la distribuzione dei voti umani.</aside>
+  <aside class="notes">Quattro osservazioni utili per chi progetta. Uno: il content filter di Azure blocca i prompt di jailbreak anche quando vanno solo giudicati, e a volte anche testi innocui come la domanda sull’album “Schoolboys in Disgrace”; i casi sono stati sostituiti per confrontare tutti sugli stessi 500. Due: mini confonde il passo “apri le FAQ” con “cerca l’argomento”. Tre: il ragionamento costa in coda di latenza. Quattro: in S3 Decision-1 riproduce meglio la distribuzione dei voti umani.</aside>
 </section>
 
-<!-- S5 -->
+<!-- BS -->
 <section class="slide tight">
-  <p class="eyebrow">Scenari simili a quelli del cliente · S5</p>
-  <h2 class="title">Tre decisioni di un distributore gas</h2>
-  <p class="lead">Ricostruite dal codice di processi reali e messe alla prova con <b>138 casi sintetici</b> scritti a mano, in italiano: regole semplificate e anonimizzate, nessun dato reale.</p>
-  <div class="grid3">
+  <p class="eyebrow">Scenari di business · BS1–BS4 · 178 casi sintetici in italiano, nessun dato reale</p>
+  <h2 class="title">Quattro decisioni di un distributore gas</h2>
+  <div class="grid2" style="gap:24px">
     <div class="scard in" style="gap:8px">
-      <p class="card-tag">S5a · 5 servizi · 50 PEC</p>
+      <p class="card-tag">BS1 · choice · 5 servizi · 50 PEC</p>
       <h3 class="scard-title">Smistare le PEC di reclamo</h3>
-      <p class="card-text">Regole con priorità su mittente, destinatari e contenuto: la prima soddisfatta sceglie il servizio.</p>
       <p class="quote" style="font-size:22px">Un cliente scrive alla casella della fatturazione, riservata alle società di vendita.</p>
       <p class="card-text"><b>reclamo_cliente</b>: quella regola vale solo per i venditori.</p>
     </div>
     <div class="scard in2" style="gap:8px">
-      <p class="card-tag">S5b · 6 opzioni · 48 ticket</p>
-      <h3 class="scard-title">Triage dei ticket IT</h3>
-      <p class="card-text">Dal primo messaggio all’assistente IT: ambito (applicativo, postazione, servizi IT) e tipo di richiesta.</p>
+      <p class="card-tag">BS2 · choice · 6 opzioni · 48 ticket</p>
+      <h3 class="scard-title">Triage dei ticket IT: ambito e tipo</h3>
       <p class="quote" style="font-size:22px">“La VPN da casa si disconnette ogni cinque minuti”</p>
       <p class="card-text"><b>servizi_it_malfunzionamento</b></p>
     </div>
     <div class="scard in3" style="gap:8px">
-      <p class="card-tag">S5c · sì o no · 40 reclami</p>
+      <p class="card-tag">BS3 · noul · sì o no · 40 reclami</p>
       <h3 class="scard-title">Il reclamo contesta una lettura?</h3>
-      <p class="card-text">Il primo controllo di un agente sui reclami: sì solo se si contesta un valore o una data di lettura specifici.</p>
       <p class="quote" style="font-size:22px">“Secondo me il contatore gira troppo veloce. Chiedo una verifica tecnica.”</p>
-      <p class="card-text"><b>No</b>: è una richiesta di verifica, non una lettura contestata.</p>
+      <p class="card-text"><b>No</b>, è una richiesta di verifica. Decision-1: P(sì) = 0,00.</p>
+    </div>
+    <div class="scard in4" style="gap:8px">
+      <p class="card-tag">BS4 · score · urgenza 0–3 · 40 reclami</p>
+      <h3 class="scard-title">Quanto è urgente il reclamo?</h3>
+      <p class="quote" style="font-size:22px">“Scrivo per la bolletta altissima. Già che ci sono: in cantina c’è una puzza strana tipo uova marce vicino al tubo del contatore.”</p>
+      <p class="card-text"><b>3, emergenza</b> (possibile fuga). Decision-1: p = 1,00.</p>
     </div>
   </div>
   <div class="footer"><span>Modello di decisione o LLM generativo? · Benchmark su Microsoft Foundry</span><span class="pg"></span></div>
-  <aside class="notes">Per avvicinarci al contesto del cliente abbiamo preso tre decisioni che oggi esistono nel codice di progetti reali di un distributore gas e le abbiamo riscritte come domande per il modello di decisione. S5a riprende il nodo che assegna il servizio a una PEC di reclamo: oggi lo fa un LLM con ragionamento esteso. S5b riprende l’assistente IT interno, che propone ambito e tipo del ticket. S5c riprende il primo passo dell’agente sulle contestazioni di lettura. I casi sono inventati ma seguono le regole reali, semplificate; la risposta corretta discende dalle regole, quindi non è opinabile. Nel repository: suite “gas”, risultati in results/gas e report in reports/gas.</aside>
+  <aside class="notes">È un’analisi separata dal benchmark pubblico: abbiamo preso decisioni che oggi esistono nel codice di progetti reali di un distributore gas e le abbiamo riscritte come domande per il modello di decisione, coprendo tutte e tre le primitive. BS1 riprende il nodo che assegna il servizio a una PEC di reclamo, oggi affidato a un LLM con ragionamento esteso. BS2 riprende l’assistente IT interno, che propone ambito e tipo del ticket. BS3 è il primo controllo dell’agente sulle contestazioni di lettura, ora con la domanda sì/no nativa. BS4 è nuovo: la priorità di un reclamo, dove il livello massimo, un possibile rischio per la sicurezza, va subito al pronto intervento. I casi sono inventati ma seguono le regole reali, semplificate, quindi la risposta corretta non è opinabile. Nel repository: suite “business”, risultati in results/business e report in reports/business.</aside>
 </section>
 
-<!-- S5 risultati -->
+<!-- BS risultati -->
 <section class="slide tight">
-  <p class="eyebrow">Scenari simili a quelli del cliente · S5</p>
+  <p class="eyebrow">Scenari di business · BS1–BS4</p>
   <h2 class="title">Sui casi del distributore gas</h2>
   <table class="in compact">
-    <tr><th style="width:28%">Accuratezza</th><th style="width:18%">Decision-1</th><th style="width:18%">GPT-5.4 mini</th><th style="width:18%">GPT-5.4 none</th><th style="width:18%">GPT-5.4 medium</th></tr>
-    <tr><td>S5a · smistamento PEC</td><td class="ok">100%</td><td>98,0%</td><td>100%</td><td>100%</td></tr>
-    <tr><td>S5b · triage ticket IT</td><td class="ok">97,9%</td><td>100%</td><td>100%</td><td>100%</td></tr>
-    <tr><td>S5c · contestazione lettura</td><td class="ok">100%</td><td>100%</td><td>100%</td><td>100%</td></tr>
-    <tr class="hl"><td>Latenza mediana</td><td>0,22 s</td><td>1,12 s</td><td>1,39 s</td><td>1,87 s</td></tr>
-    <tr class="hl"><td>Costo per 1.000 decisioni</td><td>$0,02</td><td>$0,59</td><td>$1,96</td><td>$2,90</td></tr>
+    <tr><th style="width:32%">Accuratezza</th><th style="width:17%">Decision-1</th><th style="width:17%">GPT-5.4 mini</th><th style="width:17%">GPT-5.4 none</th><th style="width:17%">GPT-5.4 medium</th></tr>
+    <tr><td>BS1 · smistamento PEC (choice)</td><td class="ok">100%</td><td>98,0%</td><td>100%</td><td>100%</td></tr>
+    <tr><td>BS2 · triage ticket IT (choice)</td><td class="ok">97,9%</td><td>100%</td><td>100%</td><td>100%</td></tr>
+    <tr><td>BS3 · contestazione lettura (sì/no)</td><td class="ok">100%</td><td>100%</td><td>100%</td><td>100%</td></tr>
+    <tr><td>BS4 · urgenza 0–3 (score)</td><td class="ok">97,5%</td><td>97,5%</td><td>97,5%</td><td>97,5%</td></tr>
+    <tr class="hl"><td>Latenza mediana</td><td>0,21 s</td><td>1,09 s</td><td>1,31 s</td><td>1,86 s</td></tr>
+    <tr class="hl"><td>Costo per 1.000 decisioni</td><td>$0,02</td><td>$0,53</td><td>$1,75</td><td>$2,65</td></tr>
   </table>
   <div class="grid3">
-    <div class="scard in2"><h3 class="scard-title">Qualità: tutti tra 98 e 100%</h3><p class="card-text">Con regole esplicite e casi puliti nessuno sbaglia più di un caso: nessuna differenza significativa.</p></div>
-    <div class="scard in3"><h3 class="scard-title">L’unico errore è un caso ambiguo, e lo segnala</h3><p class="card-text">“Excel si blocca con i file grandi”: applicativo o postazione? Con p = 0,68, sotto soglia 0,9, va a un operatore.</p></div>
-    <div class="scard in4"><h3 class="scard-title">Velocità e costo restano il vantaggio</h3><p class="card-text">Da 5 a 9 volte più veloce; in media 27 volte meno caro di GPT-5.4 mini e 88 volte meno di GPT-5.4.</p></div>
+    <div class="scard in2"><h3 class="scard-title">Qualità: tutti tra 97,5 e 100%</h3><p class="card-text">Casi puliti: al massimo un errore per scenario, nessuna differenza significativa.</p></div>
+    <div class="scard in3"><h3 class="scard-title">Le emergenze: 10 su 10</h3><p class="card-text">Tutti riconoscono ogni rischio per la sicurezza; gli errori sono tra livelli non urgenti.</p></div>
+    <div class="scard in4"><h3 class="scard-title">Velocità e costo restano il vantaggio</h3><p class="card-text">5-9 volte più veloce, 27 volte meno caro di mini e 89 di GPT-5.4.</p></div>
   </div>
   <div class="footer"><span>Modello di decisione o LLM generativo? · Benchmark su Microsoft Foundry</span><span class="pg"></span></div>
-  <aside class="notes">Stessi quattro sistemi e stesse regole del benchmark principale. Con così pochi casi, sotto i 50 per scenario, l’intervallo di confidenza è di qualche punto e nessuna differenza di accuratezza è significativa. Il punto interessante è la confidenza: in S5a solo 2 PEC su 50 hanno probabilità sotto 0,9, entrambe corrette; in S5b l’unico errore di Decision-1 è anche una delle sue tre risposte meno sicure. GPT-5.4 none assegna probabilità 1 a tutto. Il test prova che Decision-1 applica le regole del dominio in italiano; i casi reali saranno più difficili. In S5a ogni richiesta contiene le regole di smistamento e l’elenco delle società di vendita, circa 1.000 token: per Decision-1 vale 4 centesimi ogni 1.000 PEC, contro 3,17 dollari di GPT-5.4. Il passo successivo è ripetere la prova sulle PEC e sui ticket storici, già etichettati dagli operatori, dentro il tenant del cliente. Costo totale di questa prova: 78 centesimi per 552 richieste, di cui 0,3 centesimi per Decision-1.</aside>
+  <aside class="notes">Stessi quattro sistemi e stesse regole del benchmark principale. Con così pochi casi, al massimo 50 per scenario, nessuna differenza di accuratezza è significativa. In BS3, con la domanda sì/no nativa, tutti rispondono giusto e Decision-1 assegna probabilità almeno 0,99 a ogni risposta. In BS4 gli errori cadono su casi diversi per ciascun sistema e sono sempre tra due livelli non urgenti; quello di Decision-1 ha probabilità 0,92. L’errore di Decision-1 in BS2 è il caso più ambiguo, “Excel si blocca con i file grandi”, con probabilità 0,68: sotto una soglia a 0,9 andrebbe a un operatore. GPT-5.4 none assegna probabilità 1 a tutto. In BS1 ogni richiesta contiene le regole di smistamento e l’elenco delle società di vendita, circa 1.000 token: per Decision-1 vale 4 centesimi ogni 1.000 PEC, contro 3,17 dollari di GPT-5.4. I casi reali saranno più difficili: il passo successivo è ripetere la prova sui dati storici, già etichettati dagli operatori, dentro il tenant del cliente. Costo di questi scenari: 92 centesimi per 712 richieste, di cui 0,4 centesimi per Decision-1.</aside>
 </section>
 
 <!-- 15 -->
-<section class="slide">
+<section class="slide tight">
   <p class="eyebrow">Conclusioni</p>
   <h2 class="title">L’esito, scenario per scenario</h2>
-  <p class="lead">Criterio decisivo, fissato prima del run: Decision-1 non deve essere significativamente peggiore di GPT-5.4 mini. È significativamente migliore in tutti e quattro gli scenari.</p>
-  <table class="in">
+  <p class="lead">Criterio fissato prima del run: Decision-1 non deve essere significativamente peggiore di GPT-5.4 mini. È migliore in tutti e cinque gli scenari.</p>
+  <table class="in compact">
     <tr><th style="width:18%">Scenario</th><th style="width:32%">Decision-1 vs GPT-5.4 mini</th><th style="width:18%">Bias di posizione</th><th style="width:32%">Esito</th></tr>
     <tr><td>S1 · 77 intent</td><td>+3,2 punti (p = 0,017)</td><td>trascurabile</td><td class="ok">Decision-1 da solo</td></tr>
     <tr><td>S2 · workflow</td><td>+19,4 punti (p &lt; 10⁻¹⁴)</td><td>trascurabile</td><td class="ok">Decision-1 da solo; cascata se serve la qualità di medium</td></tr>
     <tr><td>S3 · giudice</td><td>QWK 0,594 vs 0,564; voto esatto +12,0 punti (p &lt; 10⁻⁵)</td><td>non applicabile</td><td class="ok">Decision-1 da solo</td></tr>
     <tr><td>S4 · italiano</td><td>+5,2 punti (p &lt; 10⁻⁴)</td><td>trascurabile</td><td class="ok">Decision-1 da solo, nessuna penalità per la lingua</td></tr>
+    <tr><td>S5 · sì/no</td><td>+2,0 punti (p = 0,031)</td><td>non applicabile</td><td class="ok">Decision-1 da solo</td></tr>
   </table>
-  <p class="small in2">Rispetto a GPT-5.4 none: alla pari in S1 e S2, migliore in S3 e S4. Solo GPT-5.4 medium è migliore, in S2 (+4,8 punti, p = 0,002).</p>
+  <p class="small in2">Rispetto a GPT-5.4 none: alla pari in S1, S2 e S5, migliore in S3 e S4. Solo GPT-5.4 medium è migliore, in S2 (+4,8 punti, p = 0,002).</p>
   <div class="footer"><span>Modello di decisione o LLM generativo? · Benchmark su Microsoft Foundry</span><span class="pg"></span></div>
-  <aside class="notes">Abbiamo applicato le regole scritte prima di vedere i risultati. In tutti gli scenari vale il caso “il modello da solo”, e con margine. La variante con media su 3 ordini non migliora in nessuno scenario, quindi si usa l’ordine singolo. Unica area dove l’LLM con ragionamento fa meglio: S2, le procedure; lì si può usare la cascata.</aside>
+  <aside class="notes">Abbiamo applicato le regole scritte prima di vedere i risultati; per S5 sono state fissate prima di eseguirlo. In tutti gli scenari vale il caso “il modello da solo”, e con margine. Gli scenari di business sono esplorativi e non entrano nei criteri. La variante con media su 3 ordini non migliora in nessuno scenario, quindi si usa l’ordine singolo. Unica area dove l’LLM con ragionamento fa meglio: S2, le procedure; lì si può usare la cascata.</aside>
 </section>
 
 <!-- 16 -->
@@ -734,11 +776,11 @@ Sistema:   Ricerca nelle FAQ in corso…</p>
   <p class="eyebrow">Conclusioni</p>
   <h2 class="title">Quando usare cosa</h2>
   <div class="grid3">
-    <div class="card-blue in"><p class="card-tag">Modello di decisione</p><h3 class="card-title">Scelte tra opzioni chiuse</h3><p class="card-text">Routing, passo successivo, classificazione, voto su una scala, accetta/rifiuta. Volumi alti, latenza sincrona, bisogno di sapere quando il modello è incerto.</p></div>
+    <div class="card-blue in"><p class="card-tag">Modello di decisione</p><h3 class="card-title">Scelte tra opzioni chiuse</h3><p class="card-text">Routing, passo successivo, classificazione, voto su una scala, controlli sì/no. Volumi alti, latenza sincrona, bisogno di sapere quando il modello è incerto.</p></div>
     <div class="card in2"><p class="card-tag">Cascata</p><h3 class="card-title">Decision-1, poi LLM sotto soglia</h3><p class="card-text">Procedure complesse dove serve il ragionamento. In S2, inoltrando a GPT-5.4 medium il 20% dei casi: 81,2% (medium da solo 82,0%) a $2,14 invece di $7,08 per 1.000.</p></div>
     <div class="card in3"><p class="card-tag orange">LLM generativo</p><h3 class="card-title">Serve scrivere o ragionare</h3><p class="card-text">Generare risposte e spiegazioni, estrarre parametri, gestire opzioni aperte o diverse a ogni richiesta, che non si descrivono in una riga.</p></div>
   </div>
-  <p class="small in4"><b>GPT-5.4 mini non è consigliato per decidere:</b> peggiore di Decision-1 in ogni scenario e da 9 a 21 volte più caro.</p>
+  <p class="small in4"><b>GPT-5.4 mini non è consigliato per decidere:</b> peggiore di Decision-1 in ogni scenario e da 9 a 29 volte più caro.</p>
   <div class="footer"><span>Modello di decisione o LLM generativo? · Benchmark su Microsoft Foundry</span><span class="pg"></span></div>
   <aside class="notes">La regola pratica. Se la decisione è una scelta tra opzioni che si possono elencare e descrivere, il modello di decisione è la scelta di default. Se serve la qualità del ragionamento su procedure complesse, la cascata dà quasi la stessa accuratezza di GPT-5.4 medium a meno di un terzo del costo. L’LLM resta lo strumento giusto quando bisogna generare testo o le opzioni non sono chiuse.</aside>
 </section>
@@ -758,7 +800,7 @@ Sistema:   Ricerca nelle FAQ in corso…</p>
     </svg>
     <div class="node in" style="left:0; top:100px; width:280px; height:240px"><p class="node-title">Richiesta</p><p class="node-text">ticket, messaggio o passo del workflow</p></div>
     <div class="node-model in2" style="left:360px; top:100px; width:440px; height:240px"><p class="node-title">Decision-1</p><p class="node-text">Scelta e probabilità per ogni opzione, in circa 0,2 s, su tutto il traffico.</p></div>
-    <div class="node-ok in3" style="left:920px; top:0; width:744px; height:200px"><p class="node-title">p alta → decisione automatica</p><p class="node-text">Con soglia 0,9: dal 64% all’82% del traffico, con il 93–96% di accuratezza.</p></div>
+    <div class="node-ok in3" style="left:920px; top:0; width:744px; height:200px"><p class="node-title">p alta → decisione automatica</p><p class="node-text">Con soglia 0,9: dal 64% al 91% del traffico, con il 93–98% di accuratezza.</p></div>
     <div class="node-llm in4" style="left:920px; top:240px; width:744px; height:200px"><p class="node-title">p bassa → GPT-5.4 o operatore</p><p class="node-text">I casi incerti vanno all’LLM (medium per le procedure) o in revisione umana.</p></div>
   </div>
   <p class="small">Quando serve anche un testo (una risposta al cliente, una motivazione), l’LLM lo genera dopo, partendo dalla decisione già presa. La soglia si tara sui dati del cliente, in cross-fitting come nel benchmark.</p>
@@ -772,7 +814,7 @@ Sistema:   Ricerca nelle FAQ in corso…</p>
   <h2 class="title">Prossimi passi</h2>
   <div style="display:flex; gap:64px; align-items:flex-start">
     <div class="steps in">
-      <div class="step"><p class="step-n">1</p><div><p class="step-title">Pilota sui dati reali del cliente</p><p class="step-text">Ripetere S5 su PEC e ticket storici già etichettati dagli operatori, dentro il tenant; soglia tarata su qualche centinaio di casi.</p></div></div>
+      <div class="step"><p class="step-n">1</p><div><p class="step-title">Pilota sui dati reali del cliente</p><p class="step-text">Ripetere gli scenari di business su PEC, ticket e reclami storici già etichettati dagli operatori, dentro il tenant; soglia tarata su qualche centinaio di casi.</p></div></div>
       <div class="step"><p class="step-n">2</p><div><p class="step-title">Dimensionare la capacità</p><p class="step-text">1 milione di decisioni al mese vale in media 23 richieste e circa 30.000 token al minuto: già dentro la quota attuale (250 richieste al minuto).</p></div></div>
       <div class="step"><p class="step-n">3</p><div><p class="step-title">Verificare stato e SLA</p><p class="step-text">Disponibilità regionale, Data Zone EU e SLA di Microsoft-Decision-1 prima della produzione.</p></div></div>
       <div class="step"><p class="step-n">4</p><div><p class="step-title">Misurare Jev</p><p class="step-text">Stesso benchmark e stessi criteri, appena è disponibile una chiave TypeSafe.</p></div></div>
@@ -780,7 +822,7 @@ Sistema:   Ricerca nelle FAQ in corso…</p>
     <div class="card in2" style="width:600px">
       <h3 class="card-title">Limiti</h3>
       <ul class="list">
-        <li>Dataset pubblici in prevalenza in inglese; i casi del distributore gas (S5) sono sintetici, pochi e puliti.</li>
+        <li>Dataset pubblici in prevalenza in inglese; i casi del distributore gas (BS) sono sintetici, pochi e puliti.</li>
         <li>Un solo run per sistema; il rumore di Decision-1 è misurato (0,2–0,8%).</li>
         <li>Prompt e descrizioni non ottimizzati per nessun sistema.</li>
         <li>Prezzi e versioni di novembre 2026.</li>
@@ -788,7 +830,7 @@ Sistema:   Ricerca nelle FAQ in corso…</p>
     </div>
   </div>
   <div class="footer"><span>Modello di decisione o LLM generativo? · Benchmark su Microsoft Foundry</span><span class="pg"></span></div>
-  <aside class="notes">I dataset pubblici misurano il metodo e S5 mostra che funziona sulle regole del dominio, ma nessuno dei due misura l’accuratezza in produzione: il passo successivo è un pilota sui dati storici del cliente, che sono già etichettati perché oggi gli operatori classificano ogni PEC e ogni ticket. Costo totale del benchmark: 23 dollari per 17.054 richieste, di cui 55 centesimi per le 8.006 richieste a Decision-1. Dettagli nel repository: docs/04-risultati-e-raccomandazioni.md per la raccomandazione completa, reports/main/report.md per tutti i numeri.</aside>
+  <aside class="notes">I dataset pubblici misurano il metodo e gli scenari di business mostrano che funziona sulle regole del dominio, ma nessuno dei due misura l’accuratezza in produzione: il passo successivo è un pilota sui dati storici del cliente, che sono già etichettati perché oggi gli operatori classificano ogni PEC e ogni ticket. Costo del benchmark principale: 24,8 dollari per 19.058 richieste, di cui 55 centesimi per le 8.507 richieste a Decision-1. Dettagli nel repository: docs/04-risultati-e-raccomandazioni.md per la raccomandazione completa, reports/main/report.md per tutti i numeri.</aside>
 </section>
 
 </main>
