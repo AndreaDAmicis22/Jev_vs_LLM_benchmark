@@ -37,10 +37,15 @@ DecisionOpt = Annotated[
 ]
 
 
+TASKS_HELP = "'all' (S1-S4), 'gas' (S5, synthetic), 'choice' or comma separated task names"
+
+
 @app.command()
 def prepare(
-    tasks: Annotated[str, typer.Option(help="'all', 'choice' or comma separated task names")] = "all",
-    size: Annotated[int, typer.Option(help="Examples per scenario")] = BENCHMARK_SIZE,
+    tasks: Annotated[str, typer.Option(help=TASKS_HELP)] = "all",
+    size: Annotated[
+        int, typer.Option(help="Examples per scenario (the synthetic S5 sets are always whole)")
+    ] = (BENCHMARK_SIZE),
     seed: Annotated[int, typer.Option(help="Sampling seed")] = 42,
 ) -> None:
     """Download the public datasets and write the sampled benchmark sets to data/benchmark/.
@@ -158,7 +163,7 @@ def check(
 @app.command()
 def run(
     systems: Annotated[str, typer.Option(help="Systems or presets (main, bias, all)")] = DEFAULT_SYSTEMS,
-    tasks: Annotated[str, typer.Option(help="'all', 'choice' or comma separated task names")] = "all",
+    tasks: Annotated[str, typer.Option(help=TASKS_HELP)] = "all",
     run_id: Annotated[str, typer.Option(help="Results folder name under results/")] = "main",
     limit: Annotated[int | None, typer.Option(help="Only the first N examples per task")] = None,
     concurrency: Annotated[
@@ -194,6 +199,7 @@ def monitor(
     run_id: Annotated[str, typer.Option(help="Results folder name under results/")] = "main",
     decision_model: DecisionOpt = None,
     refresh: Annotated[float, typer.Option(help="Seconds between updates")] = 2.0,
+    tasks: Annotated[str, typer.Option(help=TASKS_HELP)] = "all",
 ) -> None:
     """Live view of a running benchmark (read-only: it only reads the result files). Ctrl+C to exit."""
     import time
@@ -203,7 +209,7 @@ def monitor(
 
     from jev_benchmark import estimate as est
 
-    task_list = resolve_tasks("all")
+    task_list = resolve_tasks(tasks)
     plan = [
         (name, task)
         for name in parse_systems("all", decision_model)
@@ -400,7 +406,7 @@ def _print_quick_stats(system: str, task: str, preds: list) -> None:
 @app.command()
 def estimate(
     systems: Annotated[str, typer.Option(help="Systems or presets (main, bias, all)")] = "all",
-    tasks: Annotated[str, typer.Option(help="'all', 'choice' or comma separated task names")] = "all",
+    tasks: Annotated[str, typer.Option(help=TASKS_HELP)] = "all",
     run_id: Annotated[str, typer.Option(help="Results already in this run are not counted")] = "main",
     include_done: Annotated[bool, typer.Option(help="Also count examples already answered")] = False,
     decision_model: DecisionOpt = None,

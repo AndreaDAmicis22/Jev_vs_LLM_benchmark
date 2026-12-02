@@ -57,6 +57,9 @@ SHORT_TITLES = {
     "workflow_next_step": "S2 · Passo successivo workflow",
     "output_quality": "S3 · Qualità output generato",
     "intent_routing_it": "S4 · Richieste in italiano",
+    "gas_pec_routing": "S5a · Smistamento PEC reclami",
+    "it_ticket_triage": "S5b · Triage ticket IT",
+    "meter_reading_dispute": "S5c · Contestazione lettura",
 }
 
 # Reference categorical palette, colour fixed per entity (never by rank): Microsoft-Decision-1 =
@@ -155,10 +158,15 @@ def dm_label(systems) -> str:
 # --- data -----------------------------------------------------------------------------------------
 
 
+def run_tasks(run_id: str) -> list:
+    """Scenarios with a results folder in this run (results/main holds S1-S4, results/gas holds S5)."""
+    return [task for task in TASKS.values() if (RESULTS_DIR / run_id / task.name).exists()]
+
+
 def discover_systems(run_id: str) -> list[str]:
     """Systems of the main comparison (option-order variants `x@order` go to the bias section)."""
     names: set[str] = set()
-    for task in TASKS.values():
+    for task in run_tasks(run_id):
         folder = RESULTS_DIR / run_id / task.name
         if folder.exists():
             names |= {p.stem for p in folder.glob("*.jsonl") if "@" not in p.stem}
@@ -174,7 +182,7 @@ def compute(run_id: str) -> tuple[dict, dict]:
         "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "tasks": {},
     }
-    for task in TASKS.values():
+    for task in run_tasks(run_id):
         entry: dict = {"title": task.title, "kind": str(task.kind), "dataset": task.dataset, "systems": {}}
         for system in systems:
             df = M.load_frame(run_id, task, system)
@@ -221,7 +229,7 @@ def compute(run_id: str) -> tuple[dict, dict]:
                     "sweep": M.cascade_sweep(m, signal).to_dict(orient="records"),
                 }
         summary["tasks"][task.name] = entry
-    summary["bias"] = B.compute(run_id, list(TASKS.values()))
+    summary["bias"] = B.compute(run_id, run_tasks(run_id))
     return summary, frames
 
 
@@ -1092,7 +1100,7 @@ def build_report(run_id: str) -> Path:
         fig_latency(summary, frames, theme, fig_dir / f"latency-{mode}.png")
         fig_calibration(summary, theme, fig_dir / f"calibration-{mode}.png")
         fig_selective(summary, frames, theme, fig_dir / f"selective-{mode}.png")
-        if summary["tasks"]["output_quality"]["systems"]:
+        if summary["tasks"].get("output_quality", {}).get("systems"):
             fig_confusion(summary, frames, theme, fig_dir / f"confusion-{mode}.png")
         if any(e.get("cascades") for e in summary["tasks"].values()):
             fig_tradeoff(summary, theme, fig_dir / f"tradeoff-{mode}.png")

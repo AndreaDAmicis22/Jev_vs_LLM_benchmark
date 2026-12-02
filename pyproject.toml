@@ -50,6 +50,10 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 # label taxonomy table and report prose: one sentence per line is easier to review
 "src/jev_benchmark/tasks/intent_routing.py" = ["E501"]
 "src/jev_benchmark/report.py" = ["E501"]
+# hand-written synthetic cases and routing rules of S5: the text is data, kept exactly as sent to the models
+"src/jev_benchmark/tasks/gas_pec_routing.py" = ["E501"]
+"src/jev_benchmark/tasks/it_ticket_triage.py" = ["E501"]
+"src/jev_benchmark/tasks/meter_reading_dispute.py" = ["E501"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

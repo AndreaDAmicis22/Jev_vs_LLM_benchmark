@@ -1,0 +1,48 @@
+{"id":"it-ticket-30","label":"workplace_supporto","state":{"messaggio_utente":"Posso avere un mouse ergonomico? Ho la prescrizione del medico competente"},"meta":{"split":"sintetico"}}
+{"id":"it-ticket-24","label":"workplace_malfunzionamento","state":{"messaggio_utente":"La webcam del pc dà schermo nero in qualsiasi programma"},"meta":{"split":"sintetico"}}
+{"id":"it-ticket-25","label":"workplace_supporto","state":{"messaggio_utente":"Mi servirebbe un secondo monitor per la postazione, come lo richiedo?"},"meta":{"split":"sintetico"}}
+{"id":"it-ticket-11","label":"applicativo_supporto","state":{"messaggio_utente":"Dove trovo il manuale del nuovo portale preventivi?"},"meta":{"split":"sintetico"}}
+{"id":"it-ticket-22","label":"workplace_malfunzionamento","state":{"messaggio_utente":"Excel si blocca quando apro file grandi e devo chiuderlo dal task manager"},"meta":{"split":"sintetico"}}
+{"id":"it-ticket-10","label":"applicativo_supporto","state":{"messaggio_utente":"Come si esporta in Excel l'elenco delle pratiche aperte dal gestionale allacciamenti?"},"meta":{"split":"sintetico"}}
+{"id":"it-ticket-31","label":"workplace_supporto","state":{"messaggio_utente":"Mi è arrivato il nuovo iPhone aziendale, come lo configuro con l'app di gestione dei dispositivi?"},"meta":{"split":"sintetico"}}
+{"id":"it-ticket-40","label":"servizi_it_malfunzionamento","state":{"messaggio_utente":"OneDrive non sincronizza più i file, c'è l'icona con la X rossa"},"meta":{"split":"sintetico"}}
+{"id":"it-ticket-13","label":"applicativo_supporto","state":{"messaggio_utente":"Sono appena entrato nel team misura, chi mi abilita al sistema di gestione dei contatori?"},"meta":{"split":"sintetico"}}
+{"id":"it-ticket-04","label":"applicativo_malfunzionamento","state":{"messaggio_utente":"L'app dei rapportini di intervento si chiude da sola quando allego le foto del contatore"},"meta":{"split":"sintetico"}}
+{"id":"it-ticket-36","label":"servizi_it_malfunzionamento","state":{"messaggio_utente":"Il Wi-Fi aziendale al terzo piano si connette ma non c'è internet"},"meta":{"split":"sintetico"}}
+{"id":"it-ticket-05","label":"applicativo_malfunzionamento","state":{"messaggio_utente":"Da stamattina il gestionale degli allacciamenti calcola importi del preventivo sbagliati"},"meta":{"split":"sintetico"}}
+{"id":"it-ticket-44","label":"servizi_it_supporto","state":{"messaggio_utente":"Come cambio la password prima che scada?"},"meta":{"split":"sintetico"}}
+{"id":"it-ticket-27","label":"workplace_supporto","state":{"messaggio_utente":"Sto per cambiare telefono aziendale, come trasferisco contatti e foto sul nuovo?"},"meta":{"split":"sintetico"}}
+{"id":"it-ticket-12","label":"applicativo_supporto","state":{"messaggio_utente":"Vorrei creare in Salesforce una vista con solo i casi assegnati a me, come si fa?"},"meta":{"split":"sintetico"}}
+{"id":"it-ticket-34","label":"servizi_it_malfunzionamento","state":{"messaggio_utente":"Ho l'account bloccato dopo troppi tentativi di password sbagliata"},"meta":{"split":"sintetico"}}
+{"id":"it-ticket-29","label":"workplace_supporto","state":{"messaggio_utente":"Devo restituire il vecchio portatile, a chi lo consegno e cosa devo fare prima?"},"meta":{"split":"sintetico"}}
+{"id":"it-ticket-42","label":"servizi_it_supporto","state":{"messaggio_utente":"Mi serve l'accesso alla casella condivisa dell'ufficio misura"},"meta":{"split":"sintetico"}}
+{"id":"it-ticket-19","label":"workplace_malfunzionamento","state":{"messaggio_utente":"Il telefono aziendale si riavvia di continuo dopo l'ultimo aggiornamento"},"meta":{"split":"sintetico"}}
+{"id":"it-ticket-32","label":"workplace_supporto","state":{"messaggio_utente":"Come collego il portatile allo schermo della sala riunioni per proiettare?"},"meta":{"split":"sintetico"}}
+{"id":"it-ticket-47","label":"servizi_it_supporto","state":{"messaggio_utente":"Devo creare una cartella di rete condivisa per un progetto di cinque persone, come si fa?"},"meta":{"split":"sintetico"}}
+{"id":"it-ticket-33","label":"servizi_it_malfunzionamento","state":{"messaggio_utente":"La VPN da casa si disconnette ogni cinque minuti"},"meta":{"split":"sintetico"}}
+{"id":"it-ticket-37","label":"servizi_it_malfunzionamento","state":{"messaggio_utente":"La stampante di rete del secondo piano risulta offline per tutti"},"meta":{"split":"sintetico"}}
+{"id":"it-ticket-26","label":"workplace_supporto","state":{"messaggio_utente":"Come installo Acrobat Pro sul portatile? Nel catalogo software non lo trovo"},"meta":{"split":"sintetico"}}
+{"id":"it-ticket-21","label":"workplace_malfunzionamento","state":{"messaggio_utente":"La tastiera del portatile scrive caratteri sbagliati, al posto della @ esce un'altra cosa"},"meta":{"split":"sintetico"}}
+{"id":"it-ticket-23","label":"workplace_malfunzionamento","state":{"messaggio_utente":"Il tablet che uso in campo non si carica, la batteria resta ferma al 5%"},"meta":{"split":"sintetico"}}
+{"id":"it-ticket-48","label":"servizi_it_supporto","state":{"messaggio_utente":"Come configuro l'autenticazione a due fattori sul telefono nuovo?"},"meta":{"split":"sintetico"}}
+{"id":"it-ticket-45","label":"servizi_it_supporto","state":{"messaggio_utente":"La casella di posta è quasi piena, posso avere più spazio?"},"meta":{"split":"sintetico"}}
+{"id":"it-ticket-01","label":"applicativo_malfunzionamento","state":{"messaggio_utente":"In SAP quando salvo l'ordine di lavoro va in dump con un errore di runtime e perdo tutto"},"meta":{"split":"sintetico"}}
+{"id":"it-ticket-20","label":"workplace_malfunzionamento","state":{"messaggio_utente":"Windows va in schermata blu ogni volta che collego le cuffie USB"},"meta":{"split":"sintetico"}}
+{"id":"it-ticket-17","label":"workplace_malfunzionamento","state":{"messaggio_utente":"Il portatile non si accende più, la spia di carica lampeggia arancione"},"meta":{"split":"sintetico"}}
+{"id":"it-ticket-43","label":"servizi_it_supporto","state":{"messaggio_utente":"Come imposto la firma nelle mail con il nuovo logo aziendale?"},"meta":{"split":"sintetico"}}
+{"id":"it-ticket-14","label":"applicativo_supporto","state":{"messaggio_utente":"Si può avere un report Power BI con il dettaglio dei lavori per comune? A chi lo chiedo?"},"meta":{"split":"sintetico"}}
+{"id":"it-ticket-39","label":"servizi_it_malfunzionamento","state":{"messaggio_utente":"Teams non si collega, errore di autenticazione 0xCAA70004"},"meta":{"split":"sintetico"}}
+{"id":"it-ticket-46","label":"servizi_it_supporto","state":{"messaggio_utente":"Come aggiungo un collega esterno a un canale Teams?"},"meta":{"split":"sintetico"}}
+{"id":"it-ticket-03","label":"applicativo_malfunzionamento","state":{"messaggio_utente":"Il portale fornitori non mi fa caricare la fattura, premo Invia e non succede niente"},"meta":{"split":"sintetico"}}
+{"id":"it-ticket-28","label":"workplace_supporto","state":{"messaggio_utente":"È possibile mettere Windows in inglese sul mio pc?"},"meta":{"split":"sintetico"}}
+{"id":"it-ticket-38","label":"servizi_it_malfunzionamento","state":{"messaggio_utente":"Non riesco ad aprire la cartella condivisa del reparto, mi dice accesso negato"},"meta":{"split":"sintetico"}}
+{"id":"it-ticket-06","label":"applicativo_malfunzionamento","state":{"messaggio_utente":"Il report Power BI dei consumi non si aggiorna da tre giorni, il refresh fallisce sempre"},"meta":{"split":"sintetico"}}
+{"id":"it-ticket-35","label":"servizi_it_malfunzionamento","state":{"messaggio_utente":"Outlook da ieri sera non riceve più mail e quelle in uscita restano in coda"},"meta":{"split":"sintetico"}}
+{"id":"it-ticket-07","label":"applicativo_malfunzionamento","state":{"messaggio_utente":"In SAP l'anagrafica del PDR non si salva: dice campo obbligatorio mancante ma è compilato"},"meta":{"split":"sintetico"}}
+{"id":"it-ticket-09","label":"applicativo_supporto","state":{"messaggio_utente":"Mi serve l'abilitazione al profilo di approvatore in SAP per il mio nuovo ruolo"},"meta":{"split":"sintetico"}}
+{"id":"it-ticket-15","label":"applicativo_supporto","state":{"messaggio_utente":"Come delego le mie approvazioni nel portale acquisti mentre sono in ferie?"},"meta":{"split":"sintetico"}}
+{"id":"it-ticket-16","label":"applicativo_supporto","state":{"messaggio_utente":"Mi spiegate come annullare una pratica inserita per errore nel gestionale allacciamenti?"},"meta":{"split":"sintetico"}}
+{"id":"it-ticket-18","label":"workplace_malfunzionamento","state":{"messaggio_utente":"Il monitor esterno non viene rilevato dalla docking station da quando sono tornato in ufficio"},"meta":{"split":"sintetico"}}
+{"id":"it-ticket-02","label":"applicativo_malfunzionamento","state":{"messaggio_utente":"Salesforce non carica la scheda del cliente, resta la rotellina e poi esce 'errore imprevisto'"},"meta":{"split":"sintetico"}}
+{"id":"it-ticket-08","label":"applicativo_malfunzionamento","state":{"messaggio_utente":"Il sistema di pianificazione delle squadre mostra la lista degli appuntamenti di domani vuota"},"meta":{"split":"sintetico"}}
+{"id":"it-ticket-41","label":"servizi_it_supporto","state":{"messaggio_utente":"Come richiedo l'accesso VPN per lavorare da casa?"},"meta":{"split":"sintetico"}}

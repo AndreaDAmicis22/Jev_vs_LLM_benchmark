@@ -5,12 +5,26 @@ from __future__ import annotations
 from collections.abc import Callable
 from types import ModuleType
 
-from jev_benchmark.tasks import intent_routing, intent_routing_it, output_quality, workflow_next_step
+from jev_benchmark.tasks import (
+    gas_pec_routing,
+    intent_routing,
+    intent_routing_it,
+    it_ticket_triage,
+    meter_reading_dispute,
+    output_quality,
+    workflow_next_step,
+)
 from jev_benchmark.tasks.base import ORDERS, VARIANTS, Example, Task, TaskKind
 
-_MODULES: dict[str, ModuleType] = {
-    m.TASK.name: m for m in (intent_routing, workflow_next_step, output_quality, intent_routing_it)
+# "main": the benchmark v2 on public datasets (S1-S4, 500 examples each). "gas": S5, the use cases of a
+# gas distributor on synthetic, hand-written data, run separately (results/gas) so that the main run and
+# its report stay as they are.
+SUITES: dict[str, tuple[ModuleType, ...]] = {
+    "main": (intent_routing, workflow_next_step, output_quality, intent_routing_it),
+    "gas": (gas_pec_routing, it_ticket_triage, meter_reading_dispute),
 }
+
+_MODULES: dict[str, ModuleType] = {m.TASK.name: m for suite in SUITES.values() for m in suite}
 
 TASKS: dict[str, Task] = {name: m.TASK for name, m in _MODULES.items()}
 
@@ -30,19 +44,27 @@ def get_preparer(name: str) -> Callable[..., list[Example]]:
     return _MODULES[name].prepare
 
 
+def suite_tasks(suite: str) -> list[Task]:
+    return [m.TASK for m in SUITES[suite]]
+
+
 def resolve_tasks(spec: str) -> list[Task]:
-    """`"all"`, `"choice"` (the scenarios of the position-bias study) or comma separated names."""
+    """`"all"` (the main benchmark, S1-S4), `"gas"` (S5), `"choice"` (the Choice scenarios of the main
+    benchmark, used by the position-bias study) or comma separated names."""
     key = spec.strip().lower()
-    if key == "all":
-        return list(TASKS.values())
+    if key in ("all", "main"):
+        return suite_tasks("main")
+    if key in SUITES:
+        return suite_tasks(key)
     if key == "choice":
-        return [t for t in TASKS.values() if t.kind is TaskKind.CHOICE]
+        return [t for t in suite_tasks("main") if t.kind is TaskKind.CHOICE]
     return [get_task(name.strip()) for name in spec.split(",") if name.strip()]
 
 
 __all__ = [
     "BENCHMARK_SIZE",
     "ORDERS",
+    "SUITES",
     "TASKS",
     "VARIANTS",
     "Example",
@@ -51,4 +73,5 @@ __all__ = [
     "get_preparer",
     "get_task",
     "resolve_tasks",
+    "suite_tasks",
 ]

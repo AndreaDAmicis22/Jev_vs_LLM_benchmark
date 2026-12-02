@@ -7,15 +7,29 @@ from collections import Counter
 import pytest
 
 from jev_benchmark.runner import load_predictions, results_path
-from jev_benchmark.tasks import BENCHMARK_SIZE, TASKS, TaskKind
+from jev_benchmark.tasks import BENCHMARK_SIZE, SUITES, TASKS, TaskKind, get_preparer, resolve_tasks
 from jev_benchmark.tasks.base import balanced_quotas, render_state_text, stratified_sample
+from jev_benchmark.tasks.gas_pec_routing import BILLING, DISASTERS
 from jev_benchmark.tasks.output_quality import CONTENT_FILTERED_ROWS, render_prompt
+
+MAIN = [m.TASK.name for m in SUITES["main"]]
+GAS = [m.TASK.name for m in SUITES["gas"]]
 
 # Pairs dropped from S3 because the Azure content filter blocks them: their old predictions are kept
 # in the results as evidence, and the metrics ignore them (they align to the current set).
 EXCLUDED_IDS = {f"helpsteer2-val-{row:04d}" for row in CONTENT_FILTERED_ROWS}
 
-N_OPTIONS = {"intent_routing": 77, "workflow_next_step": 30, "output_quality": 5, "intent_routing_it": 60}
+N_OPTIONS = {
+    "intent_routing": 77,
+    "workflow_next_step": 30,
+    "output_quality": 5,
+    "intent_routing_it": 60,
+    "gas_pec_routing": 5,
+    "it_ticket_triage": 6,
+    "meter_reading_dispute": 2,
+}
+# Synthetic S5 sets: every case written by hand, the same number per option.
+GAS_SIZE = {"gas_pec_routing": 50, "it_ticket_triage": 48, "meter_reading_dispute": 40}
 
 
 @pytest.mark.parametrize("name", list(TASKS))
@@ -24,7 +38,7 @@ def test_benchmark_set_is_valid(name):
     assert len(task.labels) == N_OPTIONS[name]
     assert all(desc.strip() for desc in task.labels.values())
     examples = task.load()
-    assert len(examples) == BENCHMARK_SIZE
+    assert len(examples) == GAS_SIZE.get(name, BENCHMARK_SIZE)
     assert len({ex.id for ex in examples}) == len(examples)
     assert {ex.label for ex in examples} <= set(task.labels)
     assert all(ex.state and all(v.strip() for v in ex.state.values()) for ex in examples)
@@ -53,7 +67,7 @@ def test_quasi_balanced_when_classes_are_rare():
 def test_saved_results_match_the_current_benchmark_examples(name):
     """Results of earlier runs stay valid only if their examples are still in the set, unchanged."""
     examples = {ex.id: ex for ex in TASKS[name].load()}
-    folder = results_path("main", name, "x").parent
+    folder = results_path("gas" if name in GAS else "main", name, "x").parent
     for path in folder.glob("*.jsonl") if folder.exists() else []:
         for pred in load_predictions(path):
             if pred.example_id in EXCLUDED_IDS:
@@ -135,3 +149,35 @@ def test_render_prompt_multiturn():
 def test_repeat_variant_uses_the_canonical_order():
     task = TASKS["intent_routing"]
     assert list(task.ordered_labels("repeat", "x")) == task.label_names
+
+
+def test_suites_keep_the_main_benchmark_separate():
+    assert [t.name for t in resolve_tasks("all")] == MAIN
+    assert [t.name for t in resolve_tasks("gas")] == GAS
+    assert all(t.name in MAIN for t in resolve_tasks("choice"))
+
+
+@pytest.mark.parametrize("name", GAS)
+def test_synthetic_sets_are_balanced_and_match_their_source(name):
+    examples = TASKS[name].load()
+    counts = Counter(ex.label for ex in examples)
+    assert set(counts) == set(TASKS[name].labels) and len(set(counts.values())) == 1
+    assert examples == get_preparer(name)()  # the versioned file is exactly what `prepare` writes
+    assert all(ex.meta["split"] == "sintetico" for ex in examples)
+
+
+def test_pec_routing_gold_follows_the_rules():
+    """Spot checks of the rule order on the synthetic PEC set."""
+    examples = TASKS["gas_pec_routing"].load()
+    for ex in examples:
+        text = f"{ex.state['oggetto']} {ex.state['testo']}"
+        if "188/2012" in text:
+            assert ex.label == "revisione_manuale"
+        if ex.label == "fatturazione_venditore":
+            assert BILLING in ex.state["destinatari"]
+        if ex.label == "calamita_naturali":
+            assert DISASTERS in ex.state["destinatari"]
+    # a customer writing to the inboxes reserved to sales companies stays a customer complaint
+    customers = [ex for ex in examples if ex.label == "reclamo_cliente"]
+    assert any(ex.state["destinatari"] == BILLING for ex in customers)
+    assert any(ex.state["destinatari"] == DISASTERS for ex in customers)

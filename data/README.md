@@ -11,6 +11,14 @@ finiscono in `raw/`, escluso da git e ricreato dallo stesso comando.
 | `workflow_next_step.jsonl` | S2: prossimo passo in un workflow | [ABCD v1.1](https://github.com/asappresearch/abcd) (ASAPP), split *test* | 500, 16-17 per ciascuna delle 30 azioni, al massimo un punto di decisione per conversazione | MIT |
 | `output_quality.jsonl` | S3: qualità di un output generato | [HelpSteer2](https://huggingface.co/datasets/nvidia/HelpSteer2) (NVIDIA), split *validation* | 500: tutti i 78 esempi di livello 0 e i 91 utilizzabili di livello 1, 110-111 per i livelli 2-4 (6 coppie escluse dal content filter di Azure, vedi `CONTENT_FILTERED_ROWS`) | CC BY 4.0 |
 | `intent_routing_it.jsonl` | S4: classificazione delle richieste in italiano | [MASSIVE 1.1](https://github.com/alexa/massive) (Amazon), locale *it-IT*, split *test* (486) + *dev* (14, solo per gli intent rari) | 500, fino a 9 per ciascuno dei 60 intent | CC BY 4.0 |
+| `gas_pec_routing.jsonl` | S5a: smistamento delle PEC di reclamo di un distributore gas | sintetico, scritto a mano ([`gas_pec_routing.py`](../src/jev_benchmark/tasks/gas_pec_routing.py)) | 50, 10 per ciascuno dei 5 servizi | come il codice |
+| `it_ticket_triage.jsonl` | S5b: triage dei ticket del service desk IT | sintetico, scritto a mano ([`it_ticket_triage.py`](../src/jev_benchmark/tasks/it_ticket_triage.py)) | 48, 8 per ciascuna delle 6 opzioni | come il codice |
+| `meter_reading_dispute.jsonl` | S5c: il reclamo contesta una lettura del contatore? | sintetico, scritto a mano ([`meter_reading_dispute.py`](../src/jev_benchmark/tasks/meter_reading_dispute.py)) | 40, 20 sì e 20 no | come il codice |
+
+I tre file S5 (suite `gas`) non sono campioni: contengono **tutti** i casi definiti nel codice, in un
+ordine mescolato con seed fisso, e `jevbench prepare --tasks gas` li riscrive identici. Persone,
+società di vendita, indirizzi e numeri sono inventati; le regole sono una versione semplificata e
+anonimizzata di un processo reale (vedi [docs/03](../docs/03-metodologia.md)).
 
 ## Versioni del campione
 
