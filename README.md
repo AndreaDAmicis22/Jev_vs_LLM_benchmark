@@ -1,6 +1,7 @@
 # Jev vs LLM generativo su Microsoft Foundry
 
-**Benchmark di classificazione in quattro scenari.** Il PoC valuta se un **modello di decisione**, cioè un
+**Benchmark di decisione in cinque scenari pubblici e quattro scenari di business.** Il PoC valuta se un
+**modello di decisione**, cioè un
 modello che restituisce la classe scelta con probabilità e confidenza invece di generare testo, può
 sostituire o affiancare un **LLM generativo** servito da **Microsoft Foundry** con Structured Outputs
 (GPT-5.4 e GPT-5.4 mini) nelle decisioni ricorrenti tra opzioni predefinite. Le soluzioni sono confrontate
@@ -24,9 +25,22 @@ dalla CLI. I risultati dei due modelli non si mescolano mai, perché hanno nomi 
 | **S2** · Decisione del passo successivo in un workflow | ABCD | 1 di 30 azioni, data la procedura (SOP) e la conversazione |
 | **S3** · Valutazione della qualità di un output generato | HelpSteer2 | voto di helpfulness 0-4 (LLM-as-a-judge) |
 | **S4** · Classificazione delle richieste **in italiano** | MASSIVE it-IT | 1 di 60 intent, con istruzioni e opzioni in italiano |
-| **S5** · Decisioni di un **distributore gas** (suite `gas`) | sintetico, 138 casi scritti a mano | smistamento PEC di reclamo (5 servizi con regole), triage ticket IT (6), contestazione di una lettura (sì/no) |
+| **S5** · Verifica **sì/no** della risposta di un assistente | HaluEval QA | la risposta è corretta secondo la conoscenza? (guardrail anti-allucinazioni) |
 
-500 esempi per scenario in S1-S4; S5 è una prova esplorativa a parte, su casi sintetici e anonimizzati. In più, un **test del bias di posizione**: le opzioni vengono riordinate per
+500 esempi per scenario. Insieme coprono le tre primitive dei modelli di decisione: `choice` (S1, S2,
+S4), `score` (S3) e `noul`, il sì/no (S5).
+
+**Scenari di business** (suite `business`, analisi separata): quattro decisioni di un **distributore
+gas** ricostruite dal codice di processi reali, su 178 casi sintetici e anonimizzati in italiano.
+
+| Scenario | Primitiva | Decisione |
+|---|---|---|
+| **BS1** · Smistamento delle PEC di reclamo | `choice` | 1 di 5 servizi, con regole a priorità su mittente, destinatari e contenuto |
+| **BS2** · Triage dei ticket IT | `choice` | ambito × tipo (6 opzioni) dal primo messaggio all'assistente IT |
+| **BS3** · Contestazione di una lettura | `noul` | sì/no: il reclamo contesta una lettura specifica del contatore? |
+| **BS4** · Urgenza di un reclamo | `score` | da 0 a 3, dove 3 è un'emergenza da passare al pronto intervento |
+
+In più, un **test del bias di posizione**: le opzioni vengono riordinate per
 verificare se il modello di decisione tende a scegliere quella in cima alla lista. Un run ripetuto con
 l'ordine canonico misura il rumore tra chiamate identiche, così da isolare il vero effetto dell'ordine.
 
@@ -43,12 +57,13 @@ l'ordine canonico misura il rumore tra chiamate identiche, così da isolare il v
 
 Report completo, generato automaticamente: [reports/main/report.md](reports/main/report.md).
 Interpretazione e raccomandazioni: [docs/04-risultati-e-raccomandazioni.md](docs/04-risultati-e-raccomandazioni.md).
-Presentazione del progetto (24 slide, da zero fino alle conclusioni, con un esempio per scenario): [slides/index.html](slides/index.html),
+Presentazione del progetto (da zero fino alle conclusioni, con un esempio per scenario): [slides/index.html](slides/index.html),
 si apre con `poetry run jevbench slides` o con un doppio clic sul file.
 
-> **Stato (30/11/2026): benchmark v2 completo** con Microsoft-Decision-1, 4 scenari × 500 esempi, tutte
-> le risposte valide. Costo totale del progetto: $23,0 per 17.054 richieste, di cui $0,55 per le 8.006
-> richieste a Decision-1. Jev non è stato misurato perché non c'era una chiave API.
+> **Stato (2/12/2026): benchmark completo** con Microsoft-Decision-1, 5 scenari pubblici × 500 esempi,
+> tutte le risposte valide, più i 4 scenari di business. Costo del benchmark principale: $24,8 per
+> 19.058 richieste, di cui $0,55 per le 8.507 richieste a Decision-1. Jev non è stato misurato perché
+> non c'era una chiave API.
 
 | Scenario | Microsoft-Decision-1 | GPT-5.4 mini · none | GPT-5.4 · none | GPT-5.4 · medium |
 |---|---|---|---|---|
@@ -56,19 +71,21 @@ si apre con `poetry run jevbench slides` o con un doppio clic sul file.
 | S2 · 30 azioni con SOP | 77,2% | 57,8% | 79,4% | **82,0%** |
 | S3 · voto 0-4 (QWK) | 0,594 | 0,564 | 0,541 | **0,597** |
 | S4 · 60 intent in italiano | **87,0%** | 81,8% | 83,4% | 83,6% |
-| Latenza p50 | **0,20-0,23 s** | 0,96-1,32 s | 1,07-1,16 s | 1,49-2,95 s |
-| Costo / 1.000 richieste | **$0,03-0,06** | $0,45-1,03 | $1,15-3,14 | $2,23-7,08 |
+| S5 · verifica sì/no | 95,8% | 93,8% | 95,4% | **96,2%** |
+| Latenza p50 | **0,18-0,23 s** | 0,96-1,32 s | 1,05-1,16 s | 1,49-2,95 s |
+| Costo / 1.000 richieste | **$0,01-0,06** | $0,30-1,03 | $0,99-3,14 | $2,23-7,08 |
 
 **In sintesi:** per decisioni tra opzioni predefinite, Microsoft-Decision-1 ha una qualità pari o
 superiore a GPT-5.4 (tranne che sulle procedure complesse, dove il ragionamento `medium` guadagna
-4,8 punti). Costa da 9 a 70 volte meno, risponde 5 volte più velocemente e dà probabilità calibrate,
+4,8 punti) e batte GPT-5.4 mini in tutti e cinque gli scenari, anche sul sì/no. Costa da 9 a 98 volte
+meno, risponde 5 volte più velocemente e dà probabilità calibrate,
 utili per decidere quando passare all'LLM o a un operatore. Non mostra un bias di posizione
 misurabile. Si raccomanda di usarlo come primo stadio, con una cascata verso l'LLM sotto soglia.
 
-**S5, decisioni di un distributore gas** (2/12/2026, 138 casi sintetici in italiano,
-[reports/gas/report.md](reports/gas/report.md)): tutti i sistemi tra il 98% e il 100%, senza
-differenze significative. Decision-1 risponde in 0,22 s contro 1,1-1,9 s e costa $0,02 ogni 1.000
-decisioni contro $0,59-2,90; il suo unico errore è il caso più ambiguo, con probabilità 0,68.
+**Scenari di business** (2/12/2026, 178 casi sintetici in italiano,
+[reports/business/report.md](reports/business/report.md)): tutti i sistemi tra il 97,5% e il 100% in
+BS1-BS4, senza differenze significative, e tutte le 10 emergenze di BS4 riconosciute da tutti.
+Decision-1 risponde in 0,21 s contro 1,1-1,9 s e costa $0,02 ogni 1.000 decisioni contro $0,53-2,65.
 
 ## Setup
 
@@ -111,15 +128,15 @@ Comandi singoli:
 ```bash
 poetry run jevbench tasks                       # elenca gli scenari
 poetry run jevbench estimate --ms-capacity 50   # stima token, costi e tempi OFFLINE (nessuna chiamata)
-poetry run jevbench check --systems all         # prova Choice + Score per sistema: credenziali, deployment, formati
+poetry run jevbench check --systems all         # prova Choice, sì/no e Score per sistema: credenziali, deployment, formati
 poetry run jevbench run --systems main          # confronto principale (riprende dagli esempi mancanti)
 poetry run jevbench run --systems bias          # varianti di ordine e ripetizione per il bias di posizione
 poetry run jevbench run --systems main --decision-model jev   # stesse analisi con Jev
 poetry run jevbench run --systems msdecision --tasks intent_routing --limit 20 --concurrency 2
 poetry run jevbench report                      # metriche, grafici e reports/main/report.md
-poetry run jevbench prepare --tasks gas         # S5: scrive i casi sintetici del distributore gas (offline)
-poetry run jevbench run --systems msdecision,gpt-5.4-none,gpt-5.4-medium,gpt-5.4-mini-none --tasks gas --run-id gas
-poetry run jevbench report --run-id gas         # report S5 in reports/gas/report.md
+poetry run jevbench prepare --tasks business    # BS1-BS4: scrive i casi sintetici del distributore gas (offline)
+poetry run jevbench run --systems msdecision,gpt-5.4-none,gpt-5.4-medium,gpt-5.4-mini-none --tasks business --run-id business
+poetry run jevbench report --run-id business    # report dei BS in reports/business/report.md
 poetry run jevbench classify "svegliami domani alle sette" --task intent_routing_it
 poetry run streamlit run app/streamlit_app.py   # demo interattiva
 poetry run jevbench slides                      # presentazione nel browser (--slide 10 per partire da una slide)
@@ -151,9 +168,10 @@ Preset di sistemi, calcolati sul modello di decisione scelto:
   `@shuffled` di `gpt-5.4-none`;
 - `all`.
 
-Gli scenari si scelgono con `--tasks all` (S1-S4), `gas` (S5), `choice` o un elenco di nomi. S5 si
-esegue in un run a parte (`--run-id gas`), così il benchmark principale e il suo report restano invariati. Le varianti di ordine e `-perm`
-saltano automaticamente S3, che è una scala ordinale.
+Gli scenari si scelgono con `--tasks all` (S1-S5), `business` (BS1-BS4), `choice` o un elenco di
+nomi. I BS si eseguono in un run a parte (`--run-id business`), così le due analisi e i loro report
+restano separati. Le varianti di ordine e `-perm` valgono solo per le domande Choice: saltano
+automaticamente gli scenari Score (S3, BS4) e sì/no (S5, BS3).
 
 **Concorrenza e quote.** La concorrenza è scelta per sistema (3 richieste parallele per
 Microsoft-Decision-1, 8 per gli altri; `--concurrency` la forza per tutti). Le richieste a Decision-1
@@ -179,7 +197,7 @@ La demo Streamlit permette di:
 
 ```
 ├── src/jev_benchmark/
-│   ├── tasks/          # gli scenari: S1-S4 (dataset pubblici) e S5 (suite `gas`, casi sintetici)
+│   ├── tasks/          # gli scenari: S1-S5 (dataset pubblici) e BS1-BS4 (suite `business`, casi sintetici)
 │   ├── systems/        # decision.py (logica comune dei modelli di decisione), msdecision.py
 │   │                   # (Microsoft-Decision-1), jev.py (typesafe-sdk), foundry.py (GPT, Responses API)
 │   ├── runner.py       # esecuzione asincrona, retry, warm-up, output JSONL riprendibile
@@ -190,7 +208,7 @@ La demo Streamlit permette di:
 │   └── cli.py          # comando `jevbench`
 ├── app/streamlit_app.py
 ├── slides/             # presentazione del progetto: index.html (autonomo) e versione .pptx
-├── data/benchmark/     # 4 × 500 esempi campionati + 138 casi sintetici S5 (versionati) + README
+├── data/benchmark/     # 5 × 500 esempi campionati + 178 casi sintetici BS (versionati) + README
 ├── results/<run_id>/   # predizioni per esempio + manifest (versioni, prezzi, commit)
 ├── reports/<run_id>/   # report.md, summary.json, figures/
 ├── docs/               # documentazione (vedi sotto)
@@ -199,7 +217,7 @@ La demo Streamlit permette di:
 
 ## Documentazione
 
-- [00 · Il progetto spiegato dall’inizio (Word)](docs/00-panoramica-del-progetto.docx): panoramica non tecnica, i quattro compiti S1-S4 con un esempio ciascuno, come sono stati testati, risultati e glossario. **Da leggere per primo**
+- [00 · Il progetto spiegato dall’inizio (Word)](docs/00-panoramica-del-progetto.docx): panoramica non tecnica, i cinque compiti pubblici S1-S5 e i quattro scenari di business BS1-BS4 con un esempio ciascuno, come sono stati testati, risultati e glossario. **Da leggere per primo**
 - [01 · Jev di TypeSafe AI: cos'è e come si usa](docs/01-jev-typesafe.md): API, SDK, primitive, confidenza, pattern e limiti
 - [01b · Microsoft-Decision-1 su Foundry](docs/01b-microsoft-decision-1.md): endpoint, autenticazione, formato, limiti di capacità, differenze con Jev
 - [02 · Integrazione con Microsoft Foundry](docs/02-integrazione-foundry.md): baseline GPT-5.4 e mini, architetture modello di decisione + Foundry, mitigazione del bias
