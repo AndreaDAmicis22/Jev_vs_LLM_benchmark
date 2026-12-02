@@ -189,6 +189,7 @@ La demo Streamlit permette di:
 
 ## Documentazione
 
+- [00 · Il progetto spiegato dall’inizio (Word)](docs/00-panoramica-del-progetto.docx): panoramica non tecnica, i quattro compiti S1-S4 con un esempio ciascuno, come sono stati testati, risultati e glossario. **Da leggere per primo**
 - [01 · Jev di TypeSafe AI: cos'è e come si usa](docs/01-jev-typesafe.md): API, SDK, primitive, confidenza, pattern e limiti
 - [01b · Microsoft-Decision-1 su Foundry](docs/01b-microsoft-decision-1.md): endpoint, autenticazione, formato, limiti di capacità, differenze con Jev
 - [02 · Integrazione con Microsoft Foundry](docs/02-integrazione-foundry.md): baseline GPT-5.4 e mini, architetture modello di decisione + Foundry, mitigazione del bias
