@@ -116,6 +116,39 @@ corretto solo Decision-1 contro quanti solo l'altro sistema, poi il p-value:
     valutazione, e le differenze tra run separati sono rumore tra chiamate. `-perm` non migliora
     l'accuratezza (McNemar p = 0,5-1) e triplica token e consumo di capacità.
 
+### S5 · Tre decisioni di un distributore gas (dati sintetici, 2 dicembre 2026)
+
+Per avvicinare il benchmark al contesto del cliente abbiamo ricostruito tre decisioni che oggi
+esistono nel codice di processi reali di un distributore gas, e le abbiamo provate su **138 casi
+sintetici in italiano** scritti a mano. Regole e categorie sono semplificate e anonimizzate: nessun
+nome, codice interno, indirizzo o dato reale (dettagli in [03 · Metodologia](03-metodologia.md)).
+
+| Scenario | Decisione | Casi | Decision-1 | GPT-5.4 mini | GPT-5.4 none | GPT-5.4 medium |
+|---|---|---|---|---|---|---|
+| S5a · smistamento PEC di reclamo | 5 servizi, regole con priorità su mittente, destinatari e contenuto | 50 | **100%** | 98,0% | 100% | 100% |
+| S5b · triage dei ticket IT | ambito × tipo dal primo messaggio all'assistente IT (6 opzioni) | 48 | **97,9%** | 100% | 100% | 100% |
+| S5c · contestazione di una lettura | sì/no: il reclamo contesta una lettura specifica? | 40 | **100%** | 100% | 100% | 100% |
+| Latenza p50 (media dei 3) | | | **0,22 s** | 1,12 s | 1,39 s | 1,87 s |
+| Costo per 1.000 decisioni (media dei 3) | | | **$0,022** | $0,59 | $1,96 | $2,90 |
+
+12. **Sulle regole del dominio, in italiano, tutti i sistemi sono tra il 98% e il 100%.** Nessuna
+    differenza è significativa (McNemar p = 1): ogni sistema sbaglia al massimo un caso. I casi
+    sintetici sono "puliti" (segnali espliciti, testi brevi), quindi questo è un **tetto**: dimostra
+    che Decision-1 sa applicare regole di smistamento con priorità, una tassonomia di ticket e un
+    gate sì/no scritti in italiano, non quale sarà l'accuratezza sulle PEC reali.
+13. **L'unico errore di Decision-1 è il caso più ambiguo, e lo segnala.** "Excel si blocca quando
+    apro file grandi" (applicativo o postazione?) riceve probabilità 0,68: con una soglia a 0,9
+    andrebbe a un operatore. In S5a solo 2 PEC su 50 hanno probabilità sotto 0,9, entrambe corrette.
+    GPT-5.4 `none` assegna probabilità 1 a tutte le risposte, quindi una soglia non seleziona nulla.
+14. **Il vantaggio di costo cresce con le regole nel prompt.** In S5a ogni richiesta porta le regole
+    di smistamento e l'elenco delle società di vendita (~1.000 token): Decision-1 costa **$0,042** ogni
+    1.000 PEC contro $0,97 di mini e $3,17 di GPT-5.4 `none`. In media Decision-1 è da 5 a 9 volte
+    più veloce e costa 27 volte meno di mini e 88 volte meno di GPT-5.4.
+
+Il run è costato $0,78 per 552 richieste (di cui $0,003 per Decision-1). Numeri completi:
+[reports/gas/report.md](../reports/gas/report.md). S5 non rientra nei criteri pre-registrati
+(sezione 2), che riguardano S1-S4: è una prova esplorativa sul dominio.
+
 ## 2. Criteri decisionali (fissati prima dei risultati dei modelli di decisione)
 
 > Revisione del 13 novembre 2026, prima di qualsiasi risultato: il termine di paragone principale
@@ -194,9 +227,11 @@ valore. Pattern e codice: [02 · Integrazione con Microsoft Foundry](02-integraz
 
 ### Prossimi passi
 
-1. **Validare sui dati del cliente** (es. casi ITG): le classi e le descrizioni delle opzioni vanno
-   scritte sul dominio reale, e la soglia della cascata va tarata su un campione etichettato di
-   qualche centinaio di casi. I dataset pubblici misurano il metodo, non l'accuratezza in produzione.
+1. **Pilota sui dati reali del cliente.** S5 mostra che le decisioni del distributore gas si
+   esprimono bene come domande a Decision-1; il passo successivo è ripeterle su **PEC e ticket
+   storici**, che sono già etichettati perché oggi gli operatori li classificano, dentro il tenant del
+   cliente (la suite `gas` si estende con un task che legge i casi da un file locale, fuori dal
+   repository). Lì si misura l'accuratezza vera e si tara la soglia su qualche centinaio di casi.
 2. **Dimensionare la capacità** del deployment Decision-1. Con circa 1.300 token per richiesta, 1
    milione di richieste al mese vale in media 23 richieste e ~30.000 token al minuto, già coperti
    dall'attuale quota di 250 RPM e 250.000 TPM. I picchi vanno stimati sul traffico reale.
@@ -208,7 +243,8 @@ valore. Pattern e codice: [02 · Integrazione con Microsoft Foundry](02-integraz
 ### Limiti di queste conclusioni
 
 - Dataset pubblici, prevalentemente in inglese. S4 copre l'italiano su un dominio generico
-  (assistente virtuale): non dice nulla su testi italiani di dominio come reclami o ticket.
+  (assistente virtuale); S5 copre testi italiani di dominio (reclami, ticket) ma con pochi casi
+  sintetici e puliti, quindi senza la varietà delle PEC reali (allegati, inoltri, testi lunghi).
 - Un solo run per sistema. Il rumore tra chiamate identiche di Decision-1 è misurato (0,2-0,8%),
   quello di GPT-5.4 no.
 - Prompt e descrizioni delle opzioni sono condivisi tra i sistemi e non ottimizzati per nessuno.

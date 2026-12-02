@@ -24,7 +24,7 @@ flowchart TD
     CFG[config.py<br/>.env, percorsi, prezzi, flag DECISION_MODEL]
     subgraph S1 [1 · Scenari]
         TB[tasks/base.py<br/>Task, Example, ordini, campionamento]
-        TS[intent_routing · workflow_next_step<br/>output_quality · intent_routing_it]
+        TS[intent_routing · workflow_next_step<br/>output_quality · intent_routing_it<br/>S5: gas_pec_routing · it_ticket_triage · meter_reading_dispute]
     end
     subgraph S2 [2 · Sistemi]
         SB[systems/base.py<br/>Prediction, Classifier]
@@ -91,7 +91,8 @@ interrotto riprende dagli esempi mancanti.
 | `tasks/workflow_next_step.py` | S2, ABCD: rende la SOP del workflow e la conversazione fino al punto di decisione; campionamento a due fasi (riproduce la v1, poi estende). |
 | `tasks/output_quality.py` | S3, HelpSteer2: rubrica di helpfulness 0-4 (`ORDINAL`), conversione del markup multi-turno. |
 | `tasks/intent_routing_it.py` | S4, MASSIVE it-IT: 60 intent con istruzioni e descrizioni in italiano. |
-| `tasks/__init__.py` | Registro degli scenari (`TASKS`), `BENCHMARK_SIZE = 500`, `resolve_tasks("all" \| "choice" \| nomi)`. |
+| `tasks/gas_pec_routing.py`, `tasks/it_ticket_triage.py`, `tasks/meter_reading_dispute.py` | S5, decisioni di un distributore gas su casi sintetici scritti a mano: le regole, le opzioni e tutti i casi sono nel modulo, e `prepare()` li restituisce interi (nessun download). |
+| `tasks/__init__.py` | Registro degli scenari (`TASKS`) diviso in due suite (`SUITES`: `main` = S1-S4, `gas` = S5), `BENCHMARK_SIZE = 500`, `resolve_tasks("all" \| "gas" \| "choice" \| nomi)`. `all` indica il benchmark principale: S5 si esegue a parte con `--tasks gas --run-id gas`, e il report considera solo gli scenari che hanno risultati nel run. |
 
 **Principio chiave, la parità:** un solo oggetto `Task` produce sia la domanda per i modelli di
 decisione sia il prompt e lo schema JSON per l'LLM. Nessun sistema riceve istruzioni o opzioni
@@ -214,7 +215,7 @@ jevbench run
 **Un nuovo scenario**
 1. Crea `tasks/<nome>.py` con un `TASK = Task(...)` (domanda, opzioni con descrizione, tipo) e una
    funzione `prepare(total, seed) -> list[Example]`.
-2. Registralo in `tasks/__init__.py` (`_MODULES`).
+2. Registralo in `tasks/__init__.py`, nella suite giusta di `SUITES` (`main` o `gas`, o una nuova).
 3. `jevbench prepare --tasks <nome>` genera `data/benchmark/<nome>.jsonl`.
 4. Aggiungi il titolo breve in `report.SHORT_TITLES` e i conteggi attesi in `tests/test_tasks.py`.
 

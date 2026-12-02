@@ -24,8 +24,9 @@ dalla CLI. I risultati dei due modelli non si mescolano mai, perché hanno nomi 
 | **S2** · Decisione del passo successivo in un workflow | ABCD | 1 di 30 azioni, data la procedura (SOP) e la conversazione |
 | **S3** · Valutazione della qualità di un output generato | HelpSteer2 | voto di helpfulness 0-4 (LLM-as-a-judge) |
 | **S4** · Classificazione delle richieste **in italiano** | MASSIVE it-IT | 1 di 60 intent, con istruzioni e opzioni in italiano |
+| **S5** · Decisioni di un **distributore gas** (suite `gas`) | sintetico, 138 casi scritti a mano | smistamento PEC di reclamo (5 servizi con regole), triage ticket IT (6), contestazione di una lettura (sì/no) |
 
-500 esempi per scenario. In più, un **test del bias di posizione**: le opzioni vengono riordinate per
+500 esempi per scenario in S1-S4; S5 è una prova esplorativa a parte, su casi sintetici e anonimizzati. In più, un **test del bias di posizione**: le opzioni vengono riordinate per
 verificare se il modello di decisione tende a scegliere quella in cima alla lista. Un run ripetuto con
 l'ordine canonico misura il rumore tra chiamate identiche, così da isolare il vero effetto dell'ordine.
 
@@ -42,7 +43,7 @@ l'ordine canonico misura il rumore tra chiamate identiche, così da isolare il v
 
 Report completo, generato automaticamente: [reports/main/report.md](reports/main/report.md).
 Interpretazione e raccomandazioni: [docs/04-risultati-e-raccomandazioni.md](docs/04-risultati-e-raccomandazioni.md).
-Presentazione del progetto (18 slide, da zero fino alle conclusioni): [slides/index.html](slides/index.html),
+Presentazione del progetto (24 slide, da zero fino alle conclusioni, con un esempio per scenario): [slides/index.html](slides/index.html),
 si apre con `poetry run jevbench slides` o con un doppio clic sul file.
 
 > **Stato (30/11/2026): benchmark v2 completo** con Microsoft-Decision-1, 4 scenari × 500 esempi, tutte
@@ -63,6 +64,11 @@ superiore a GPT-5.4 (tranne che sulle procedure complesse, dove il ragionamento 
 4,8 punti). Costa da 9 a 70 volte meno, risponde 5 volte più velocemente e dà probabilità calibrate,
 utili per decidere quando passare all'LLM o a un operatore. Non mostra un bias di posizione
 misurabile. Si raccomanda di usarlo come primo stadio, con una cascata verso l'LLM sotto soglia.
+
+**S5, decisioni di un distributore gas** (2/12/2026, 138 casi sintetici in italiano,
+[reports/gas/report.md](reports/gas/report.md)): tutti i sistemi tra il 98% e il 100%, senza
+differenze significative. Decision-1 risponde in 0,22 s contro 1,1-1,9 s e costa $0,02 ogni 1.000
+decisioni contro $0,59-2,90; il suo unico errore è il caso più ambiguo, con probabilità 0,68.
 
 ## Setup
 
@@ -111,6 +117,9 @@ poetry run jevbench run --systems bias          # varianti di ordine e ripetizio
 poetry run jevbench run --systems main --decision-model jev   # stesse analisi con Jev
 poetry run jevbench run --systems msdecision --tasks intent_routing --limit 20 --concurrency 2
 poetry run jevbench report                      # metriche, grafici e reports/main/report.md
+poetry run jevbench prepare --tasks gas         # S5: scrive i casi sintetici del distributore gas (offline)
+poetry run jevbench run --systems msdecision,gpt-5.4-none,gpt-5.4-medium,gpt-5.4-mini-none --tasks gas --run-id gas
+poetry run jevbench report --run-id gas         # report S5 in reports/gas/report.md
 poetry run jevbench classify "svegliami domani alle sette" --task intent_routing_it
 poetry run streamlit run app/streamlit_app.py   # demo interattiva
 poetry run jevbench slides                      # presentazione nel browser (--slide 10 per partire da una slide)
@@ -142,7 +151,8 @@ Preset di sistemi, calcolati sul modello di decisione scelto:
   `@shuffled` di `gpt-5.4-none`;
 - `all`.
 
-Gli scenari si scelgono con `--tasks all`, `choice` o un elenco di nomi. Le varianti di ordine e `-perm`
+Gli scenari si scelgono con `--tasks all` (S1-S4), `gas` (S5), `choice` o un elenco di nomi. S5 si
+esegue in un run a parte (`--run-id gas`), così il benchmark principale e il suo report restano invariati. Le varianti di ordine e `-perm`
 saltano automaticamente S3, che è una scala ordinale.
 
 **Concorrenza e quote.** La concorrenza è scelta per sistema (3 richieste parallele per
@@ -169,7 +179,7 @@ La demo Streamlit permette di:
 
 ```
 ├── src/jev_benchmark/
-│   ├── tasks/          # i 4 scenari: opzioni, descrizioni, ordini delle opzioni, campionamento
+│   ├── tasks/          # gli scenari: S1-S4 (dataset pubblici) e S5 (suite `gas`, casi sintetici)
 │   ├── systems/        # decision.py (logica comune dei modelli di decisione), msdecision.py
 │   │                   # (Microsoft-Decision-1), jev.py (typesafe-sdk), foundry.py (GPT, Responses API)
 │   ├── runner.py       # esecuzione asincrona, retry, warm-up, output JSONL riprendibile
@@ -180,7 +190,7 @@ La demo Streamlit permette di:
 │   └── cli.py          # comando `jevbench`
 ├── app/streamlit_app.py
 ├── slides/             # presentazione del progetto: index.html (autonomo) e versione .pptx
-├── data/benchmark/     # 4 × 500 esempi campionati (versionati) + README con licenze
+├── data/benchmark/     # 4 × 500 esempi campionati + 138 casi sintetici S5 (versionati) + README
 ├── results/<run_id>/   # predizioni per esempio + manifest (versioni, prezzi, commit)
 ├── reports/<run_id>/   # report.md, summary.json, figures/
 ├── docs/               # documentazione (vedi sotto)

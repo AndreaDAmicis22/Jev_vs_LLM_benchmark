@@ -68,6 +68,33 @@ Scelte specifiche:
   generico del customer service; a differenza di S1 lo scenario misura insieme due effetti, input
   italiano e istruzioni italiane, come in un deployment reale.
 
+### S5 · Decisioni di un distributore gas (suite `gas`, dati sintetici)
+
+Tre decisioni prese dal codice di progetti reali di un distributore gas e riscritte come domande
+Choice, per provare il metodo su testi italiani di dominio. Si eseguono a parte
+(`jevbench run --tasks gas --run-id gas`), quindi il benchmark principale e il suo report non cambiano.
+
+| | S5a · Smistamento PEC di reclamo | S5b · Triage dei ticket IT | S5c · Contestazione di una lettura |
+|---|---|---|---|
+| Processo di origine | nodo che assegna il servizio a una PEC di reclamo (oggi un LLM con ragionamento esteso) | assistente IT interno che propone ambito e tipo del ticket | primo passo dell'agente che gestisce le contestazioni di lettura |
+| Stato | regole di smistamento, elenco delle società di vendita, mittente, destinatari, oggetto, testo | primo messaggio del dipendente | oggetto e testo del reclamo |
+| Opzioni | 5 servizi (cliente, tramite venditore, fatturazione venditore, calamità naturali, revisione manuale) | 6: ambito (applicativo, postazione, servizi IT) × tipo (malfunzionamento, supporto) | 2: contestazione di lettura / altro tema (la Noul resa come Choice) |
+| Casi | 50, 10 per servizio | 48, 8 per opzione | 40, 20 per opzione |
+
+- **Come sono costruiti.** Casi scritti a mano, brevi, in italiano. Le regole sono una riscrittura
+  semplificata di quelle reali, con nomi di servizio generici al posto dei codici interni; società di
+  vendita, persone, comuni, indirizzi e numeri sono inventati. Nel repository non c'è nessun dato,
+  nome o riferimento del cliente.
+- **Risposta corretta non opinabile.** In S5a l'etichetta discende dalle regole (vale la prima
+  soddisfatta); i casi includono le trappole del processo reale: un cliente che scrive alle caselle
+  riservate ai venditori, il legale di una società di vendita contro l'avvocato di un cliente,
+  riferimenti normativi che vincono su ogni altra regola. In S5c i casi negativi riprendono le
+  esclusioni del prompt reale (verifica tecnica richiesta, voltura in corso, consumi alti senza una
+  lettura precisa, autoletture citate senza contestarle).
+- **Cosa misura e cosa no.** Pochi casi e puliti: S5 dice se il modello applica regole e
+  tassonomie del dominio in italiano, non quale sarà l'accuratezza sulle PEC reali (testi lunghi,
+  inoltri, allegati, firme). Per quello serve il pilota sui dati storici, dentro il tenant del cliente.
+
 ## Parità delle condizioni
 
 | Aspetto | Come è garantito |
@@ -248,7 +275,8 @@ misurati, quindi leggermente prudente.
 | Bias di posizione | l'ordine canonico può avvantaggiare o svantaggiare un sistema | misurato con tre ordini più un run ripetuto per il rumore; ordine identico per tutti nel confronto principale |
 | Rate limit di Microsoft-Decision-1 (1 richiesta e 1.000 token/min per unità di capacità) | run lunghi; latenze misurate solo sul tentativo andato a buon fine, ma possibile accodamento lato servizio | aumentare temporaneamente la capacità, ridurre `--concurrency`, 429 ritentati con `retry-after` |
 | Campi della risposta di Decision-1 non tutti documentati | rischio di leggere male probabilità o token | parser che fallisce esplicitamente; verifica con `jevbench check` prima del run |
-| S4: un solo dataset italiano, dominio assistente virtuale | dice poco su testi italiani di dominio (reclami, ticket tecnici) | da validare sui dati del cliente |
+| S4: un solo dataset italiano, dominio assistente virtuale | dice poco su testi italiani di dominio (reclami, ticket tecnici) | S5 prova il dominio su casi sintetici; l'accuratezza reale va validata sui dati del cliente |
+| S5: 138 casi sintetici scritti da chi ha costruito il benchmark | casi puliti, accuratezza al tetto per tutti i sistemi; nessuna differenza significativa rilevabile | risultati letti come prova di fattibilità; latenza, costo e confidenza restano confrontabili |
 | Content filter di Azure | 6 coppie S3 (jailbreak) vengono rifiutate da tutti i deployment GPT con errore 400 | escluse e sostituite, così tutti i sistemi sono valutati sugli stessi 500 esempi; il fenomeno è riportato tra i risultati |
 | Prezzi e versioni di novembre 2026 | i rapporti di costo possono cambiare | prezzi parametrizzati in [`config.py`](../src/jev_benchmark/config.py) |
 
