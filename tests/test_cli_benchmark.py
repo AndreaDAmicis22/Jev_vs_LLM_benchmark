@@ -108,4 +108,11 @@ def test_slides_command_points_to_the_versioned_presentation():
     result = CliRunner().invoke(cli.app, ["slides", "--slide", "3", "--no-browser"])
     assert result.exit_code == 0, result.output
     assert cli.SLIDES_PATH.exists()
-    assert "index.html#3" in result.output.replace("\n", "")
+    assert "presentazione-system-one.html#3" in result.output.replace("\n", "")
+
+
+def test_slides_full_opens_the_extended_presentation():
+    result = CliRunner().invoke(cli.app, ["slides", "--full", "--no-browser"])
+    assert result.exit_code == 0, result.output
+    assert cli.FULL_SLIDES_PATH.exists()
+    assert "index.html#1" in result.output.replace("\n", "")

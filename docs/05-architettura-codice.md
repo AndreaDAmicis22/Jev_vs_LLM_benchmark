@@ -15,7 +15,7 @@ strati sotto di lui:
 | **2. Sistemi** | *chi* risponde e *come* lo si chiama | `systems/`, `ratelimit.py` |
 | **3. Esecuzione** | come si inviano migliaia di richieste in modo affidabile e riprendibile | `runner.py` |
 | **4. Analisi** | come si misurano qualità, latenza, costo, calibrazione, bias | `metrics.py`, `bias.py`, `estimate.py` |
-| **5. Presentazione** | come si usano e si mostrano i risultati | `cli.py`, `report.py`, `app/streamlit_app.py`, `slides/index.html` |
+| **5. Presentazione** | come si usano e si mostrano i risultati | `cli.py`, `report.py`, `app/streamlit_app.py`, `slides/presentazione-system-one.html`, `slides/index.html` |
 
 Trasversale a tutti: `config.py` (impostazioni da `.env`, percorsi, listini prezzi).
 

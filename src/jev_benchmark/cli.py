@@ -25,7 +25,8 @@ app = typer.Typer(
     help="Decision models (Microsoft-Decision-1, Jev) vs GPT-5.4 on Microsoft Foundry",
 )
 console = Console()
-SLIDES_PATH = PROJECT_ROOT / "slides" / "index.html"
+SLIDES_PATH = PROJECT_ROOT / "slides" / "presentazione-system-one.html"
+FULL_SLIDES_PATH = PROJECT_ROOT / "slides" / "index.html"
 
 DecisionOpt = Annotated[
     str | None,
@@ -510,15 +511,20 @@ def report(
 @app.command()
 def slides(
     slide: Annotated[int, typer.Option(help="Slide to open (1-based)")] = 1,
+    full: Annotated[
+        bool, typer.Option("--full", help="Open the extended deck (slides/index.html, 25 slides)")
+    ] = False,
     no_browser: Annotated[bool, typer.Option("--no-browser", help="Only print the file URL")] = False,
 ) -> None:
-    """Open the project presentation (slides/index.html) in the default browser.
+    """Open the project presentation in the default browser.
 
+    By default the 24-slide deck (slides/presentazione-system-one.html); --full opens the extended one.
     A single self-contained HTML file: arrows or space to move, N for speaker notes, F for full screen.
     """
-    url = f"{SLIDES_PATH.resolve().as_uri()}#{max(slide, 1)}"
-    if not SLIDES_PATH.exists():
-        console.print(f"[red]Missing[/] {SLIDES_PATH}")
+    path = FULL_SLIDES_PATH if full else SLIDES_PATH
+    url = f"{path.resolve().as_uri()}#{max(slide, 1)}"
+    if not path.exists():
+        console.print(f"[red]Missing[/] {path}")
         raise typer.Exit(1)
     console.print(f"Slides: {url}")
     if not no_browser:

@@ -57,8 +57,10 @@ l'ordine canonico misura il rumore tra chiamate identiche, così da isolare il v
 
 Report completo, generato automaticamente: [reports/main/report.md](reports/main/report.md).
 Interpretazione e raccomandazioni: [docs/04-risultati-e-raccomandazioni.md](docs/04-risultati-e-raccomandazioni.md).
-Presentazione del progetto (da zero fino alle conclusioni, con un esempio per scenario): [slides/index.html](slides/index.html),
-si apre con `poetry run jevbench slides` o con un doppio clic sul file.
+Presentazione del progetto, 24 slide in tre parti (cos'è un modello System One e quali esistono, demo e
+risultati, costi, limiti e altri casi d'uso): [slides/presentazione-system-one.html](slides/presentazione-system-one.html).
+Si apre con `poetry run jevbench slides` o con un doppio clic sul file. La versione estesa, con una slide per
+esperimento, è [slides/index.html](slides/index.html) (`poetry run jevbench slides --full`).
 
 > **Stato (2/12/2026): benchmark completo** con Microsoft-Decision-1, 5 scenari pubblici × 500 esempi,
 > tutte le risposte valide, più i 4 scenari di business. Costo del benchmark principale: $24,8 per
@@ -139,13 +141,20 @@ poetry run jevbench run --systems msdecision,gpt-5.4-none,gpt-5.4-medium,gpt-5.4
 poetry run jevbench report --run-id business    # report dei BS in reports/business/report.md
 poetry run jevbench classify "svegliami domani alle sette" --task intent_routing_it
 poetry run streamlit run app/streamlit_app.py   # demo interattiva
-poetry run jevbench slides                      # presentazione nel browser (--slide 10 per partire da una slide)
+poetry run jevbench slides                      # presentazione nel browser (--slide 10 per partire da una slide, --full per la versione estesa)
 ```
 
 ### Presentazione
 
-[`slides/index.html`](slides/index.html) è un unico file HTML autonomo: niente build, server o
-PowerPoint. Si apre con doppio clic o con `poetry run jevbench slides`. Le slide si adattano a qualsiasi
+Ci sono due versioni, ognuna in HTML e in PowerPoint con le note del relatore:
+
+| Versione | HTML | PowerPoint |
+|---|---|---|
+| Breve, 24 slide: modelli System One e licenze, demo e risultati, costi, limiti, casi d'uso | [`slides/presentazione-system-one.html`](slides/presentazione-system-one.html) | [`slides/Modelli System One o LLM generativo.pptx`](<slides/Modelli System One o LLM generativo.pptx>) |
+| Estesa, 25 slide: una slide per esperimento | [`slides/index.html`](slides/index.html) | [`slides/Modello di decisione o LLM generativo.pptx`](<slides/Modello di decisione o LLM generativo.pptx>) |
+
+Ogni file HTML è autonomo: niente build, server o PowerPoint. Si apre con doppio clic o con
+`poetry run jevbench slides` (`--full` per la versione estesa). Le slide si adattano a qualsiasi
 schermo (canvas 16:9). I font arrivano da Google Fonts; offline si usa il font di sistema.
 
 | Tasto | Azione |
@@ -156,11 +165,11 @@ schermo (canvas 16:9). I font arrivano da Google Fonts; offline si usa il font d
 | N | note del relatore |
 | F | schermo intero |
 
-L'indirizzo riporta il numero di slide (`index.html#10`), così si può condividere un link a una slide
-precisa. Da browser, Stampa → Salva come PDF produce una pagina per slide.
+L'indirizzo riporta il numero di slide (`presentazione-system-one.html#10`), così si può condividere un link
+a una slide precisa. Da browser, Stampa → Salva come PDF produce una pagina per slide.
 
-Nella stessa cartella c'è anche la versione PowerPoint, con le stesse 25 slide e le note del relatore:
-[`slides/Modello di decisione o LLM generativo.pptx`](<slides/Modello di decisione o LLM generativo.pptx>).
+Le licenze dei modelli System One citate nella slide 6 della versione breve sono state verificate il
+17/12/2026; quelle di GLiDE e H2O-Lightning e i prezzi di OpenAI e Google vengono da fonti di terzi.
 
 Preset di sistemi, calcolati sul modello di decisione scelto:
 - `main`: i cinque sistemi del confronto;
@@ -207,7 +216,7 @@ La demo Streamlit permette di:
 │   ├── report.py       # report Markdown e grafici (tema chiaro e scuro)
 │   └── cli.py          # comando `jevbench`
 ├── app/streamlit_app.py
-├── slides/             # presentazione del progetto: index.html (autonomo) e versione .pptx
+├── slides/             # presentazione: versione breve e versione estesa, in HTML autonomo e in .pptx
 ├── data/benchmark/     # 5 × 500 esempi campionati + 178 casi sintetici BS (versionati) + README
 ├── results/<run_id>/   # predizioni per esempio + manifest (versioni, prezzi, commit)
 ├── reports/<run_id>/   # report.md, summary.json, figures/
